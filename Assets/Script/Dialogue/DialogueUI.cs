@@ -150,6 +150,7 @@ public class DialogueUI : MonoBehaviour
 
         IsOpen = true;
         RenderLine();
+        AudioManager.DialogueLine(speaker, lines[0], true);
     }
 
     private void EnsureTutorialSkin()
@@ -181,10 +182,12 @@ public class DialogueUI : MonoBehaviour
         }
 
         RenderLine();
+        AudioManager.DialogueLine(null, lines[lineIndex], false);
     }
 
     private void Close()
     {
+        AudioManager.DialogueClosed();
         IsOpen = false;
         dialogueRoot.SetActive(false);
         if (tutorialSkin != null) tutorialSkin.Hide();

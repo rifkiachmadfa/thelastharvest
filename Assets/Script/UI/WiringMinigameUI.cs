@@ -124,6 +124,7 @@ public class WiringMinigameUI : MonoBehaviour
 
         IsOpen = true;
         root.SetActive(true);
+        AudioManager.Play(SfxId.Wiring_Open);
         return true;
     }
 
@@ -154,6 +155,7 @@ public class WiringMinigameUI : MonoBehaviour
                 if (RectTransformUtility.RectangleContainsScreenPoint(leftTerminals[i], Input.mousePosition, uiCamera))
                 {
                     dragFrom = i;
+                    AudioManager.Play(SfxId.Wiring_Grab);
                     dragLine.gameObject.SetActive(true);
                     dragLine.GetComponent<Image>().color = WireColors[i];
                     break;
@@ -192,6 +194,7 @@ public class WiringMinigameUI : MonoBehaviour
         if (colorAtRightSlot[slot] != from)
         {
             statusText.text = "Salah sambung. Coba lagi.";
+            AudioManager.Play(SfxId.Wiring_Wrong);
             return;
         }
 
@@ -205,12 +208,14 @@ public class WiringMinigameUI : MonoBehaviour
 
         if (connectedCount >= wireCount)
         {
+            AudioManager.Play(SfxId.Wiring_Success);
             statusText.text = "Semua kabel tersambung!";
             if (successHoldSeconds <= 0f) Close(true);
             else successTimer = successHoldSeconds;
         }
         else
         {
+            AudioManager.Play(SfxId.Wiring_Connect);
             statusText.text = "Tersambung (" + connectedCount + "/" + wireCount + ").";
         }
     }

@@ -555,6 +555,10 @@ public class TARSSystem : MonoBehaviour
 
         nextAllowedByKey[message.key] = Time.time + repeatCooldownSeconds;
 
+        AudioManager.Play(message.priority == Priority.Critical ? SfxId.Tars_Critical
+            : message.priority == Priority.Warning ? SfxId.Tars_Warning
+            : SfxId.Tars_Notify);
+
         if (dialogueUI == null)
         {
             Debug.Log("TARS: " + string.Join(" ", lines));

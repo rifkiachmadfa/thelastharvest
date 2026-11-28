@@ -128,6 +128,7 @@ public class InventorySystem : MonoBehaviour
             Selected = item;
         }
 
+        AudioManager.Play(SfxId.Ui_Select);
         OnChanged?.Invoke();
     }
 
@@ -232,6 +233,7 @@ public class InventorySystem : MonoBehaviour
 
         RemoveFromBag(item, moved);
         AddToStorage(item, moved);
+        AudioManager.Play(SfxId.Storage_Store);
         return moved;
     }
 
@@ -243,6 +245,7 @@ public class InventorySystem : MonoBehaviour
 
         if (!RemoveFromStorage(item, moved)) return 0;
         AddToBag(item, moved);
+        AudioManager.Play(SfxId.Storage_Take);
         return moved;
     }
 
@@ -275,6 +278,7 @@ public class InventorySystem : MonoBehaviour
             FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Potato, "Kentang", -1f);
             FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Hunger, "Kenyang", gained);
         }
+        AudioManager.Play(SfxId.Item_Eat);
         return true;
     }
 

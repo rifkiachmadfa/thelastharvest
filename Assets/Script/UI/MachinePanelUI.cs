@@ -162,6 +162,10 @@ public class MachinePanelUI : MonoBehaviour
         refreshTimer = 0f;
         root.SetActive(true);
         Refresh();
+
+        AudioManager.Play(mode == Mode.Purifier ? SfxId.Purifier_Open
+            : mode == Mode.Generator ? SfxId.Generator_Open
+            : SfxId.Solar_Panel_Open);
     }
 
     public void Close()
@@ -171,6 +175,7 @@ public class MachinePanelUI : MonoBehaviour
         root.SetActive(false);
         IsOpen = false;
         mode = Mode.None;
+        AudioManager.Play(SfxId.Ui_Panel_Close);
         purifier = null;
         generator = null;
         solarPanel = null;

@@ -114,6 +114,9 @@ public class MainMenuUI : MonoBehaviour
 
     private void PlayBlip()
     {
+        // Klip Ui_Click dari AudioConfig dipakai bila ada; bila belum diisi, bunyi bawaan di bawah tetap berbunyi.
+        if (AudioManager.Play(SfxId.Ui_Click)) return;
+
         if (audioSource != null && blip != null) audioSource.PlayOneShot(blip, GameSettings.SfxVolume);
     }
 

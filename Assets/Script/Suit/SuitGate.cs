@@ -77,6 +77,7 @@ public class SuitGate : MonoBehaviour
         if (dialogueUI != null && dialogueUI.IsOpen) return;
 
         nextMessageTime = Time.time + messageCooldown;
+        AudioManager.PlayAt(SfxId.Door_Denied, transform.position);
         ShowBlockedMessage();
     }
 

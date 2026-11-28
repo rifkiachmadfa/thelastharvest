@@ -205,6 +205,7 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
 
         timer = 0f;
         SetProcessing(false);
+        AudioManager.PlayAt(SfxId.Purifier_Done, transform.position);
         FloatingPopupManager.ShowAmount(FloatingPopupManager.AnchorAbove(this), PopupIcon.Water, "Water", added);
     }
 
@@ -214,6 +215,17 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
 
         IsProcessing = processing;
         if (activeIndicator != null) activeIndicator.SetActive(processing);
+
+        if (processing)
+        {
+            AudioManager.PlayAt(SfxId.Purifier_Start, transform.position);
+            AudioManager.StartLoop(SfxId.Purifier_Loop, this, transform.position);
+        }
+        else
+        {
+            AudioManager.StopLoop(SfxId.Purifier_Loop, this);
+        }
+
         OnProcessingChanged?.Invoke(processing);
     }
 

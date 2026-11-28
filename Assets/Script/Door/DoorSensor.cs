@@ -105,6 +105,10 @@ public class DoorSensor : MonoBehaviour
 
     private void SetTarget(int index)
     {
+        // Suara hanya saat arah berubah (SetTarget dipanggil tiap frame).
+        if (index > 0 && targetFrame == 0) AudioManager.PlayAt(SfxId.Door_Open, DoorCenter);
+        else if (index == 0 && targetFrame > 0) AudioManager.PlayAt(SfxId.Door_Close, DoorCenter);
+
         targetFrame = index;
         if (animRoutine == null && currentFrame != targetFrame)
             animRoutine = StartCoroutine(Animate());

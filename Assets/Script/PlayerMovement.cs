@@ -29,6 +29,9 @@ public class PlayerMovement : MonoBehaviour
         ApplyConfig();
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+
+        // Langkah kaki per jenis tanah (AudioConfig > Footsteps). Tanpa AudioConfig, komponen ini tidak berbunyi.
+        if (GetComponent<FootstepSystem>() == null) gameObject.AddComponent<FootstepSystem>();
     }
 
     void Update()

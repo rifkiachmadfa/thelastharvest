@@ -151,7 +151,11 @@ public class SuitSystem : MonoBehaviour
         if (!resources.TryConsume(ResourceType.HabitatOxygen, amount)) return 0f;
 
         float added = resources.Add(ResourceType.SuitOxygen, amount);
-        if (added > 0f) emptyReported = false;
+        if (added > 0f)
+        {
+            emptyReported = false;
+            AudioManager.Play(SfxId.Suit_Refill);
+        }
         return added;
     }
 

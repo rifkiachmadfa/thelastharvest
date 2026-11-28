@@ -73,6 +73,7 @@ public class Bed : MonoBehaviour, IInteractable
         if (!canSleepNow)
         {
             int seconds = Mathf.CeilToInt(timeManager.RemainingSeconds);
+            AudioManager.Play(SfxId.Ui_Denied);
             ShowMessage("Belum waktunya tidur. Sisa waktu hari ini: " +
                 (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00") + ".");
             return;
@@ -92,6 +93,7 @@ public class Bed : MonoBehaviour, IInteractable
         isSleeping = true;
         player.MovementEnabled = false;
         timeManager.ExternalPause = true;
+        AudioManager.Play(SfxId.Sleep_Start);
 
         yield return fadeUI.FadeToBlack();
 
@@ -103,6 +105,7 @@ public class Bed : MonoBehaviour, IInteractable
 
         if (blackHoldSeconds > 0f) yield return new WaitForSeconds(blackHoldSeconds);
 
+        AudioManager.Play(SfxId.Sleep_Wake_Up);
         yield return fadeUI.FadeFromBlack();
 
         timeManager.ExternalPause = false;

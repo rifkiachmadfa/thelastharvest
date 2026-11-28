@@ -95,7 +95,9 @@ public class CriticalScreenEffectUI : MonoBehaviour
         if (vignetteVisible)
         {
             float cycle = Mathf.Lerp(slowestCycleSeconds, fastestCycleSeconds, severity);
+            float previousPhase = phase;
             phase = (phase + dt / cycle) % 1f;
+            if (phase < previousPhase) AudioManager.Play(SfxId.Survival_Heartbeat);
             heart = HeartBeat(phase);
 
             float alpha = Mathf.Lerp(restAlpha.x, restAlpha.y, severity) + Mathf.Lerp(beatAlpha.x, beatAlpha.y, severity) * heart;

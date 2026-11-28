@@ -1,0 +1,820 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf3cc3d75703cac419b39732174a876e, type: 3}
+  m_Name: AudioConfig
+  m_EditorClassIdentifier: Assembly-CSharp::AudioConfig
+  general:
+    sfxVoices: 16
+    sfxVolume: 1
+    musicVolume: 1
+    ambienceVolume: 1
+    minDistance: 2
+    duckMusicDuringDialogue: 1
+    duckMusicTo: 0.45
+    duckFadeSeconds: 0.25
+    resourceAlerts: 1
+    logMissingClips: 0
+  music:
+  - label: Main Menu
+    id: 1
+    track:
+      clip: {fileID: 0}
+      volume: 0.6
+      fadeSeconds: 1.5
+      loop: 1
+  - label: Gameplay
+    id: 2
+    track:
+      clip: {fileID: 0}
+      volume: 0.5
+      fadeSeconds: 1.5
+      loop: 1
+  - label: Game Over
+    id: 3
+    track:
+      clip: {fileID: 0}
+      volume: 0.7
+      fadeSeconds: 0.5
+      loop: 0
+  - label: Victory
+    id: 4
+    track:
+      clip: {fileID: 0}
+      volume: 0.7
+      fadeSeconds: 0.5
+      loop: 0
+  ambience:
+  - label: Habitat (dengung mesin)
+    id: 1
+    track:
+      clip: {fileID: 0}
+      volume: 0.35
+      fadeSeconds: 1.5
+      loop: 1
+  - label: Outdoor (angin Mars)
+    id: 2
+    track:
+      clip: {fileID: 0}
+      volume: 0.5
+      fadeSeconds: 1.5
+      loop: 1
+  scenes:
+  - sceneName: MainMenu
+    music: 1
+    ambience: 0
+  - sceneName: SampleScene
+    music: 2
+    ambience: 1
+  footsteps:
+    enabled: 1
+    surfaces:
+    - label: Lantai habitat (Tilemap Ground)
+      tilemapName: Ground
+      clipPrefix: ground
+      steps:
+        clips: []
+        volume: 0.7
+        pitchMin: 0.92
+        pitchMax: 1.08
+        cooldown: 0
+        loop: 0
+        maxDistance: 0
+    - label: Tanah Mars (Tilemap tanwah MARSH)
+      tilemapName: tanwah MARSH
+      clipPrefix: marsh
+      steps:
+        clips: []
+        volume: 0.7
+        pitchMin: 0.92
+        pitchMax: 1.08
+        cooldown: 0
+        loop: 0
+        maxDistance: 0
+    fallback:
+      clips: []
+      volume: 0.6
+      pitchMin: 0.92
+      pitchMax: 1.08
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+    suitLayer:
+      clips: []
+      volume: 0.4
+      pitchMin: 0.95
+      pitchMax: 1.05
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+    strideDistance: 1.6
+    feetOffset: {x: 0, y: -0.3}
+    firstStepFraction: 0.6
+    volumeMultiplier: 1
+  dialogue:
+    tarsSpeakerNames:
+    - TARS
+    blipEnabled: 1
+    blipIntervalSeconds: 0.07
+    blipSecondsPerChar: 0.025
+    blipMinSeconds: 0.25
+    blipMaxSeconds: 1.2
+  sfx:
+  - label: Ui_Click
+    id: 0
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Ui_Hover
+    id: 1
+    cue:
+      clips: []
+      volume: 0.4
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.05
+      loop: 0
+      maxDistance: 0
+  - label: Ui_Back
+    id: 2
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Ui_Denied
+    id: 3
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.3
+      loop: 0
+      maxDistance: 0
+  - label: Ui_Select
+    id: 4
+    cue:
+      clips: []
+      volume: 0.7
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.05
+      loop: 0
+      maxDistance: 0
+  - label: Ui_Panel_Open
+    id: 5
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Ui_Panel_Close
+    id: 6
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Door_Open
+    id: 7
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 0.97
+      pitchMax: 1.03
+      cooldown: 0.3
+      loop: 0
+      maxDistance: 10
+  - label: Door_Close
+    id: 8
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 0.97
+      pitchMax: 1.03
+      cooldown: 0.3
+      loop: 0
+      maxDistance: 10
+  - label: Door_Denied
+    id: 9
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.5
+      loop: 0
+      maxDistance: 10
+  - label: Airlock_Exit
+    id: 10
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Airlock_Enter
+    id: 11
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Suit_Equip
+    id: 12
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Suit_Unequip
+    id: 13
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Suit_Refill
+    id: 14
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.5
+      loop: 0
+      maxDistance: 0
+  - label: Suit_Breath_Loop
+    id: 15
+    cue:
+      clips: []
+      volume: 0.25
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 1
+      maxDistance: 0
+  - label: Suit_Oxygen_Low
+    id: 16
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 2
+      loop: 0
+      maxDistance: 0
+  - label: Suit_Oxygen_Critical
+    id: 17
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 2
+      loop: 0
+      maxDistance: 0
+  - label: Suit_Oxygen_Empty
+    id: 18
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 2
+      loop: 0
+      maxDistance: 0
+  - label: Purifier_Open
+    id: 19
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.2
+      loop: 0
+      maxDistance: 10
+  - label: Purifier_Start
+    id: 20
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.2
+      loop: 0
+      maxDistance: 10
+  - label: Purifier_Loop
+    id: 21
+    cue:
+      clips: []
+      volume: 0.5
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 1
+      maxDistance: 8
+  - label: Purifier_Done
+    id: 22
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.2
+      loop: 0
+      maxDistance: 10
+  - label: Generator_Open
+    id: 23
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.5
+      loop: 0
+      maxDistance: 10
+  - label: Generator_On
+    id: 24
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.5
+      loop: 0
+      maxDistance: 10
+  - label: Generator_Off
+    id: 25
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.5
+      loop: 0
+      maxDistance: 10
+  - label: Generator_Loop
+    id: 26
+    cue:
+      clips: []
+      volume: 0.4
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 1
+      maxDistance: 8
+  - label: Solar_Panel_Open
+    id: 27
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Solar_Damaged
+    id: 28
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 1
+      loop: 0
+      maxDistance: 0
+  - label: Solar_Repaired
+    id: 29
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Storage_Open
+    id: 30
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Storage_Close
+    id: 31
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Storage_Store
+    id: 32
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.95
+      pitchMax: 1.05
+      cooldown: 0.05
+      loop: 0
+      maxDistance: 0
+  - label: Storage_Take
+    id: 33
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.95
+      pitchMax: 1.05
+      cooldown: 0.05
+      loop: 0
+      maxDistance: 0
+  - label: Farm_Plant
+    id: 34
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 0.95
+      pitchMax: 1.05
+      cooldown: 0.1
+      loop: 0
+      maxDistance: 10
+  - label: Farm_Water
+    id: 35
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 0.95
+      pitchMax: 1.05
+      cooldown: 0.1
+      loop: 0
+      maxDistance: 10
+  - label: Farm_Grow
+    id: 36
+    cue:
+      clips: []
+      volume: 0.6
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.5
+      loop: 0
+      maxDistance: 10
+  - label: Farm_Ready
+    id: 37
+    cue:
+      clips: []
+      volume: 0.7
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.5
+      loop: 0
+      maxDistance: 10
+  - label: Farm_Harvest
+    id: 38
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 0.95
+      pitchMax: 1.05
+      cooldown: 0.1
+      loop: 0
+      maxDistance: 10
+  - label: Farm_Denied
+    id: 39
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.3
+      loop: 0
+      maxDistance: 10
+  - label: Ice_Gather_Loop
+    id: 40
+    cue:
+      clips: []
+      volume: 0.7
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 1
+      maxDistance: 12
+  - label: Ice_Gather_Done
+    id: 41
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 12
+  - label: Item_Eat
+    id: 42
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 0.95
+      pitchMax: 1.05
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Wiring_Open
+    id: 43
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Wiring_Grab
+    id: 44
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.97
+      pitchMax: 1.03
+      cooldown: 0.05
+      loop: 0
+      maxDistance: 0
+  - label: Wiring_Connect
+    id: 45
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.97
+      pitchMax: 1.03
+      cooldown: 0.05
+      loop: 0
+      maxDistance: 0
+  - label: Wiring_Wrong
+    id: 46
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0.2
+      loop: 0
+      maxDistance: 0
+  - label: Wiring_Success
+    id: 47
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Dialogue_Open
+    id: 48
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Dialogue_Next
+    id: 49
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Dialogue_Close
+    id: 50
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Dialogue_Blip
+    id: 51
+    cue:
+      clips: []
+      volume: 0.35
+      pitchMin: 0.9
+      pitchMax: 1.15
+      cooldown: 0.04
+      loop: 0
+      maxDistance: 0
+  - label: Dialogue_Tars_Open
+    id: 52
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Dialogue_Tars_Blip
+    id: 53
+    cue:
+      clips: []
+      volume: 0.35
+      pitchMin: 1.1
+      pitchMax: 1.4
+      cooldown: 0.04
+      loop: 0
+      maxDistance: 0
+  - label: Tars_Notify
+    id: 54
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 1
+      loop: 0
+      maxDistance: 0
+  - label: Tars_Warning
+    id: 55
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 1
+      loop: 0
+      maxDistance: 0
+  - label: Tars_Critical
+    id: 56
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 1
+      loop: 0
+      maxDistance: 0
+  - label: Alert_Warning
+    id: 57
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 3
+      loop: 0
+      maxDistance: 0
+  - label: Alert_Critical
+    id: 58
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 3
+      loop: 0
+      maxDistance: 0
+  - label: Survival_Heartbeat
+    id: 59
+    cue:
+      clips: []
+      volume: 0.8
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Survival_Hurt
+    id: 60
+    cue:
+      clips: []
+      volume: 0.9
+      pitchMin: 0.95
+      pitchMax: 1.05
+      cooldown: 0.5
+      loop: 0
+      maxDistance: 0
+  - label: Survival_Game_Over
+    id: 61
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Day_Start
+    id: 62
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Day_End
+    id: 63
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Sleep_Start
+    id: 64
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Sleep_Wake_Up
+    id: 65
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Tutorial_Step_Done
+    id: 66
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Tutorial_Complete
+    id: 67
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0
+  - label: Ending_Victory
+    id: 68
+    cue:
+      clips: []
+      volume: 1
+      pitchMin: 1
+      pitchMax: 1
+      cooldown: 0
+      loop: 0
+      maxDistance: 0

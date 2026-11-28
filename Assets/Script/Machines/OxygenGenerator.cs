@@ -213,6 +213,18 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
 
         IsRunning = running;
         if (activeIndicator != null) activeIndicator.SetActive(running);
+
+        if (running)
+        {
+            AudioManager.PlayAt(SfxId.Generator_On, transform.position);
+            AudioManager.StartLoop(SfxId.Generator_Loop, this, transform.position);
+        }
+        else
+        {
+            AudioManager.PlayAt(SfxId.Generator_Off, transform.position);
+            AudioManager.StopLoop(SfxId.Generator_Loop, this);
+        }
+
         OnRunningChanged?.Invoke(running);
     }
 

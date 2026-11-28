@@ -86,6 +86,7 @@ public class StorageUI : MonoBehaviour
         IsOpen = true;
         root.SetActive(true);
         Refresh();
+        AudioManager.Play(SfxId.Storage_Open);
         return true;
     }
 
@@ -103,6 +104,7 @@ public class StorageUI : MonoBehaviour
         if (inventory != null) inventory.OnChanged -= Refresh;
         root.SetActive(false);
         IsOpen = false;
+        AudioManager.Play(SfxId.Storage_Close);
 
         if (player != null) player.MovementEnabled = previousMovementEnabled;
 

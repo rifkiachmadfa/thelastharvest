@@ -123,6 +123,7 @@ public class IceDeposit : MonoBehaviour, IInteractable
 
         isGathering = true;
         gatherTimer = 0f;
+        AudioManager.StartLoop(SfxId.Ice_Gather_Loop, this, transform.position);
         if (player != null) player.MovementEnabled = false;
     }
 
@@ -136,6 +137,7 @@ public class IceDeposit : MonoBehaviour, IInteractable
         else
         {
             FloatingPopupManager.ShowAmount(FloatingPopupManager.AnchorAbove(this), PopupIcon.Ice, "Es", added);
+            AudioManager.PlayAt(SfxId.Ice_Gather_Done, transform.position);
             OnCollected?.Invoke(added);
         }
 
@@ -144,6 +146,7 @@ public class IceDeposit : MonoBehaviour, IInteractable
 
     private void CancelGathering()
     {
+        AudioManager.StopLoop(SfxId.Ice_Gather_Loop, this);
         isGathering = false;
         gatherTimer = 0f;
         nextInteractTime = Time.time + reinteractCooldown;
