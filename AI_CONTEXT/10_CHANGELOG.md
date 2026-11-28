@@ -10,6 +10,13 @@ Format:
 - **Test:** pengujian dan hasil.
 - **Follow-up:** pekerjaan tersisa.
 
+## 2026-11-28 (Game Over dan layar kritis berdetak)
+- **Changed:** `GameOverManager` (hitung mundur darurat oksigen suit 15 dtk di luar dan oksigen habitat 30 dtk, Game Over saat HP 0, pesan TARS Critical, `Retry()`), `CriticalScreenEffectUI` (gradasi merah tepi layar berdetak "lub-dub" + banner hitung mundur), `GameOverUI` (layar Game Over, tombol COBA LAGI/KELUAR), `MarsUITheme.Danger` dan `CreateOverlayCanvas`. `HabitatOxygenDrain` kini dibuat lagi setelah scene dimuat ulang.
+- **Reason:** permintaan developer: Game Over (kelaparan/HP 0, oksigen suit habis di Outdoor + countdown darurat, oksigen habitat kritis) dengan UI sesuai tema, dan layar berdetak dengan gradasi merah saat resource kritis (GDD 6.3, 8, 9; PHASE 13.2).
+- **Files/systems:** `Assets/Script/Survival/GameOverManager.cs` (+meta), `Assets/Script/UI/CriticalScreenEffectUI.cs` (+meta), `Assets/Script/UI/GameOverUI.cs` (+meta), `MarsUITheme.cs`, `HabitatOxygenDrain.cs`, `HealthSystem.cs` (komentar), `06`, `07`, `08`, `09`, `10`, `PHASE.md`.
+- **Test:** `git apply --check` pada klon `51576c03`; sintaks dicek dengan `mcs` + stub API Unity. Belum dikompilasi atau dijalankan di Unity.
+- **Follow-up:** tes `09_TEST_CHECKLIST.md`; putuskan P-9; Victory Day 7 (13.3); grace period akhir hari di Outdoor (4.1.4).
+
 ## 2026-11-28 (setup pintu dan diagnosis)
 - **Changed:** Menu baru `Mars > Setup Door` (`MarsDoorSetup`) membuat objek Door, mengisi Frames primary_pintu1-4, menyambungkan Door Renderer. `DoorSensor`: jarak diukur dari pusat sprite pintu (bukan pivot objek) dan ada menu klik kanan `Cek Status Pintu`.
 - **Reason:** pintu belum terbuka. Diagnosis dari repo `36dd1b24`: `SampleScene.unity` tidak memuat objek dengan `DoorSensor` dan tidak mereferensikan sprite pintu, jadi tidak ada pintu yang berjalan di scene yang ter-commit.

@@ -33,6 +33,7 @@ public static class MarsUITheme
     public static readonly Color Good = Hex(0x7FA650);               // hijau kentang
     public static readonly Color Warn = Hex(0xE0B341);               // kuning mustard
     public static readonly Color Bad = Hex(0xE0533C);                // merah bata terang
+    public static readonly Color Danger = Hex(0xB3261A);             // merah darah: gradasi layar kritis dan layar Game Over
 
     // ---------- Teks melayang di dunia (di atas tanah Mars merah-oranye, jadi lebih terang) ----------
     public static readonly Color Gain = Hex(0xA6D17A);
@@ -55,6 +56,28 @@ public static class MarsUITheme
     public static Color Hex(int rgb, float alpha = 1f)
     {
         return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, alpha);
+    }
+
+    /// <summary>
+    /// Membuat Canvas overlay layar penuh (skala 1920x1080 seperti Canvas utama) sebagai anak parent.
+    /// sortingOrder lebih kecil digambar lebih dulu (di bawah). Dipakai efek layar kritis dan layar Game Over.
+    /// </summary>
+    public static Canvas CreateOverlayCanvas(string name, Transform parent, int sortingOrder, bool interactive)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        go.transform.SetParent(parent, false);
+
+        Canvas canvas = go.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = sortingOrder;
+
+        CanvasScaler scaler = go.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        if (interactive) go.AddComponent<GraphicRaycaster>();
+        return canvas;
     }
 
     /// <summary>Menambah garis tepi gaya standar pada objek yang punya Graphic (mis. Image).</summary>
