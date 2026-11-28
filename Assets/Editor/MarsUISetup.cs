@@ -65,7 +65,7 @@ public static class MarsUISetup
             }
 
             Text speakerText = GetOrCreateText(dialogueRoot.transform, "SpeakerText", "TARS", 34,
-                new Color(1f, 0.85f, 0.3f), TextAnchor.UpperLeft, out created);
+                MarsUITheme.Accent, TextAnchor.UpperLeft, out created);
             if (created)
             {
                 RectTransform r = speakerText.rectTransform;
@@ -78,7 +78,7 @@ public static class MarsUISetup
             }
 
             Text lineText = GetOrCreateText(dialogueRoot.transform, "LineText", "Isi dialog", 30,
-                Color.white, TextAnchor.UpperLeft, out created);
+                MarsUITheme.TextPrimary, TextAnchor.UpperLeft, out created);
             if (created)
             {
                 RectTransform r = lineText.rectTransform;
@@ -128,7 +128,7 @@ public static class MarsUISetup
             }
 
             Text promptText = GetOrCreateText(promptRoot.transform, "PromptText", "[E] Interaksi", 30,
-                Color.white, TextAnchor.MiddleCenter, out created);
+                MarsUITheme.TextPrimary, TextAnchor.MiddleCenter, out created);
             if (created)
             {
                 RectTransform r = promptText.rectTransform;
@@ -205,11 +205,11 @@ public static class MarsUISetup
             r.sizeDelta = new Vector2(56f, 44f);
 
             Image image = buttonGO.GetComponent<Image>();
-            image.color = new Color(0.55f, 0.15f, 0.15f, 0.95f);
+            MarsUITheme.StyleButton(buttonGO.GetComponent<Button>(), image);
             image.raycastTarget = true;
 
             bool created;
-            Text label = GetOrCreateText(buttonGO.transform, "Label", "X", 30, Color.white, TextAnchor.MiddleCenter, out created);
+            Text label = GetOrCreateText(buttonGO.transform, "Label", "X", 30, MarsUITheme.TextPrimary, TextAnchor.MiddleCenter, out created);
             if (created)
             {
                 RectTransform lr = label.rectTransform;
@@ -252,7 +252,8 @@ public static class MarsUISetup
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
         Undo.RegisterCreatedObjectUndo(go, "Create " + name);
         go.transform.SetParent(parent, false);
-        go.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.8f);
+        go.GetComponent<Image>().color = MarsUITheme.Panel;
+        MarsUITheme.AddBorder(go, 3f);
         created = true;
         return go;
     }

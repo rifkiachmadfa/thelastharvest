@@ -19,12 +19,12 @@ public struct TutorialDialogueInfo
 
 /// <summary>
 /// Tampilan "kartu panduan" untuk pesan tutorial TARS (USULAN), sengaja berbeda dari dialog biasa agar pemain
-/// langsung tahu ini arahan tutorial. Gaya: satu keluarga warna hangat terakota (cocok dengan Mars), kotak berbingkai
-/// gelap, kotak portrait TARS di kiri, tab nama "TARS | PANDUAN" di tepi atas, lalu nomor langkah, judul, isi cerita,
-/// dan kotak "TUJUAN SEKARANG" (warna lebih gelap dari kotak, bukan warna lain) untuk baris yang diawali "Sekarang:".
+/// langsung tahu ini arahan tutorial. Gaya: palet standar UI game (MarsUITheme): panel cokelat tanah Mars berbingkai karat,
+/// kotak portrait TARS di kiri, tab nama "TARS | PANDUAN" di tepi atas (oranye debu), lalu nomor langkah, judul, isi
+/// cerita, dan kotak "TUJUAN SEKARANG" (merah bata) untuk baris yang diawali "Sekarang:".
 /// Kartu ada di TENGAH ATAS layar (dialog biasa di bawah). Hanya tampilan: input (E, Spasi, klik), IsOpen, dan callback
 /// tetap dikelola DialogueUI. UI dibuat lewat kode (tanpa edit scene) sebagai saudara DialogueRoot di Canvas yang sama.
-/// Portrait diambil dari sprite hadap-bawah TARS (TarsWanderer.PortraitSprite). Posisi dan warna adalah konstanta di bawah.
+/// Portrait diambil dari sprite hadap-bawah TARS (TarsWanderer.PortraitSprite). Posisi adalah konstanta di bawah; warna dari MarsUITheme.
 /// </summary>
 public class TutorialDialogueSkin : MonoBehaviour
 {
@@ -34,13 +34,8 @@ public class TutorialDialogueSkin : MonoBehaviour
     private const float FadeSeconds = 0.15f;
     private const string ObjectivePrefix = "Sekarang:";
 
-    // Satu keluarga warna terakota + satu warna gelap untuk bingkai dan teks.
-    private static readonly Color BoxColor = new Color(0.94f, 0.60f, 0.45f, 1f);
-    private static readonly Color DarkBlockColor = new Color(0.72f, 0.36f, 0.26f, 1f);
-    private static readonly Color BorderColor = new Color(0.30f, 0.20f, 0.20f, 1f);
-    private static readonly Color InkColor = new Color(0.20f, 0.10f, 0.08f, 1f);
-    private static readonly Color MutedInkColor = new Color(0.45f, 0.22f, 0.16f, 1f);
-    private static readonly Color CreamColor = new Color(1f, 0.94f, 0.86f, 1f);
+    // Kartu dibuat tidak tembus pandang agar teks panjang tetap terbaca di atas peta.
+    private static readonly Color CardColor = new Color(MarsUITheme.Panel.r, MarsUITheme.Panel.g, MarsUITheme.Panel.b, 1f);
 
     private RectTransform card;
     private CanvasGroup group;
@@ -145,7 +140,7 @@ public class TutorialDialogueSkin : MonoBehaviour
         card.sizeDelta = new Vector2(CardWidth, 0f);
 
         Image background = cardGo.GetComponent<Image>();
-        background.color = BoxColor;
+        background.color = CardColor;
         background.raycastTarget = false;
         AddBorder(cardGo.GetComponent<Outline>(), 4f);
 
@@ -168,10 +163,10 @@ public class TutorialDialogueSkin : MonoBehaviour
         BuildPortrait(portrait);
         RectTransform content = BuildContentColumn();
         BuildHeader(content, font);
-        titleText = CreateText("Title", content, font, 36, InkColor, TextAnchor.UpperLeft, FontStyle.Bold);
-        bodyText = CreateText("Body", content, font, 28, InkColor, TextAnchor.UpperLeft, FontStyle.Normal);
+        titleText = CreateText("Title", content, font, 36, MarsUITheme.Accent, TextAnchor.UpperLeft, FontStyle.Bold);
+        bodyText = CreateText("Body", content, font, 28, MarsUITheme.TextPrimary, TextAnchor.UpperLeft, FontStyle.Normal);
         BuildObjectiveStrip(content, font);
-        footerText = CreateText("Footer", content, font, 20, MutedInkColor, TextAnchor.MiddleRight, FontStyle.Normal);
+        footerText = CreateText("Footer", content, font, 20, MarsUITheme.TextMuted, TextAnchor.MiddleRight, FontStyle.Normal);
         BuildNameTab(font);
 
         card.gameObject.SetActive(false);
@@ -184,7 +179,7 @@ public class TutorialDialogueSkin : MonoBehaviour
         block.SetParent(card, false);
 
         Image blockImage = blockGo.GetComponent<Image>();
-        blockImage.color = DarkBlockColor;
+        blockImage.color = MarsUITheme.PanelDeep;
         blockImage.raycastTarget = false;
 
         LayoutElement size = blockGo.GetComponent<LayoutElement>();
@@ -233,7 +228,7 @@ public class TutorialDialogueSkin : MonoBehaviour
         headerGo.GetComponent<LayoutElement>().preferredHeight = 40f;
 
         // Nomor langkah (kiri).
-        stepLabel = CreateText("StepLabel", header, font, 24, MutedInkColor, TextAnchor.MiddleLeft, FontStyle.Bold);
+        stepLabel = CreateText("StepLabel", header, font, 24, MarsUITheme.TextMuted, TextAnchor.MiddleLeft, FontStyle.Bold);
         RectTransform stepRect = stepLabel.rectTransform;
         stepRect.anchorMin = new Vector2(0f, 0.5f);
         stepRect.anchorMax = new Vector2(0f, 0.5f);
@@ -251,12 +246,12 @@ public class TutorialDialogueSkin : MonoBehaviour
         closeRect.anchoredPosition = Vector2.zero;
         closeRect.sizeDelta = new Vector2(52f, 38f);
         Image closeImage = closeGo.GetComponent<Image>();
-        closeImage.color = BorderColor;
         closeImage.raycastTarget = true;
         Button closeButton = closeGo.GetComponent<Button>();
         closeButton.targetGraphic = closeImage;
+        MarsUITheme.StyleButton(closeButton, closeImage);
         closeButton.onClick.AddListener(() => OnCloseClicked?.Invoke());
-        Text closeLabel = CreateText("Label", closeRect, font, 26, CreamColor, TextAnchor.MiddleCenter, FontStyle.Bold);
+        Text closeLabel = CreateText("Label", closeRect, font, 26, MarsUITheme.TextPrimary, TextAnchor.MiddleCenter, FontStyle.Bold);
         closeLabel.text = "X";
         Stretch(closeLabel.rectTransform);
     }
@@ -268,7 +263,7 @@ public class TutorialDialogueSkin : MonoBehaviour
         strip.SetParent(content, false);
 
         Image image = objectiveStrip.GetComponent<Image>();
-        image.color = DarkBlockColor;
+        image.color = MarsUITheme.ButtonNormal;
         image.raycastTarget = false;
         AddBorder(objectiveStrip.GetComponent<Outline>(), 2f);
 
@@ -280,9 +275,9 @@ public class TutorialDialogueSkin : MonoBehaviour
         layout.childForceExpandWidth = true;
         layout.childForceExpandHeight = false;
 
-        Text label = CreateText("ObjectiveLabel", strip, font, 20, CreamColor, TextAnchor.UpperLeft, FontStyle.Bold);
+        Text label = CreateText("ObjectiveLabel", strip, font, 20, MarsUITheme.TextPrimary, TextAnchor.UpperLeft, FontStyle.Bold);
         label.text = "TUJUAN SEKARANG";
-        objectiveText = CreateText("ObjectiveText", strip, font, 32, CreamColor, TextAnchor.UpperLeft, FontStyle.Bold);
+        objectiveText = CreateText("ObjectiveText", strip, font, 32, MarsUITheme.TextPrimary, TextAnchor.UpperLeft, FontStyle.Bold);
 
         objectiveStrip.SetActive(false);
     }
@@ -301,18 +296,18 @@ public class TutorialDialogueSkin : MonoBehaviour
         tab.sizeDelta = new Vector2(300f, 46f);
 
         Image image = tabGo.GetComponent<Image>();
-        image.color = BoxColor;
+        image.color = MarsUITheme.Accent;
         image.raycastTarget = false;
         AddBorder(tabGo.GetComponent<Outline>(), 3f);
 
-        Text label = CreateText("TabText", tab, font, 28, InkColor, TextAnchor.MiddleCenter, FontStyle.Bold);
+        Text label = CreateText("TabText", tab, font, 28, MarsUITheme.TextOnAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
         label.text = "TARS  |  PANDUAN";
         Stretch(label.rectTransform);
     }
 
     private static void AddBorder(Outline outline, float thickness)
     {
-        outline.effectColor = BorderColor;
+        outline.effectColor = MarsUITheme.Border;
         outline.effectDistance = new Vector2(thickness, -thickness);
         outline.useGraphicAlpha = false;
     }

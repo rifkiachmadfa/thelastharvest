@@ -111,7 +111,7 @@ public static class MarsHungerSetup
             }
 
             Text hungerText = MarsUISetup.GetOrCreateText(panel.transform, "HungerText", "Kenyang: 0 / 0", 30,
-                Color.white, TextAnchor.MiddleLeft, out created);
+                MarsUITheme.TextPrimary, TextAnchor.MiddleLeft, out created);
             if (created)
             {
                 RectTransform r = hungerText.rectTransform;

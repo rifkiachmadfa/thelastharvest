@@ -19,7 +19,8 @@ public class TutorialGuideUI : MonoBehaviour
     [SerializeField] private DialogueUI dialogueUI;
 
     [Header("Tampilan (USULAN)")]
-    [SerializeField] private Color lineColor = new Color(0.3f, 0.9f, 1f, 0.9f);
+    // Warna garis dari palet standar UI (MarsUITheme); sengaja bukan field Inspector agar scene lama tidak menahan warna cyan lama.
+    private Color lineColor => MarsUITheme.GuideLine;
     [SerializeField, Min(1f)] private float thickness = 4f;
     [SerializeField, Min(1f)] private float markerSize = 22f;
     [Tooltip("Geser titik awal garis dari pivot Player ke tubuhnya (satuan dunia).")]

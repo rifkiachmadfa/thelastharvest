@@ -35,10 +35,9 @@ public class MachinePanelUI : MonoBehaviour
         public Text value;
     }
 
-    private static readonly Color GoodColor = new Color(0.42f, 1f, 0.54f);
-    private static readonly Color WarnColor = new Color(1f, 0.82f, 0.3f);
-    private static readonly Color BadColor = new Color(1f, 0.4f, 0.35f);
-    private static readonly Color ButtonColor = new Color(0.2f, 0.3f, 0.45f, 1f);
+    private static readonly Color GoodColor = MarsUITheme.Good;
+    private static readonly Color WarnColor = MarsUITheme.Warn;
+    private static readonly Color BadColor = MarsUITheme.Bad;
 
     private readonly Gauge[] gauges = new Gauge[3];
     private GameObject root;
@@ -404,9 +403,12 @@ public class MachinePanelUI : MonoBehaviour
         root = new GameObject("MachinePanelRoot", typeof(RectTransform), typeof(Image));
         root.transform.SetParent(canvas.transform, false);
         Place((RectTransform)root.transform, Vector2.zero, new Vector2(820f, 560f));
-        root.GetComponent<Image>().color = new Color(0.05f, 0.07f, 0.1f, 0.95f);
+        root.GetComponent<Image>().color = MarsUITheme.Panel;
+        MarsUITheme.AddBorder(root, 4f);
 
         titleText = MakeText(root.transform, "Title", string.Empty, 32, TextAnchor.MiddleCenter);
+        titleText.color = MarsUITheme.Accent;
+        titleText.fontStyle = FontStyle.Bold;
         Place(titleText.rectTransform, new Vector2(0f, 240f), new Vector2(760f, 50f));
 
         statusText = MakeText(root.transform, "Status", string.Empty, 26, TextAnchor.MiddleCenter);
@@ -440,7 +442,7 @@ public class MachinePanelUI : MonoBehaviour
         GameObject back = new GameObject("GaugeBack", typeof(RectTransform), typeof(Image));
         back.transform.SetParent(root.transform, false);
         Place((RectTransform)back.transform, new Vector2(-30f, y), new Vector2(300f, 24f));
-        back.GetComponent<Image>().color = new Color(0.15f, 0.18f, 0.22f, 1f);
+        back.GetComponent<Image>().color = MarsUITheme.PanelDeep;
 
         GameObject fill = new GameObject("GaugeFill", typeof(RectTransform), typeof(Image));
         fill.transform.SetParent(back.transform, false);
@@ -465,9 +467,9 @@ public class MachinePanelUI : MonoBehaviour
         Place((RectTransform)go.transform, position, new Vector2(220f, 56f));
 
         Image image = go.GetComponent<Image>();
-        image.color = ButtonColor;
         Button button = go.GetComponent<Button>();
         button.targetGraphic = image;
+        MarsUITheme.StyleButton(button, image);
         button.onClick.AddListener(onClick);
 
         Text text = MakeText(go.transform, "Label", label, 22, TextAnchor.MiddleCenter);
@@ -488,7 +490,7 @@ public class MachinePanelUI : MonoBehaviour
         text.font = font;
         text.text = content;
         text.fontSize = size;
-        text.color = Color.white;
+        text.color = MarsUITheme.TextPrimary;
         text.alignment = alignment;
         text.horizontalOverflow = HorizontalWrapMode.Wrap;
         text.verticalOverflow = VerticalWrapMode.Overflow;

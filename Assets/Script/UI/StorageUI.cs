@@ -131,9 +131,12 @@ public class StorageUI : MonoBehaviour
         root.transform.SetParent(canvas.transform, false);
         RectTransform rootRect = (RectTransform)root.transform;
         Place(rootRect, Vector2.zero, new Vector2(960f, 440f));
-        root.GetComponent<Image>().color = new Color(0.05f, 0.07f, 0.1f, 0.95f);
+        root.GetComponent<Image>().color = MarsUITheme.Panel;
+        MarsUITheme.AddBorder(root, 4f);
 
         Text title = MakeText(root.transform, "Title", "Storage (Esc untuk menutup)", 30, TextAnchor.MiddleCenter);
+        title.color = MarsUITheme.Accent;
+        title.fontStyle = FontStyle.Bold;
         Place((RectTransform)title.transform, new Vector2(0f, 175f), new Vector2(900f, 50f));
 
         for (int i = 0; i < Items.Length; i++)
@@ -162,9 +165,9 @@ public class StorageUI : MonoBehaviour
         Place((RectTransform)go.transform, position, new Vector2(120f, 50f));
 
         Image image = go.GetComponent<Image>();
-        image.color = new Color(0.2f, 0.3f, 0.45f, 1f);
         go.GetComponent<Button>().targetGraphic = image;
         go.GetComponent<Button>().onClick.AddListener(onClick);
+        MarsUITheme.StyleButton(go.GetComponent<Button>(), image);
 
         Text text = MakeText(go.transform, "Label", label, 18, TextAnchor.MiddleCenter);
         RectTransform r = text.rectTransform;
@@ -184,7 +187,7 @@ public class StorageUI : MonoBehaviour
         text.font = font;
         text.text = content;
         text.fontSize = size;
-        text.color = Color.white;
+        text.color = MarsUITheme.TextPrimary;
         text.alignment = alignment;
         text.horizontalOverflow = HorizontalWrapMode.Wrap;
         text.verticalOverflow = VerticalWrapMode.Overflow;

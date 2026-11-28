@@ -11,8 +11,8 @@ public class InventoryHotbarUI : MonoBehaviour
     [SerializeField] private Canvas canvas;
 
     private static readonly ItemType[] Items = { ItemType.Potato, ItemType.Ice, ItemType.Seed };
-    private static readonly Color NormalColor = new Color(0f, 0f, 0f, 0.8f);
-    private static readonly Color SelectedColor = new Color(0.95f, 0.75f, 0.2f, 0.95f);
+    private static readonly Color NormalColor = MarsUITheme.Panel;
+    private static readonly Color SelectedColor = MarsUITheme.Accent;
 
     private readonly Image[] slotImages = new Image[3];
     private readonly Text[] slotTexts = new Text[3];
@@ -58,7 +58,7 @@ public class InventoryHotbarUI : MonoBehaviour
             bool selected = inventory.HasSelection && inventory.Selected == item;
 
             slotImages[i].color = selected ? SelectedColor : NormalColor;
-            slotTexts[i].color = selected ? Color.black : Color.white;
+            slotTexts[i].color = selected ? MarsUITheme.TextOnAccent : MarsUITheme.TextPrimary;
             slotTexts[i].text = (i + 1) + "  " + InventorySystem.NameOf(item) + "\n" +
                 inventory.GetBag(item) + " / " + inventory.GetBagMax(item);
         }
@@ -91,6 +91,7 @@ public class InventoryHotbarUI : MonoBehaviour
 
             Image image = slot.GetComponent<Image>();
             image.raycastTarget = false;
+            MarsUITheme.AddBorder(slot, 3f);
             slotImages[i] = image;
 
             GameObject textGO = new GameObject("Text", typeof(RectTransform), typeof(Text));

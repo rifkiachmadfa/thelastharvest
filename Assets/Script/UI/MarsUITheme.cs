@@ -1,0 +1,88 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// Palet dan gaya UI standar MARS: LAST HARVEST (USULAN, bukan nilai final; ubah di satu tempat ini bila perlu).
+/// Arah visual: tanah Mars yang hangat dan berdebu (cokelat tanah, karat, oranye debu, krem pasir) dengan hijau
+/// kentang hanya untuk hal yang "baik/tumbuh". Sengaja tanpa biru/cyan neon dan tanpa efek glow agar terasa seperti
+/// papan instruksi lapangan, bukan antarmuka futuristik.
+/// Semua UI (kartu tutorial, HUD, panel mesin, storage, minigame, hotbar, popup) membaca warna dari kelas ini.
+/// Hanya data tampilan: tidak berisi logika game.
+/// </summary>
+public static class MarsUITheme
+{
+    // ---------- Permukaan ----------
+    public static readonly Color Panel = Hex(0x2B1D17, 0.94f);       // latar panel utama (cokelat tanah gelap)
+    public static readonly Color PanelDeep = Hex(0x1E140F);          // blok cekung: latar bar, kotak portrait
+    public static readonly Color PanelRaised = Hex(0x3A271E);        // blok sedikit menonjol
+    public static readonly Color Overlay = Hex(0x140C08, 0.65f);     // peredup layar di belakang panel modal
+    public static readonly Color Border = Hex(0x8C4A2F);             // garis tepi (karat Mars)
+
+    // ---------- Teks ----------
+    public static readonly Color TextPrimary = Hex(0xF0E2C8);        // krem pasir
+    public static readonly Color TextMuted = Hex(0xB8A58C);          // abu-cokelat
+    public static readonly Color TextOnAccent = Hex(0x2B1D17);       // teks gelap di atas warna terang
+    public static readonly Color Accent = Hex(0xD9822B);             // oranye debu: judul, penanda, slot terpilih
+
+    // ---------- Tombol ----------
+    public static readonly Color ButtonNormal = Hex(0xA9502F);       // merah bata
+    public static readonly Color ButtonHover = Hex(0xC96A3A);
+    public static readonly Color ButtonPressed = Hex(0x6E3A26);
+
+    // ---------- Status (di atas panel gelap) ----------
+    public static readonly Color Good = Hex(0x7FA650);               // hijau kentang
+    public static readonly Color Warn = Hex(0xE0B341);               // kuning mustard
+    public static readonly Color Bad = Hex(0xE0533C);                // merah bata terang
+
+    // ---------- Teks melayang di dunia (di atas tanah Mars merah-oranye, jadi lebih terang) ----------
+    public static readonly Color Gain = Hex(0xA6D17A);
+    public static readonly Color Loss = Hex(0xFF8F78);
+    public static readonly Color Shadow = new Color(0.08f, 0.04f, 0.02f, 0.85f);
+
+    // ---------- Garis panduan tutorial (harus terlihat di atas tanah merah-oranye) ----------
+    public static readonly Color GuideLine = Hex(0xF6D98A, 0.9f);
+
+    // ---------- Kabel minigame: empat warna tetap mudah dibedakan (merah, hijau, biru, kuning) ----------
+    public static readonly Color[] Wires =
+    {
+        Hex(0xC8452F), // merah
+        Hex(0x7FA650), // hijau
+        Hex(0x4F8FB0), // biru
+        Hex(0xE0B341), // kuning
+    };
+
+    /// <summary>Ubah 0xRRGGBB menjadi Color.</summary>
+    public static Color Hex(int rgb, float alpha = 1f)
+    {
+        return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, alpha);
+    }
+
+    /// <summary>Menambah garis tepi gaya standar pada objek yang punya Graphic (mis. Image).</summary>
+    public static void AddBorder(GameObject target, float thickness)
+    {
+        Outline outline = target.GetComponent<Outline>();
+        if (outline == null) outline = target.AddComponent<Outline>();
+        outline.effectColor = Border;
+        outline.effectDistance = new Vector2(thickness, -thickness);
+        outline.useGraphicAlpha = false;
+    }
+
+    /// <summary>
+    /// Memberi tombol gaya standar. Warna tombol dipegang ColorBlock (bukan Image.color) supaya hover dan klik
+    /// terlihat: Image dibuat putih, lalu Selectable mewarnainya sesuai keadaan.
+    /// </summary>
+    public static void StyleButton(Button button, Image image)
+    {
+        image.color = Color.white;
+
+        ColorBlock block = button.colors;
+        block.normalColor = ButtonNormal;
+        block.highlightedColor = ButtonHover;
+        block.pressedColor = ButtonPressed;
+        block.selectedColor = ButtonNormal;
+        block.disabledColor = new Color(ButtonNormal.r, ButtonNormal.g, ButtonNormal.b, 0.45f);
+        block.colorMultiplier = 1f;
+        block.fadeDuration = 0.08f;
+        button.colors = block;
+    }
+}

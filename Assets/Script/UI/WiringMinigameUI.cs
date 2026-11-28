@@ -26,13 +26,8 @@ public class WiringMinigameUI : MonoBehaviour
     [SerializeField] private Canvas canvas;
     [SerializeField] private PlayerMovement player;
 
-    private static readonly Color[] WireColors =
-    {
-        new Color(0.90f, 0.20f, 0.20f), // merah
-        new Color(0.25f, 0.80f, 0.35f), // hijau
-        new Color(0.25f, 0.50f, 0.95f), // biru
-        new Color(0.95f, 0.80f, 0.20f), // kuning
-    };
+    // Merah, hijau, biru, kuning (urutan sama dengan WireNames); warna dari palet standar UI.
+    private static readonly Color[] WireColors = MarsUITheme.Wires;
     private static readonly string[] WireNames = { "Merah", "Hijau", "Biru", "Kuning" };
 
     private const float SlotSpacing = 110f;
@@ -303,15 +298,16 @@ public class WiringMinigameUI : MonoBehaviour
         rootRect.anchorMax = Vector2.one;
         rootRect.offsetMin = Vector2.zero;
         rootRect.offsetMax = Vector2.zero;
-        root.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f); // meredupkan layar dan menahan klik ke UI di belakang
+        root.GetComponent<Image>().color = MarsUITheme.Overlay; // meredupkan layar dan menahan klik ke UI di belakang
 
         GameObject panel = NewRect("Panel", root.transform, Vector2.zero, new Vector2(900f, 560f), typeof(Image));
-        panel.GetComponent<Image>().color = new Color(0.10f, 0.12f, 0.16f, 0.97f);
+        panel.GetComponent<Image>().color = MarsUITheme.Panel;
+        MarsUITheme.AddBorder(panel, 4f);
 
         titleText = NewText("TitleText", panel.transform, "Perbaiki Solar Panel", 38, TextAnchor.MiddleCenter,
-            new Vector2(0f, 235f), new Vector2(860f, 60f), new Color(1f, 0.85f, 0.3f));
+            new Vector2(0f, 235f), new Vector2(860f, 60f), MarsUITheme.Accent);
         statusText = NewText("StatusText", panel.transform, string.Empty, 26, TextAnchor.MiddleCenter,
-            new Vector2(0f, -240f), new Vector2(860f, 50f), Color.white);
+            new Vector2(0f, -240f), new Vector2(860f, 50f), MarsUITheme.TextPrimary);
 
         // Lapisan garis dibuat sebelum terminal agar garis tergambar di bawah terminal.
         GameObject lines = NewRect("Lines", panel.transform, Vector2.zero, new Vector2(900f, 560f));
@@ -327,13 +323,13 @@ public class WiringMinigameUI : MonoBehaviour
             left.GetComponent<Image>().color = WireColors[i];
             leftTerminals[i] = (RectTransform)left.transform;
             NewText("Label", left.transform, WireNames[i], 26, TextAnchor.MiddleCenter,
-                Vector2.zero, new Vector2(150f, 70f), Color.black);
+                Vector2.zero, new Vector2(150f, 70f), MarsUITheme.TextOnAccent);
 
             GameObject right = NewRect("RightTerminal" + i, panel.transform, Vector2.zero, new Vector2(150f, 70f), typeof(Image));
             rightImages[i] = right.GetComponent<Image>();
             rightTerminals[i] = (RectTransform)right.transform;
             rightLabels[i] = NewText("Label", right.transform, string.Empty, 26, TextAnchor.MiddleCenter,
-                Vector2.zero, new Vector2(150f, 70f), Color.black);
+                Vector2.zero, new Vector2(150f, 70f), MarsUITheme.TextOnAccent);
         }
     }
 

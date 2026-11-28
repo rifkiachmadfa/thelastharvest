@@ -1,0 +1,958 @@
+diff --git a/Assets/Editor/MarsHudSetup.cs b/Assets/Editor/MarsHudSetup.cs
+index b9797074..c20e26a5 100644
+--- a/Assets/Editor/MarsHudSetup.cs
++++ b/Assets/Editor/MarsHudSetup.cs
+@@ -81,7 +81,7 @@ public static class MarsHudSetup
+                 new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(360f, 110f));
+ 
+             Text dayText = MarsUISetup.GetOrCreateText(timePanel.transform, "DayText", "Day 1 / 7", 32,
+-                new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleCenter, out created);
++                MarsUITheme.Accent, TextAnchor.MiddleCenter, out created);
+             if (created)
+             {
+                 dayText.fontStyle = FontStyle.Bold;
+@@ -90,7 +90,7 @@ public static class MarsHudSetup
+             }
+ 
+             Text timerText = MarsUISetup.GetOrCreateText(timePanel.transform, "TimerText", "10:00", 44,
+-                Color.white, TextAnchor.MiddleCenter, out created);
++                MarsUITheme.TextPrimary, TextAnchor.MiddleCenter, out created);
+             if (created)
+             {
+                 RectTransform r = timerText.rectTransform;
+@@ -131,7 +131,7 @@ public static class MarsHudSetup
+     {
+         bool created;
+         Text text = MarsUISetup.GetOrCreateText(parent, name, label + ": 0 / 0", 30,
+-            Color.white, TextAnchor.MiddleLeft, out created);
++            MarsUITheme.TextPrimary, TextAnchor.MiddleLeft, out created);
+         if (created)
+         {
+             Place(text.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+diff --git a/Assets/Editor/MarsHudSkinSetup.cs b/Assets/Editor/MarsHudSkinSetup.cs
+index 2de5b44b..f01c6d55 100644
+--- a/Assets/Editor/MarsHudSkinSetup.cs
++++ b/Assets/Editor/MarsHudSkinSetup.cs
+@@ -8,12 +8,14 @@ using UnityEngine.UI;
+ /// <summary>
+ /// Menu Editor: memberi HUD yang sudah ada (Mars > Setup HUD and Time, Suit, Hunger) tampilan Pixel UI Sci-Fi Free
+ /// (CC BY 4.0, lihat Assets/UI/PixelUISciFi/CREDITS.txt): panel 9-slice, ikon per resource, dan bar isi bersegmen.
++/// Panel dan bar memakai salinan yang diwarnai ulang ke palet Mars di Assets/UI/MarsUI/ (lihat MarsUITheme); ikon tetap
++/// dari PixelUISciFi dan diwarnai krem lewat Image.color.
+ /// Teks, event, dan logika HudUI tidak diubah; bar hanya tambahan tampilan. Aman dijalankan berulang kali.
+ /// Mars > Apply HUD Skin (Pixel UI Sci-Fi)
+ /// </summary>
+ public static class MarsHudSkinSetup
+ {
+-    private const string AssetRoot = "Assets/UI/PixelUISciFi/";
++    private const string AssetRoot = "Assets/UI/"; // PixelUISciFi/ = ikon asli, MarsUI/ = panel dan bar versi Mars
+ 
+     // Seni 16 px digambar UiScale kali di Canvas 1920x1080 (USULAN, bukan angka final; ubah di sini bila terlalu kecil/besar).
+     private const float UiScale = 2f;
+@@ -55,14 +57,14 @@ public static class MarsHudSkinSetup
+     // Pilihan ikon dan warna bar adalah usulan; ganti path di sini lalu jalankan menu lagi.
+     private static readonly Row[] ResourceRows =
+     {
+-        new Row("foodText", "foodBar", "Food", "icons/health.png", "bars/bar_green.png"),
+-        new Row("waterText", "waterBar", "Water", "icons/fuel.png", "bars/bar_blue.png"),
+-        new Row("oxygenText", "oxygenBar", "Oxygen", "icons/shield.png", "cyan/progress_fill.png"),
+-        new Row("energyText", "energyBar", "Energy", "icons/energy.png", "bars/bar_gold.png"),
++        new Row("foodText", "foodBar", "Food", "PixelUISciFi/icons/health.png", "MarsUI/bars/bar_green.png"),
++        new Row("waterText", "waterBar", "Water", "PixelUISciFi/icons/fuel.png", "MarsUI/bars/bar_water.png"),
++        new Row("oxygenText", "oxygenBar", "Oxygen", "PixelUISciFi/icons/shield.png", "MarsUI/bars/bar_oxygen.png"),
++        new Row("energyText", "energyBar", "Energy", "PixelUISciFi/icons/energy.png", "MarsUI/bars/bar_energy.png"),
+     };
+-    private static readonly Row HungerRow = new Row("hungerText", "hungerBar", "Hunger", "icons/heart.png", "bars/bar_red.png");
+-    private static readonly Row HpRow = new Row("hpText", "hpBar", "Hp", "icons/heart.png", "bars/bar_red.png");
+-    private static readonly Row SuitRow = new Row("suitOxygenText", "suitBar", "Suit", "icons/astronaut.png", "cyan/progress_fill.png");
++    private static readonly Row HungerRow = new Row("hungerText", "hungerBar", "Hunger", "PixelUISciFi/icons/heart.png", "MarsUI/bars/bar_red.png");
++    private static readonly Row HpRow = new Row("hpText", "hpBar", "Hp", "PixelUISciFi/icons/heart.png", "MarsUI/bars/bar_red.png");
++    private static readonly Row SuitRow = new Row("suitOxygenText", "suitBar", "Suit", "PixelUISciFi/icons/astronaut.png", "MarsUI/bars/bar_oxygen.png");
+ 
+     [MenuItem("Mars/Apply HUD Skin (Pixel UI Sci-Fi)")]
+     public static void Apply()
+@@ -77,8 +79,8 @@ public static class MarsHudSkinSetup
+             return;
+         }
+ 
+-        Sprite panelSprite = PrepareSprite("cyan/panel.png", 4, 4, 4, 4, report);
+-        if (panelSprite == null || PrepareSprite("cyan/progress_bg.png", 3, 3, 3, 3, report) == null)
++        Sprite panelSprite = PrepareSprite("MarsUI/frame/panel.png", 4, 4, 4, 4, report);
++        if (panelSprite == null || PrepareSprite("MarsUI/frame/progress_bg.png", 3, 3, 3, 3, report) == null)
+         {
+             EditorUtility.DisplayDialog("Mars Setup",
+                 "Aset Pixel UI Sci-Fi tidak ditemukan di " + AssetRoot + ".\n\n" + report, "OK");
+@@ -159,6 +161,7 @@ public static class MarsHudSkinSetup
+         Undo.RecordObject(text.rectTransform, "Skin HUD row");
+         text.fontSize = TextSize;
+         text.alignment = TextAnchor.MiddleLeft;
++        text.color = MarsUITheme.TextPrimary; // HudUI mengubahnya ke kuning/merah saat kritis
+         StretchRow(text.rectTransform, top, TextHeight);
+ 
+         // Ikon
+@@ -167,7 +170,7 @@ public static class MarsHudSkinSetup
+         icon.sprite = PrepareSprite(row.IconPath, 0, 0, 0, 0, report);
+         icon.type = Image.Type.Simple;
+         icon.preserveAspect = true;
+-        icon.color = Color.white;
++        icon.color = MarsUITheme.TextPrimary; // ikon aslinya putih; diwarnai krem pasir
+         RectTransform iconRect = icon.rectTransform;
+         Undo.RecordObject(iconRect, "Skin HUD row");
+         iconRect.anchorMin = new Vector2(0f, 1f);
+@@ -179,7 +182,7 @@ public static class MarsHudSkinSetup
+         // Latar bar
+         Image barImage = GetOrCreateImage(parent, row.Key + "Bar");
+         Undo.RecordObject(barImage, "Skin HUD row");
+-        barImage.sprite = PrepareSprite("cyan/progress_bg.png", 3, 3, 3, 3, report);
++        barImage.sprite = PrepareSprite("MarsUI/frame/progress_bg.png", 3, 3, 3, 3, report);
+         SetSliced(barImage, Image.Type.Sliced);
+         StretchRow(barImage.rectTransform, top - TextHeight - TextGap, BarHeight);
+ 
+diff --git a/Assets/Editor/MarsHungerSetup.cs b/Assets/Editor/MarsHungerSetup.cs
+index 3289a4d2..4915c0e9 100644
+--- a/Assets/Editor/MarsHungerSetup.cs
++++ b/Assets/Editor/MarsHungerSetup.cs
+@@ -111,7 +111,7 @@ public static class MarsHungerSetup
+             }
+ 
+             Text hungerText = MarsUISetup.GetOrCreateText(panel.transform, "HungerText", "Kenyang: 0 / 0", 30,
+-                Color.white, TextAnchor.MiddleLeft, out created);
++                MarsUITheme.TextPrimary, TextAnchor.MiddleLeft, out created);
+             if (created)
+             {
+                 RectTransform r = hungerText.rectTransform;
+diff --git a/Assets/Editor/MarsObjectsSetup.cs b/Assets/Editor/MarsObjectsSetup.cs
+index a93158bd..fbee8fdc 100644
+--- a/Assets/Editor/MarsObjectsSetup.cs
++++ b/Assets/Editor/MarsObjectsSetup.cs
+@@ -155,7 +155,7 @@ public static class MarsObjectsSetup
+         }
+ 
+         Text iceText = MarsUISetup.GetOrCreateText(panel.transform, "IceText", "Ice: 0 / 0", 30,
+-            Color.white, TextAnchor.MiddleLeft, out created);
++            MarsUITheme.TextPrimary, TextAnchor.MiddleLeft, out created);
+         if (created)
+         {
+             RectTransform r = iceText.rectTransform;
+diff --git a/Assets/Editor/MarsSuitSetup.cs b/Assets/Editor/MarsSuitSetup.cs
+index fa96fc32..e8fb04e4 100644
+--- a/Assets/Editor/MarsSuitSetup.cs
++++ b/Assets/Editor/MarsSuitSetup.cs
+@@ -153,7 +153,7 @@ public static class MarsSuitSetup
+             }
+ 
+             Text suitText = MarsUISetup.GetOrCreateText(panel.transform, "SuitOxygenText", "Suit O2: 0 / 0", 30,
+-                Color.white, TextAnchor.MiddleCenter, out created);
++                MarsUITheme.TextPrimary, TextAnchor.MiddleCenter, out created);
+             if (created)
+             {
+                 RectTransform r = suitText.rectTransform;
+diff --git a/Assets/Editor/MarsThemeSetup.cs b/Assets/Editor/MarsThemeSetup.cs
+new file mode 100644
+index 00000000..631f0077
+--- /dev/null
++++ b/Assets/Editor/MarsThemeSetup.cs
+@@ -0,0 +1,129 @@
++#if UNITY_EDITOR
++using System.Text;
++using UnityEditor;
++using UnityEditor.SceneManagement;
++using UnityEngine;
++using UnityEngine.UI;
++
++/// <summary>
++/// Menu Editor: menerapkan palet standar UI (MarsUITheme) ke objek UI yang SUDAH tersimpan di scene dan tidak dibangun
++/// lewat kode: kotak dialog biasa (termasuk tombol Tutup), prompt interaksi, serta teks Day dan timer. Lalu menjalankan
++/// ulang Mars > Apply HUD Skin supaya panel dan bar HUD memakai sprite Mars di Assets/UI/MarsUI/.
++/// UI yang dibangun lewat kode (kartu tutorial, panel mesin, storage, minigame, hotbar, popup) otomatis mengikuti
++/// MarsUITheme saat game dijalankan dan tidak perlu menu ini. Aman dijalankan berulang kali; mendukung Undo.
++/// Mars > Apply UI Theme (Mars Farm)
++/// </summary>
++public static class MarsThemeSetup
++{
++    [MenuItem("Mars/Apply UI Theme (Mars Farm)")]
++    public static void Apply()
++    {
++        // 1. Panel dan bar HUD (sprite). Menampilkan dialognya sendiri bila HudUI tidak ditemukan.
++        MarsHudSkinSetup.Apply();
++
++        StringBuilder report = new StringBuilder();
++        UnityEngine.SceneManagement.Scene scene = default;
++        bool sceneFound = false;
++
++        // 2. Kotak dialog biasa.
++        DialogueUI dialogue = Object.FindFirstObjectByType<DialogueUI>();
++        if (dialogue != null)
++        {
++            scene = dialogue.gameObject.scene;
++            sceneFound = true;
++
++            StylePanel(GetRef<GameObject>(dialogue, "dialogueRoot"), 4f);
++            StyleText(GetRef<Text>(dialogue, "speakerText"), MarsUITheme.Accent);
++            StyleText(GetRef<Text>(dialogue, "lineText"), MarsUITheme.TextPrimary);
++
++            Button close = GetRef<Button>(dialogue, "closeButton");
++            if (close != null)
++            {
++                Image closeImage = close.GetComponent<Image>();
++                if (closeImage != null)
++                {
++                    Undo.RecordObject(closeImage, "Theme close button");
++                    Undo.RecordObject(close, "Theme close button");
++                    MarsUITheme.StyleButton(close, closeImage);
++                }
++                StyleText(close.GetComponentInChildren<Text>(), MarsUITheme.TextPrimary);
++            }
++            report.AppendLine("- Kotak dialog biasa diberi tema.");
++        }
++        else
++        {
++            report.AppendLine("- DialogueUI tidak ditemukan; dilewati.");
++        }
++
++        // 3. Prompt interaksi.
++        InteractionPromptUI prompt = Object.FindFirstObjectByType<InteractionPromptUI>();
++        if (prompt != null)
++        {
++            if (!sceneFound) { scene = prompt.gameObject.scene; sceneFound = true; }
++
++            StylePanel(GetRef<GameObject>(prompt, "promptRoot"), 3f);
++            StyleText(GetRef<Text>(prompt, "promptText"), MarsUITheme.TextPrimary);
++            report.AppendLine("- Prompt interaksi diberi tema.");
++        }
++        else
++        {
++            report.AppendLine("- InteractionPromptUI tidak ditemukan; dilewati.");
++        }
++
++        // 4. Teks Day dan timer (panelnya sudah diberi sprite oleh langkah 1).
++        HudUI hud = Object.FindFirstObjectByType<HudUI>();
++        if (hud != null)
++        {
++            if (!sceneFound) { scene = hud.gameObject.scene; sceneFound = true; }
++
++            StyleText(GetRef<Text>(hud, "dayText"), MarsUITheme.Accent);
++            StyleText(GetRef<Text>(hud, "timerText"), MarsUITheme.TextPrimary);
++            report.AppendLine("- Teks Day dan timer diberi tema.");
++        }
++        else
++        {
++            report.AppendLine("- HudUI tidak ditemukan; dilewati.");
++        }
++
++        if (sceneFound) EditorSceneManager.MarkSceneDirty(scene);
++
++        report.AppendLine();
++        report.AppendLine("UI yang dibangun lewat kode otomatis memakai MarsUITheme saat game dijalankan.");
++        report.Append("Tekan Ctrl+S untuk menyimpan scene.");
++        Debug.Log("MarsThemeSetup:\n" + report);
++        EditorUtility.DisplayDialog("Mars Setup", report.ToString(), "OK");
++    }
++
++    // Warna panel standar + garis tepi karat pada objek yang punya Image.
++    private static void StylePanel(GameObject go, float borderThickness)
++    {
++        if (go == null) return;
++        Image image = go.GetComponent<Image>();
++        if (image == null) return;
++
++        Undo.RecordObject(image, "Theme panel");
++        image.color = MarsUITheme.Panel;
++
++        Outline outline = go.GetComponent<Outline>();
++        if (outline == null) outline = Undo.AddComponent<Outline>(go);
++        else Undo.RecordObject(outline, "Theme panel");
++        outline.effectColor = MarsUITheme.Border;
++        outline.effectDistance = new Vector2(borderThickness, -borderThickness);
++        outline.useGraphicAlpha = false;
++    }
++
++    private static void StyleText(Text text, Color color)
++    {
++        if (text == null) return;
++        Undo.RecordObject(text, "Theme text");
++        text.color = color;
++    }
++
++    private static T GetRef<T>(Object target, string fieldName) where T : Object
++    {
++        SerializedObject so = new SerializedObject(target);
++        SerializedProperty prop = so.FindProperty(fieldName);
++        return prop == null ? null : prop.objectReferenceValue as T;
++    }
++}
++#endif
+diff --git a/Assets/Editor/MarsUISetup.cs b/Assets/Editor/MarsUISetup.cs
+index 7a455d96..59ce0d44 100644
+--- a/Assets/Editor/MarsUISetup.cs
++++ b/Assets/Editor/MarsUISetup.cs
+@@ -65,7 +65,7 @@ public static class MarsUISetup
+             }
+ 
+             Text speakerText = GetOrCreateText(dialogueRoot.transform, "SpeakerText", "TARS", 34,
+-                new Color(1f, 0.85f, 0.3f), TextAnchor.UpperLeft, out created);
++                MarsUITheme.Accent, TextAnchor.UpperLeft, out created);
+             if (created)
+             {
+                 RectTransform r = speakerText.rectTransform;
+@@ -78,7 +78,7 @@ public static class MarsUISetup
+             }
+ 
+             Text lineText = GetOrCreateText(dialogueRoot.transform, "LineText", "Isi dialog", 30,
+-                Color.white, TextAnchor.UpperLeft, out created);
++                MarsUITheme.TextPrimary, TextAnchor.UpperLeft, out created);
+             if (created)
+             {
+                 RectTransform r = lineText.rectTransform;
+@@ -128,7 +128,7 @@ public static class MarsUISetup
+             }
+ 
+             Text promptText = GetOrCreateText(promptRoot.transform, "PromptText", "[E] Interaksi", 30,
+-                Color.white, TextAnchor.MiddleCenter, out created);
++                MarsUITheme.TextPrimary, TextAnchor.MiddleCenter, out created);
+             if (created)
+             {
+                 RectTransform r = promptText.rectTransform;
+@@ -205,11 +205,11 @@ public static class MarsUISetup
+             r.sizeDelta = new Vector2(56f, 44f);
+ 
+             Image image = buttonGO.GetComponent<Image>();
+-            image.color = new Color(0.55f, 0.15f, 0.15f, 0.95f);
++            MarsUITheme.StyleButton(buttonGO.GetComponent<Button>(), image);
+             image.raycastTarget = true;
+ 
+             bool created;
+-            Text label = GetOrCreateText(buttonGO.transform, "Label", "X", 30, Color.white, TextAnchor.MiddleCenter, out created);
++            Text label = GetOrCreateText(buttonGO.transform, "Label", "X", 30, MarsUITheme.TextPrimary, TextAnchor.MiddleCenter, out created);
+             if (created)
+             {
+                 RectTransform lr = label.rectTransform;
+@@ -252,7 +252,8 @@ public static class MarsUISetup
+         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+         Undo.RegisterCreatedObjectUndo(go, "Create " + name);
+         go.transform.SetParent(parent, false);
+-        go.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.8f);
++        go.GetComponent<Image>().color = MarsUITheme.Panel;
++        MarsUITheme.AddBorder(go, 3f);
+         created = true;
+         return go;
+     }
+diff --git a/Assets/Script/Dialogue/TutorialDialogueSkin.cs b/Assets/Script/Dialogue/TutorialDialogueSkin.cs
+index 7ee97cfb..dcb81a96 100644
+--- a/Assets/Script/Dialogue/TutorialDialogueSkin.cs
++++ b/Assets/Script/Dialogue/TutorialDialogueSkin.cs
+@@ -19,12 +19,12 @@ public struct TutorialDialogueInfo
+ 
+ /// <summary>
+ /// Tampilan "kartu panduan" untuk pesan tutorial TARS (USULAN), sengaja berbeda dari dialog biasa agar pemain
+-/// langsung tahu ini arahan tutorial. Gaya: satu keluarga warna hangat terakota (cocok dengan Mars), kotak berbingkai
+-/// gelap, kotak portrait TARS di kiri, tab nama "TARS | PANDUAN" di tepi atas, lalu nomor langkah, judul, isi cerita,
+-/// dan kotak "TUJUAN SEKARANG" (warna lebih gelap dari kotak, bukan warna lain) untuk baris yang diawali "Sekarang:".
++/// langsung tahu ini arahan tutorial. Gaya: palet standar UI game (MarsUITheme): panel cokelat tanah Mars berbingkai karat,
++/// kotak portrait TARS di kiri, tab nama "TARS | PANDUAN" di tepi atas (oranye debu), lalu nomor langkah, judul, isi
++/// cerita, dan kotak "TUJUAN SEKARANG" (merah bata) untuk baris yang diawali "Sekarang:".
+ /// Kartu ada di TENGAH ATAS layar (dialog biasa di bawah). Hanya tampilan: input (E, Spasi, klik), IsOpen, dan callback
+ /// tetap dikelola DialogueUI. UI dibuat lewat kode (tanpa edit scene) sebagai saudara DialogueRoot di Canvas yang sama.
+-/// Portrait diambil dari sprite hadap-bawah TARS (TarsWanderer.PortraitSprite). Posisi dan warna adalah konstanta di bawah.
++/// Portrait diambil dari sprite hadap-bawah TARS (TarsWanderer.PortraitSprite). Posisi adalah konstanta di bawah; warna dari MarsUITheme.
+ /// </summary>
+ public class TutorialDialogueSkin : MonoBehaviour
+ {
+@@ -34,13 +34,8 @@ public class TutorialDialogueSkin : MonoBehaviour
+     private const float FadeSeconds = 0.15f;
+     private const string ObjectivePrefix = "Sekarang:";
+ 
+-    // Satu keluarga warna terakota + satu warna gelap untuk bingkai dan teks.
+-    private static readonly Color BoxColor = new Color(0.94f, 0.60f, 0.45f, 1f);
+-    private static readonly Color DarkBlockColor = new Color(0.72f, 0.36f, 0.26f, 1f);
+-    private static readonly Color BorderColor = new Color(0.30f, 0.20f, 0.20f, 1f);
+-    private static readonly Color InkColor = new Color(0.20f, 0.10f, 0.08f, 1f);
+-    private static readonly Color MutedInkColor = new Color(0.45f, 0.22f, 0.16f, 1f);
+-    private static readonly Color CreamColor = new Color(1f, 0.94f, 0.86f, 1f);
++    // Kartu dibuat tidak tembus pandang agar teks panjang tetap terbaca di atas peta.
++    private static readonly Color CardColor = new Color(MarsUITheme.Panel.r, MarsUITheme.Panel.g, MarsUITheme.Panel.b, 1f);
+ 
+     private RectTransform card;
+     private CanvasGroup group;
+@@ -145,7 +140,7 @@ public class TutorialDialogueSkin : MonoBehaviour
+         card.sizeDelta = new Vector2(CardWidth, 0f);
+ 
+         Image background = cardGo.GetComponent<Image>();
+-        background.color = BoxColor;
++        background.color = CardColor;
+         background.raycastTarget = false;
+         AddBorder(cardGo.GetComponent<Outline>(), 4f);
+ 
+@@ -168,10 +163,10 @@ public class TutorialDialogueSkin : MonoBehaviour
+         BuildPortrait(portrait);
+         RectTransform content = BuildContentColumn();
+         BuildHeader(content, font);
+-        titleText = CreateText("Title", content, font, 36, InkColor, TextAnchor.UpperLeft, FontStyle.Bold);
+-        bodyText = CreateText("Body", content, font, 28, InkColor, TextAnchor.UpperLeft, FontStyle.Normal);
++        titleText = CreateText("Title", content, font, 36, MarsUITheme.Accent, TextAnchor.UpperLeft, FontStyle.Bold);
++        bodyText = CreateText("Body", content, font, 28, MarsUITheme.TextPrimary, TextAnchor.UpperLeft, FontStyle.Normal);
+         BuildObjectiveStrip(content, font);
+-        footerText = CreateText("Footer", content, font, 20, MutedInkColor, TextAnchor.MiddleRight, FontStyle.Normal);
++        footerText = CreateText("Footer", content, font, 20, MarsUITheme.TextMuted, TextAnchor.MiddleRight, FontStyle.Normal);
+         BuildNameTab(font);
+ 
+         card.gameObject.SetActive(false);
+@@ -184,7 +179,7 @@ public class TutorialDialogueSkin : MonoBehaviour
+         block.SetParent(card, false);
+ 
+         Image blockImage = blockGo.GetComponent<Image>();
+-        blockImage.color = DarkBlockColor;
++        blockImage.color = MarsUITheme.PanelDeep;
+         blockImage.raycastTarget = false;
+ 
+         LayoutElement size = blockGo.GetComponent<LayoutElement>();
+@@ -233,7 +228,7 @@ public class TutorialDialogueSkin : MonoBehaviour
+         headerGo.GetComponent<LayoutElement>().preferredHeight = 40f;
+ 
+         // Nomor langkah (kiri).
+-        stepLabel = CreateText("StepLabel", header, font, 24, MutedInkColor, TextAnchor.MiddleLeft, FontStyle.Bold);
++        stepLabel = CreateText("StepLabel", header, font, 24, MarsUITheme.TextMuted, TextAnchor.MiddleLeft, FontStyle.Bold);
+         RectTransform stepRect = stepLabel.rectTransform;
+         stepRect.anchorMin = new Vector2(0f, 0.5f);
+         stepRect.anchorMax = new Vector2(0f, 0.5f);
+@@ -251,12 +246,12 @@ public class TutorialDialogueSkin : MonoBehaviour
+         closeRect.anchoredPosition = Vector2.zero;
+         closeRect.sizeDelta = new Vector2(52f, 38f);
+         Image closeImage = closeGo.GetComponent<Image>();
+-        closeImage.color = BorderColor;
+         closeImage.raycastTarget = true;
+         Button closeButton = closeGo.GetComponent<Button>();
+         closeButton.targetGraphic = closeImage;
++        MarsUITheme.StyleButton(closeButton, closeImage);
+         closeButton.onClick.AddListener(() => OnCloseClicked?.Invoke());
+-        Text closeLabel = CreateText("Label", closeRect, font, 26, CreamColor, TextAnchor.MiddleCenter, FontStyle.Bold);
++        Text closeLabel = CreateText("Label", closeRect, font, 26, MarsUITheme.TextPrimary, TextAnchor.MiddleCenter, FontStyle.Bold);
+         closeLabel.text = "X";
+         Stretch(closeLabel.rectTransform);
+     }
+@@ -268,7 +263,7 @@ public class TutorialDialogueSkin : MonoBehaviour
+         strip.SetParent(content, false);
+ 
+         Image image = objectiveStrip.GetComponent<Image>();
+-        image.color = DarkBlockColor;
++        image.color = MarsUITheme.ButtonNormal;
+         image.raycastTarget = false;
+         AddBorder(objectiveStrip.GetComponent<Outline>(), 2f);
+ 
+@@ -280,9 +275,9 @@ public class TutorialDialogueSkin : MonoBehaviour
+         layout.childForceExpandWidth = true;
+         layout.childForceExpandHeight = false;
+ 
+-        Text label = CreateText("ObjectiveLabel", strip, font, 20, CreamColor, TextAnchor.UpperLeft, FontStyle.Bold);
++        Text label = CreateText("ObjectiveLabel", strip, font, 20, MarsUITheme.TextPrimary, TextAnchor.UpperLeft, FontStyle.Bold);
+         label.text = "TUJUAN SEKARANG";
+-        objectiveText = CreateText("ObjectiveText", strip, font, 32, CreamColor, TextAnchor.UpperLeft, FontStyle.Bold);
++        objectiveText = CreateText("ObjectiveText", strip, font, 32, MarsUITheme.TextPrimary, TextAnchor.UpperLeft, FontStyle.Bold);
+ 
+         objectiveStrip.SetActive(false);
+     }
+@@ -301,18 +296,18 @@ public class TutorialDialogueSkin : MonoBehaviour
+         tab.sizeDelta = new Vector2(300f, 46f);
+ 
+         Image image = tabGo.GetComponent<Image>();
+-        image.color = BoxColor;
++        image.color = MarsUITheme.Accent;
+         image.raycastTarget = false;
+         AddBorder(tabGo.GetComponent<Outline>(), 3f);
+ 
+-        Text label = CreateText("TabText", tab, font, 28, InkColor, TextAnchor.MiddleCenter, FontStyle.Bold);
++        Text label = CreateText("TabText", tab, font, 28, MarsUITheme.TextOnAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+         label.text = "TARS  |  PANDUAN";
+         Stretch(label.rectTransform);
+     }
+ 
+     private static void AddBorder(Outline outline, float thickness)
+     {
+-        outline.effectColor = BorderColor;
++        outline.effectColor = MarsUITheme.Border;
+         outline.effectDistance = new Vector2(thickness, -thickness);
+         outline.useGraphicAlpha = false;
+     }
+diff --git a/Assets/Script/Tutorial/TutorialGuideUI.cs b/Assets/Script/Tutorial/TutorialGuideUI.cs
+index fffaa067..dfc7fa41 100644
+--- a/Assets/Script/Tutorial/TutorialGuideUI.cs
++++ b/Assets/Script/Tutorial/TutorialGuideUI.cs
+@@ -19,7 +19,8 @@ public class TutorialGuideUI : MonoBehaviour
+     [SerializeField] private DialogueUI dialogueUI;
+ 
+     [Header("Tampilan (USULAN)")]
+-    [SerializeField] private Color lineColor = new Color(0.3f, 0.9f, 1f, 0.9f);
++    // Warna garis dari palet standar UI (MarsUITheme); sengaja bukan field Inspector agar scene lama tidak menahan warna cyan lama.
++    private Color lineColor => MarsUITheme.GuideLine;
+     [SerializeField, Min(1f)] private float thickness = 4f;
+     [SerializeField, Min(1f)] private float markerSize = 22f;
+     [Tooltip("Geser titik awal garis dari pivot Player ke tubuhnya (satuan dunia).")]
+diff --git a/Assets/Script/UI/FloatingPopupManager.cs b/Assets/Script/UI/FloatingPopupManager.cs
+index d6134b65..6d4ebc05 100644
+--- a/Assets/Script/UI/FloatingPopupManager.cs
++++ b/Assets/Script/UI/FloatingPopupManager.cs
+@@ -46,9 +46,10 @@ public class FloatingPopupManager : MonoBehaviour
+     [SerializeField, Min(8)] private int fontSize = 64;
+     [Tooltip("Ukuran huruf di dunia. Naikkan bila teks terlalu kecil di kamera Anda.")]
+     [SerializeField, Min(0.001f)] private float characterSize = 0.045f;
+-    [SerializeField] private Color gainColor = new Color(0.55f, 1f, 0.55f);
+-    [SerializeField] private Color lossColor = new Color(1f, 0.55f, 0.45f);
+-    [SerializeField] private Color shadowColor = new Color(0f, 0f, 0f, 0.85f);
++    // Warna mengikuti palet standar UI (MarsUITheme); sengaja bukan field Inspector agar scene lama tidak menahan warna lama.
++    private Color gainColor => MarsUITheme.Gain;
++    private Color lossColor => MarsUITheme.Loss;
++    private Color shadowColor => MarsUITheme.Shadow;
+ 
+     [Header("Ikon dan tata letak")]
+     [Tooltip("Tinggi/lebar ikon di dunia (satuan Unity).")]
+@@ -419,14 +420,14 @@ public class FloatingPopupManager : MonoBehaviour
+     {
+         switch (icon)
+         {
+-            case PopupIcon.Potato: main = new Color(0.78f, 0.58f, 0.32f); light = new Color(0.92f, 0.78f, 0.5f); break;
+-            case PopupIcon.Ice: main = new Color(0.55f, 0.85f, 1f); light = new Color(0.9f, 1f, 1f); break;
+-            case PopupIcon.Water: main = new Color(0.25f, 0.55f, 1f); light = new Color(0.6f, 0.8f, 1f); break;
+-            case PopupIcon.Oxygen: main = new Color(0.7f, 0.95f, 0.95f); light = Color.white; break;
+-            case PopupIcon.Energy: main = new Color(1f, 0.85f, 0.2f); light = new Color(1f, 1f, 0.6f); break;
+-            case PopupIcon.Seed: main = new Color(0.45f, 0.75f, 0.3f); light = new Color(0.7f, 0.95f, 0.5f); break;
+-            case PopupIcon.Hunger: main = new Color(0.95f, 0.35f, 0.4f); light = new Color(1f, 0.7f, 0.7f); break;
+-            default: main = new Color(0.7f, 0.7f, 0.75f); light = new Color(0.95f, 0.95f, 1f); break;
++            case PopupIcon.Potato: main = MarsUITheme.Hex(0xC79A57); light = MarsUITheme.Hex(0xE8C88C); break;
++            case PopupIcon.Ice: main = MarsUITheme.Hex(0xA8D0E0); light = MarsUITheme.Hex(0xE6F2F5); break;
++            case PopupIcon.Water: main = MarsUITheme.Hex(0x4F8FB0); light = MarsUITheme.Hex(0xA8D0E0); break;
++            case PopupIcon.Oxygen: main = MarsUITheme.Hex(0x6FB5A8); light = MarsUITheme.Hex(0xC4E6DE); break;
++            case PopupIcon.Energy: main = MarsUITheme.Hex(0xE0B341); light = MarsUITheme.Hex(0xF6E0A0); break;
++            case PopupIcon.Seed: main = MarsUITheme.Hex(0x7FA650); light = MarsUITheme.Hex(0xB9D58C); break;
++            case PopupIcon.Hunger: main = MarsUITheme.Hex(0xC8452F); light = MarsUITheme.Hex(0xF0A890); break;
++            default: main = MarsUITheme.Hex(0xB8A58C); light = MarsUITheme.Hex(0xF0E2C8); break;
+         }
+     }
+ 
+@@ -436,7 +437,7 @@ public class FloatingPopupManager : MonoBehaviour
+         if (!Bitmaps.TryGetValue(icon, out string[] rows)) return null;
+ 
+         GetPalette(icon, out Color main, out Color light);
+-        Color outline = new Color(0.12f, 0.1f, 0.15f);
++        Color outline = MarsUITheme.PanelDeep;
+ 
+         Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+         tex.filterMode = FilterMode.Point;
+diff --git a/Assets/Script/UI/HudUI.cs b/Assets/Script/UI/HudUI.cs
+index 4a812302..e652c394 100644
+--- a/Assets/Script/UI/HudUI.cs
++++ b/Assets/Script/UI/HudUI.cs
+@@ -161,9 +161,9 @@ public class HudUI : MonoBehaviour
+ 
+         float fraction = health.Fraction;
+         if (hpBar != null) hpBar.SetFraction(fraction);
+-        if (fraction <= hpDangerFraction) hpText.color = new Color(1f, 0.35f, 0.3f);
+-        else if (fraction <= hpWarnFraction) hpText.color = new Color(1f, 0.85f, 0.3f);
+-        else hpText.color = Color.white;
++        if (fraction <= hpDangerFraction) hpText.color = MarsUITheme.Bad;
++        else if (fraction <= hpWarnFraction) hpText.color = MarsUITheme.Warn;
++        else hpText.color = MarsUITheme.TextPrimary;
+     }
+ 
+     private void RefreshHunger()
+@@ -178,9 +178,9 @@ public class HudUI : MonoBehaviour
+ 
+         float fraction = hunger.Fraction;
+         if (hungerBar != null) hungerBar.SetFraction(fraction);
+-        if (fraction <= hunger.DangerFraction) hungerText.color = new Color(1f, 0.35f, 0.3f);
+-        else if (fraction <= hunger.WarnFraction) hungerText.color = new Color(1f, 0.85f, 0.3f);
+-        else hungerText.color = Color.white;
++        if (fraction <= hunger.DangerFraction) hungerText.color = MarsUITheme.Bad;
++        else if (fraction <= hunger.WarnFraction) hungerText.color = MarsUITheme.Warn;
++        else hungerText.color = MarsUITheme.TextPrimary;
+     }
+ 
+     private void RefreshSuit()
+@@ -206,9 +206,9 @@ public class HudUI : MonoBehaviour
+ 
+         float fraction = max > 0f ? current / max : 0f;
+         if (suitBar != null) suitBar.SetFraction(fraction);
+-        if (fraction <= suitDangerFraction) suitOxygenText.color = new Color(1f, 0.35f, 0.3f);
+-        else if (fraction <= suitWarnFraction) suitOxygenText.color = new Color(1f, 0.85f, 0.3f);
+-        else suitOxygenText.color = Color.white;
++        if (fraction <= suitDangerFraction) suitOxygenText.color = MarsUITheme.Bad;
++        else if (fraction <= suitWarnFraction) suitOxygenText.color = MarsUITheme.Warn;
++        else suitOxygenText.color = MarsUITheme.TextPrimary;
+     }
+ 
+     private void RefreshDay()
+diff --git a/Assets/Script/UI/InventoryHotbarUI.cs b/Assets/Script/UI/InventoryHotbarUI.cs
+index 3ac225cd..0b063b78 100644
+--- a/Assets/Script/UI/InventoryHotbarUI.cs
++++ b/Assets/Script/UI/InventoryHotbarUI.cs
+@@ -11,8 +11,8 @@ public class InventoryHotbarUI : MonoBehaviour
+     [SerializeField] private Canvas canvas;
+ 
+     private static readonly ItemType[] Items = { ItemType.Potato, ItemType.Ice, ItemType.Seed };
+-    private static readonly Color NormalColor = new Color(0f, 0f, 0f, 0.8f);
+-    private static readonly Color SelectedColor = new Color(0.95f, 0.75f, 0.2f, 0.95f);
++    private static readonly Color NormalColor = MarsUITheme.Panel;
++    private static readonly Color SelectedColor = MarsUITheme.Accent;
+ 
+     private readonly Image[] slotImages = new Image[3];
+     private readonly Text[] slotTexts = new Text[3];
+@@ -58,7 +58,7 @@ public class InventoryHotbarUI : MonoBehaviour
+             bool selected = inventory.HasSelection && inventory.Selected == item;
+ 
+             slotImages[i].color = selected ? SelectedColor : NormalColor;
+-            slotTexts[i].color = selected ? Color.black : Color.white;
++            slotTexts[i].color = selected ? MarsUITheme.TextOnAccent : MarsUITheme.TextPrimary;
+             slotTexts[i].text = (i + 1) + "  " + InventorySystem.NameOf(item) + "\n" +
+                 inventory.GetBag(item) + " / " + inventory.GetBagMax(item);
+         }
+@@ -91,6 +91,7 @@ public class InventoryHotbarUI : MonoBehaviour
+ 
+             Image image = slot.GetComponent<Image>();
+             image.raycastTarget = false;
++            MarsUITheme.AddBorder(slot, 3f);
+             slotImages[i] = image;
+ 
+             GameObject textGO = new GameObject("Text", typeof(RectTransform), typeof(Text));
+diff --git a/Assets/Script/UI/MachinePanelUI.cs b/Assets/Script/UI/MachinePanelUI.cs
+index 70a2130c..b8fec008 100644
+--- a/Assets/Script/UI/MachinePanelUI.cs
++++ b/Assets/Script/UI/MachinePanelUI.cs
+@@ -35,10 +35,9 @@ public class MachinePanelUI : MonoBehaviour
+         public Text value;
+     }
+ 
+-    private static readonly Color GoodColor = new Color(0.42f, 1f, 0.54f);
+-    private static readonly Color WarnColor = new Color(1f, 0.82f, 0.3f);
+-    private static readonly Color BadColor = new Color(1f, 0.4f, 0.35f);
+-    private static readonly Color ButtonColor = new Color(0.2f, 0.3f, 0.45f, 1f);
++    private static readonly Color GoodColor = MarsUITheme.Good;
++    private static readonly Color WarnColor = MarsUITheme.Warn;
++    private static readonly Color BadColor = MarsUITheme.Bad;
+ 
+     private readonly Gauge[] gauges = new Gauge[3];
+     private GameObject root;
+@@ -404,9 +403,12 @@ public class MachinePanelUI : MonoBehaviour
+         root = new GameObject("MachinePanelRoot", typeof(RectTransform), typeof(Image));
+         root.transform.SetParent(canvas.transform, false);
+         Place((RectTransform)root.transform, Vector2.zero, new Vector2(820f, 560f));
+-        root.GetComponent<Image>().color = new Color(0.05f, 0.07f, 0.1f, 0.95f);
++        root.GetComponent<Image>().color = MarsUITheme.Panel;
++        MarsUITheme.AddBorder(root, 4f);
+ 
+         titleText = MakeText(root.transform, "Title", string.Empty, 32, TextAnchor.MiddleCenter);
++        titleText.color = MarsUITheme.Accent;
++        titleText.fontStyle = FontStyle.Bold;
+         Place(titleText.rectTransform, new Vector2(0f, 240f), new Vector2(760f, 50f));
+ 
+         statusText = MakeText(root.transform, "Status", string.Empty, 26, TextAnchor.MiddleCenter);
+@@ -440,7 +442,7 @@ public class MachinePanelUI : MonoBehaviour
+         GameObject back = new GameObject("GaugeBack", typeof(RectTransform), typeof(Image));
+         back.transform.SetParent(root.transform, false);
+         Place((RectTransform)back.transform, new Vector2(-30f, y), new Vector2(300f, 24f));
+-        back.GetComponent<Image>().color = new Color(0.15f, 0.18f, 0.22f, 1f);
++        back.GetComponent<Image>().color = MarsUITheme.PanelDeep;
+ 
+         GameObject fill = new GameObject("GaugeFill", typeof(RectTransform), typeof(Image));
+         fill.transform.SetParent(back.transform, false);
+@@ -465,9 +467,9 @@ public class MachinePanelUI : MonoBehaviour
+         Place((RectTransform)go.transform, position, new Vector2(220f, 56f));
+ 
+         Image image = go.GetComponent<Image>();
+-        image.color = ButtonColor;
+         Button button = go.GetComponent<Button>();
+         button.targetGraphic = image;
++        MarsUITheme.StyleButton(button, image);
+         button.onClick.AddListener(onClick);
+ 
+         Text text = MakeText(go.transform, "Label", label, 22, TextAnchor.MiddleCenter);
+@@ -488,7 +490,7 @@ public class MachinePanelUI : MonoBehaviour
+         text.font = font;
+         text.text = content;
+         text.fontSize = size;
+-        text.color = Color.white;
++        text.color = MarsUITheme.TextPrimary;
+         text.alignment = alignment;
+         text.horizontalOverflow = HorizontalWrapMode.Wrap;
+         text.verticalOverflow = VerticalWrapMode.Overflow;
+diff --git a/Assets/Script/UI/MarsUITheme.cs b/Assets/Script/UI/MarsUITheme.cs
+new file mode 100644
+index 00000000..c1a975f1
+--- /dev/null
++++ b/Assets/Script/UI/MarsUITheme.cs
+@@ -0,0 +1,88 @@
++using UnityEngine;
++using UnityEngine.UI;
++
++/// <summary>
++/// Palet dan gaya UI standar MARS: LAST HARVEST (USULAN, bukan nilai final; ubah di satu tempat ini bila perlu).
++/// Arah visual: tanah Mars yang hangat dan berdebu (cokelat tanah, karat, oranye debu, krem pasir) dengan hijau
++/// kentang hanya untuk hal yang "baik/tumbuh". Sengaja tanpa biru/cyan neon dan tanpa efek glow agar terasa seperti
++/// papan instruksi lapangan, bukan antarmuka futuristik.
++/// Semua UI (kartu tutorial, HUD, panel mesin, storage, minigame, hotbar, popup) membaca warna dari kelas ini.
++/// Hanya data tampilan: tidak berisi logika game.
++/// </summary>
++public static class MarsUITheme
++{
++    // ---------- Permukaan ----------
++    public static readonly Color Panel = Hex(0x2B1D17, 0.94f);       // latar panel utama (cokelat tanah gelap)
++    public static readonly Color PanelDeep = Hex(0x1E140F);          // blok cekung: latar bar, kotak portrait
++    public static readonly Color PanelRaised = Hex(0x3A271E);        // blok sedikit menonjol
++    public static readonly Color Overlay = Hex(0x140C08, 0.65f);     // peredup layar di belakang panel modal
++    public static readonly Color Border = Hex(0x8C4A2F);             // garis tepi (karat Mars)
++
++    // ---------- Teks ----------
++    public static readonly Color TextPrimary = Hex(0xF0E2C8);        // krem pasir
++    public static readonly Color TextMuted = Hex(0xB8A58C);          // abu-cokelat
++    public static readonly Color TextOnAccent = Hex(0x2B1D17);       // teks gelap di atas warna terang
++    public static readonly Color Accent = Hex(0xD9822B);             // oranye debu: judul, penanda, slot terpilih
++
++    // ---------- Tombol ----------
++    public static readonly Color ButtonNormal = Hex(0xA9502F);       // merah bata
++    public static readonly Color ButtonHover = Hex(0xC96A3A);
++    public static readonly Color ButtonPressed = Hex(0x6E3A26);
++
++    // ---------- Status (di atas panel gelap) ----------
++    public static readonly Color Good = Hex(0x7FA650);               // hijau kentang
++    public static readonly Color Warn = Hex(0xE0B341);               // kuning mustard
++    public static readonly Color Bad = Hex(0xE0533C);                // merah bata terang
++
++    // ---------- Teks melayang di dunia (di atas tanah Mars merah-oranye, jadi lebih terang) ----------
++    public static readonly Color Gain = Hex(0xA6D17A);
++    public static readonly Color Loss = Hex(0xFF8F78);
++    public static readonly Color Shadow = new Color(0.08f, 0.04f, 0.02f, 0.85f);
++
++    // ---------- Garis panduan tutorial (harus terlihat di atas tanah merah-oranye) ----------
++    public static readonly Color GuideLine = Hex(0xF6D98A, 0.9f);
++
++    // ---------- Kabel minigame: empat warna tetap mudah dibedakan (merah, hijau, biru, kuning) ----------
++    public static readonly Color[] Wires =
++    {
++        Hex(0xC8452F), // merah
++        Hex(0x7FA650), // hijau
++        Hex(0x4F8FB0), // biru
++        Hex(0xE0B341), // kuning
++    };
++
++    /// <summary>Ubah 0xRRGGBB menjadi Color.</summary>
++    public static Color Hex(int rgb, float alpha = 1f)
++    {
++        return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, alpha);
++    }
++
++    /// <summary>Menambah garis tepi gaya standar pada objek yang punya Graphic (mis. Image).</summary>
++    public static void AddBorder(GameObject target, float thickness)
++    {
++        Outline outline = target.GetComponent<Outline>();
++        if (outline == null) outline = target.AddComponent<Outline>();
++        outline.effectColor = Border;
++        outline.effectDistance = new Vector2(thickness, -thickness);
++        outline.useGraphicAlpha = false;
++    }
++
++    /// <summary>
++    /// Memberi tombol gaya standar. Warna tombol dipegang ColorBlock (bukan Image.color) supaya hover dan klik
++    /// terlihat: Image dibuat putih, lalu Selectable mewarnainya sesuai keadaan.
++    /// </summary>
++    public static void StyleButton(Button button, Image image)
++    {
++        image.color = Color.white;
++
++        ColorBlock block = button.colors;
++        block.normalColor = ButtonNormal;
++        block.highlightedColor = ButtonHover;
++        block.pressedColor = ButtonPressed;
++        block.selectedColor = ButtonNormal;
++        block.disabledColor = new Color(ButtonNormal.r, ButtonNormal.g, ButtonNormal.b, 0.45f);
++        block.colorMultiplier = 1f;
++        block.fadeDuration = 0.08f;
++        button.colors = block;
++    }
++}
+diff --git a/Assets/Script/UI/StorageUI.cs b/Assets/Script/UI/StorageUI.cs
+index 180b7ad1..d4e487ec 100644
+--- a/Assets/Script/UI/StorageUI.cs
++++ b/Assets/Script/UI/StorageUI.cs
+@@ -131,9 +131,12 @@ public class StorageUI : MonoBehaviour
+         root.transform.SetParent(canvas.transform, false);
+         RectTransform rootRect = (RectTransform)root.transform;
+         Place(rootRect, Vector2.zero, new Vector2(960f, 440f));
+-        root.GetComponent<Image>().color = new Color(0.05f, 0.07f, 0.1f, 0.95f);
++        root.GetComponent<Image>().color = MarsUITheme.Panel;
++        MarsUITheme.AddBorder(root, 4f);
+ 
+         Text title = MakeText(root.transform, "Title", "Storage (Esc untuk menutup)", 30, TextAnchor.MiddleCenter);
++        title.color = MarsUITheme.Accent;
++        title.fontStyle = FontStyle.Bold;
+         Place((RectTransform)title.transform, new Vector2(0f, 175f), new Vector2(900f, 50f));
+ 
+         for (int i = 0; i < Items.Length; i++)
+@@ -162,9 +165,9 @@ public class StorageUI : MonoBehaviour
+         Place((RectTransform)go.transform, position, new Vector2(120f, 50f));
+ 
+         Image image = go.GetComponent<Image>();
+-        image.color = new Color(0.2f, 0.3f, 0.45f, 1f);
+         go.GetComponent<Button>().targetGraphic = image;
+         go.GetComponent<Button>().onClick.AddListener(onClick);
++        MarsUITheme.StyleButton(go.GetComponent<Button>(), image);
+ 
+         Text text = MakeText(go.transform, "Label", label, 18, TextAnchor.MiddleCenter);
+         RectTransform r = text.rectTransform;
+@@ -184,7 +187,7 @@ public class StorageUI : MonoBehaviour
+         text.font = font;
+         text.text = content;
+         text.fontSize = size;
+-        text.color = Color.white;
++        text.color = MarsUITheme.TextPrimary;
+         text.alignment = alignment;
+         text.horizontalOverflow = HorizontalWrapMode.Wrap;
+         text.verticalOverflow = VerticalWrapMode.Overflow;
+diff --git a/Assets/Script/UI/WiringMinigameUI.cs b/Assets/Script/UI/WiringMinigameUI.cs
+index b77379e2..0c9210f1 100644
+--- a/Assets/Script/UI/WiringMinigameUI.cs
++++ b/Assets/Script/UI/WiringMinigameUI.cs
+@@ -26,13 +26,8 @@ public class WiringMinigameUI : MonoBehaviour
+     [SerializeField] private Canvas canvas;
+     [SerializeField] private PlayerMovement player;
+ 
+-    private static readonly Color[] WireColors =
+-    {
+-        new Color(0.90f, 0.20f, 0.20f), // merah
+-        new Color(0.25f, 0.80f, 0.35f), // hijau
+-        new Color(0.25f, 0.50f, 0.95f), // biru
+-        new Color(0.95f, 0.80f, 0.20f), // kuning
+-    };
++    // Merah, hijau, biru, kuning (urutan sama dengan WireNames); warna dari palet standar UI.
++    private static readonly Color[] WireColors = MarsUITheme.Wires;
+     private static readonly string[] WireNames = { "Merah", "Hijau", "Biru", "Kuning" };
+ 
+     private const float SlotSpacing = 110f;
+@@ -303,15 +298,16 @@ public class WiringMinigameUI : MonoBehaviour
+         rootRect.anchorMax = Vector2.one;
+         rootRect.offsetMin = Vector2.zero;
+         rootRect.offsetMax = Vector2.zero;
+-        root.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f); // meredupkan layar dan menahan klik ke UI di belakang
++        root.GetComponent<Image>().color = MarsUITheme.Overlay; // meredupkan layar dan menahan klik ke UI di belakang
+ 
+         GameObject panel = NewRect("Panel", root.transform, Vector2.zero, new Vector2(900f, 560f), typeof(Image));
+-        panel.GetComponent<Image>().color = new Color(0.10f, 0.12f, 0.16f, 0.97f);
++        panel.GetComponent<Image>().color = MarsUITheme.Panel;
++        MarsUITheme.AddBorder(panel, 4f);
+ 
+         titleText = NewText("TitleText", panel.transform, "Perbaiki Solar Panel", 38, TextAnchor.MiddleCenter,
+-            new Vector2(0f, 235f), new Vector2(860f, 60f), new Color(1f, 0.85f, 0.3f));
++            new Vector2(0f, 235f), new Vector2(860f, 60f), MarsUITheme.Accent);
+         statusText = NewText("StatusText", panel.transform, string.Empty, 26, TextAnchor.MiddleCenter,
+-            new Vector2(0f, -240f), new Vector2(860f, 50f), Color.white);
++            new Vector2(0f, -240f), new Vector2(860f, 50f), MarsUITheme.TextPrimary);
+ 
+         // Lapisan garis dibuat sebelum terminal agar garis tergambar di bawah terminal.
+         GameObject lines = NewRect("Lines", panel.transform, Vector2.zero, new Vector2(900f, 560f));
+@@ -327,13 +323,13 @@ public class WiringMinigameUI : MonoBehaviour
+             left.GetComponent<Image>().color = WireColors[i];
+             leftTerminals[i] = (RectTransform)left.transform;
+             NewText("Label", left.transform, WireNames[i], 26, TextAnchor.MiddleCenter,
+-                Vector2.zero, new Vector2(150f, 70f), Color.black);
++                Vector2.zero, new Vector2(150f, 70f), MarsUITheme.TextOnAccent);
+ 
+             GameObject right = NewRect("RightTerminal" + i, panel.transform, Vector2.zero, new Vector2(150f, 70f), typeof(Image));
+             rightImages[i] = right.GetComponent<Image>();
+             rightTerminals[i] = (RectTransform)right.transform;
+             rightLabels[i] = NewText("Label", right.transform, string.Empty, 26, TextAnchor.MiddleCenter,
+-                Vector2.zero, new Vector2(150f, 70f), Color.black);
++                Vector2.zero, new Vector2(150f, 70f), MarsUITheme.TextOnAccent);
+         }
+     }
+ 
+diff --git a/Assets/UI/MarsUI/bars/bar_energy.png b/Assets/UI/MarsUI/bars/bar_energy.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a43b83386085927588298173963a9c404fa9068f
+GIT binary patch
+literal 99
+zcmeAS@N?(olHy`uVBq!ia0vp^AT|dF8<0HkD{mW+((-h145^rtoUp(wp~Y~YZNvxp
+x*h$`sjC$vplK1S|Be1^H=SY<A7N=Lt43$i585wRJ6M?!IJYD@<);T3K0RYwW9KZko
+
+literal 0
+HcmV?d00001
+
+diff --git a/Assets/UI/MarsUI/bars/bar_green.png b/Assets/UI/MarsUI/bars/bar_green.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5a4e28656565be7b6e6c2378f6c8845b0b362a70
+GIT binary patch
+literal 99
+zcmeAS@N?(olHy`uVBq!ia0vp^AT|dF8<0HkD{mW+((-h145^rtoUp(wp~bK)?(NTh
+wy_f4^nWm>V8urE7G+lR5OIoWIrTCSRA>WBDb?aOMU7#)oPgg&ebxsLQ00G<`Q~&?~
+
+literal 0
+HcmV?d00001
+
+diff --git a/Assets/UI/MarsUI/bars/bar_oxygen.png b/Assets/UI/MarsUI/bars/bar_oxygen.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..363c95c2eef00eb31c05792618f12eb0bedebd48
+GIT binary patch
+literal 99
+zcmeAS@N?(olHy`uVBq!ia0vp^AT|dF8<0HkD{mW+((-h145^rtoUp(wp~bMzX7_jb
+w*h_9+oO<V(lGoVPbFJ_6ITGc&#px9@Lz)SjUx%W=JD@HGPgg&ebxsLQ0Mz;%djJ3c
+
+literal 0
+HcmV?d00001
+
+diff --git a/Assets/UI/MarsUI/bars/bar_red.png b/Assets/UI/MarsUI/bars/bar_red.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2ab21a45a24c343fc6d9a71e5a9a452c20ff31b1
+GIT binary patch
+literal 99
+zcmeAS@N?(olHy`uVBq!ia0vp^AT|dF8<0HkD{mW+((-h145^rtoUp(wp~cW{&5RH7
+xu|W!p81&9FCEuB0Ex*3g=SY<A7N=Lt3|2L4a_#+kAAq_TJYD@<);T3K0RY!09PR)B
+
+literal 0
+HcmV?d00001
+
+diff --git a/Assets/UI/MarsUI/bars/bar_water.png b/Assets/UI/MarsUI/bars/bar_water.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ec7babc5ba3440e0f8960d2ffb0cc4bead27532
+GIT binary patch
+literal 99
+zcmeAS@N?(olHy`uVBq!ia0vp^AT|dF8<0HkD{mW+((-h145^rtoUp(wp~WyPrs9Kq
+wtkEF{M!oY)$vXGz8P|9E9EtMX;`EA{A^ZTFL!)1)7El+1r>mdKI;Vst0Kj4#5dZ)H
+
+literal 0
+HcmV?d00001
+
+diff --git a/Assets/UI/MarsUI/frame/panel.png b/Assets/UI/MarsUI/frame/panel.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d7baf5a5c5e638c0ca0ee58d5d93e92032e39d8
+GIT binary patch
+literal 173
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`C7v#hAr*6yQyiGgXK(qRZ+GyJ
+zgU*MoKMpg5*KYRwU4P+?d49*Wvj>1cLGh5wzBG=6MJ~q7Kp?DHcPxv+b(cG@1RvXv
+zs6UGL8%kFyDZMHUmpp02uxw@{5FEY!h@Y9cxrJlntXkcF1_w-x4Gatz7=%oePE3^x
+RKM%B@!PC{xWt~$(69Bg^J)Qsn
+
+literal 0
+HcmV?d00001
+
+diff --git a/Assets/UI/MarsUI/frame/progress_bg.png b/Assets/UI/MarsUI/frame/progress_bg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9c35e260f35bec1eccdf4ed8777ae48b0b06a94
+GIT binary patch
+literal 106
+zcmeAS@N?(olHy`uVBq!ia0vp^93afW1|*O0@9PFqhMq2tAr*6yzg!Cbb-sapg8>lC
+zsr>MW*UVFxl~YiyW|yRdgalhNlNcLYM|Pnm1B3o`Hr=$!3ul3v89ZJ6T-G@yGywoW
+COB?<G
+
+literal 0
+HcmV?d00001
+
+diff --git a/Assets/UI/PixelUISciFi/CREDITS.txt b/Assets/UI/PixelUISciFi/CREDITS.txt
+index 2fd8ea21..daecbe70 100644
+--- a/Assets/UI/PixelUISciFi/CREDITS.txt
++++ b/Assets/UI/PixelUISciFi/CREDITS.txt
+@@ -1,5 +1,7 @@
+ Pixel UI Sci-Fi Free by heyheythere - https://heyheythere.itch.io/pixel-ui-scifi-free - CC BY 4.0
+ License: https://creativecommons.org/licenses/by/4.0/
+ Source files: https://github.com/Spyridon-Pikoulas/godot-pixel-ui-scifi-free (commit 3890bd0, v1.0.2)
+-Used: cyan/panel, panel_inset, bracket, progress_bg, progress_fill; bars/*; icons/*.
+-Not modified. Put the credit line above in the game's credits screen.
++Used: icons/* (not modified).
++Adapted: Assets/UI/MarsUI/ contains recolored copies of cyan/panel, cyan/progress_bg, cyan/progress_fill and bars/*
++(changes: color palette only, shifted to Mars earth tones; shapes and pixel layout unchanged).
++Put the credit line above in the game's credits screen.

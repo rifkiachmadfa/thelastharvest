@@ -155,7 +155,7 @@ public static class MarsObjectsSetup
         }
 
         Text iceText = MarsUISetup.GetOrCreateText(panel.transform, "IceText", "Ice: 0 / 0", 30,
-            Color.white, TextAnchor.MiddleLeft, out created);
+            MarsUITheme.TextPrimary, TextAnchor.MiddleLeft, out created);
         if (created)
         {
             RectTransform r = iceText.rectTransform;

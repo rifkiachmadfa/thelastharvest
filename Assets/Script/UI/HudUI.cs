@@ -161,9 +161,9 @@ public class HudUI : MonoBehaviour
 
         float fraction = health.Fraction;
         if (hpBar != null) hpBar.SetFraction(fraction);
-        if (fraction <= hpDangerFraction) hpText.color = new Color(1f, 0.35f, 0.3f);
-        else if (fraction <= hpWarnFraction) hpText.color = new Color(1f, 0.85f, 0.3f);
-        else hpText.color = Color.white;
+        if (fraction <= hpDangerFraction) hpText.color = MarsUITheme.Bad;
+        else if (fraction <= hpWarnFraction) hpText.color = MarsUITheme.Warn;
+        else hpText.color = MarsUITheme.TextPrimary;
     }
 
     private void RefreshHunger()
@@ -178,9 +178,9 @@ public class HudUI : MonoBehaviour
 
         float fraction = hunger.Fraction;
         if (hungerBar != null) hungerBar.SetFraction(fraction);
-        if (fraction <= hunger.DangerFraction) hungerText.color = new Color(1f, 0.35f, 0.3f);
-        else if (fraction <= hunger.WarnFraction) hungerText.color = new Color(1f, 0.85f, 0.3f);
-        else hungerText.color = Color.white;
+        if (fraction <= hunger.DangerFraction) hungerText.color = MarsUITheme.Bad;
+        else if (fraction <= hunger.WarnFraction) hungerText.color = MarsUITheme.Warn;
+        else hungerText.color = MarsUITheme.TextPrimary;
     }
 
     private void RefreshSuit()
@@ -206,9 +206,9 @@ public class HudUI : MonoBehaviour
 
         float fraction = max > 0f ? current / max : 0f;
         if (suitBar != null) suitBar.SetFraction(fraction);
-        if (fraction <= suitDangerFraction) suitOxygenText.color = new Color(1f, 0.35f, 0.3f);
-        else if (fraction <= suitWarnFraction) suitOxygenText.color = new Color(1f, 0.85f, 0.3f);
-        else suitOxygenText.color = Color.white;
+        if (fraction <= suitDangerFraction) suitOxygenText.color = MarsUITheme.Bad;
+        else if (fraction <= suitWarnFraction) suitOxygenText.color = MarsUITheme.Warn;
+        else suitOxygenText.color = MarsUITheme.TextPrimary;
     }
 
     private void RefreshDay()

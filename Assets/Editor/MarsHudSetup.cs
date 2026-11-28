@@ -81,7 +81,7 @@ public static class MarsHudSetup
                 new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(360f, 110f));
 
             Text dayText = MarsUISetup.GetOrCreateText(timePanel.transform, "DayText", "Day 1 / 7", 32,
-                new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleCenter, out created);
+                MarsUITheme.Accent, TextAnchor.MiddleCenter, out created);
             if (created)
             {
                 dayText.fontStyle = FontStyle.Bold;
@@ -90,7 +90,7 @@ public static class MarsHudSetup
             }
 
             Text timerText = MarsUISetup.GetOrCreateText(timePanel.transform, "TimerText", "10:00", 44,
-                Color.white, TextAnchor.MiddleCenter, out created);
+                MarsUITheme.TextPrimary, TextAnchor.MiddleCenter, out created);
             if (created)
             {
                 RectTransform r = timerText.rectTransform;
@@ -131,7 +131,7 @@ public static class MarsHudSetup
     {
         bool created;
         Text text = MarsUISetup.GetOrCreateText(parent, name, label + ": 0 / 0", 30,
-            Color.white, TextAnchor.MiddleLeft, out created);
+            MarsUITheme.TextPrimary, TextAnchor.MiddleLeft, out created);
         if (created)
         {
             Place(text.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f),

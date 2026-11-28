@@ -153,7 +153,7 @@ public static class MarsSuitSetup
             }
 
             Text suitText = MarsUISetup.GetOrCreateText(panel.transform, "SuitOxygenText", "Suit O2: 0 / 0", 30,
-                Color.white, TextAnchor.MiddleCenter, out created);
+                MarsUITheme.TextPrimary, TextAnchor.MiddleCenter, out created);
             if (created)
             {
                 RectTransform r = suitText.rectTransform;

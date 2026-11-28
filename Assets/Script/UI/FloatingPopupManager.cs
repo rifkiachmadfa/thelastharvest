@@ -46,9 +46,10 @@ public class FloatingPopupManager : MonoBehaviour
     [SerializeField, Min(8)] private int fontSize = 64;
     [Tooltip("Ukuran huruf di dunia. Naikkan bila teks terlalu kecil di kamera Anda.")]
     [SerializeField, Min(0.001f)] private float characterSize = 0.045f;
-    [SerializeField] private Color gainColor = new Color(0.55f, 1f, 0.55f);
-    [SerializeField] private Color lossColor = new Color(1f, 0.55f, 0.45f);
-    [SerializeField] private Color shadowColor = new Color(0f, 0f, 0f, 0.85f);
+    // Warna mengikuti palet standar UI (MarsUITheme); sengaja bukan field Inspector agar scene lama tidak menahan warna lama.
+    private Color gainColor => MarsUITheme.Gain;
+    private Color lossColor => MarsUITheme.Loss;
+    private Color shadowColor => MarsUITheme.Shadow;
 
     [Header("Ikon dan tata letak")]
     [Tooltip("Tinggi/lebar ikon di dunia (satuan Unity).")]
@@ -419,14 +420,14 @@ public class FloatingPopupManager : MonoBehaviour
     {
         switch (icon)
         {
-            case PopupIcon.Potato: main = new Color(0.78f, 0.58f, 0.32f); light = new Color(0.92f, 0.78f, 0.5f); break;
-            case PopupIcon.Ice: main = new Color(0.55f, 0.85f, 1f); light = new Color(0.9f, 1f, 1f); break;
-            case PopupIcon.Water: main = new Color(0.25f, 0.55f, 1f); light = new Color(0.6f, 0.8f, 1f); break;
-            case PopupIcon.Oxygen: main = new Color(0.7f, 0.95f, 0.95f); light = Color.white; break;
-            case PopupIcon.Energy: main = new Color(1f, 0.85f, 0.2f); light = new Color(1f, 1f, 0.6f); break;
-            case PopupIcon.Seed: main = new Color(0.45f, 0.75f, 0.3f); light = new Color(0.7f, 0.95f, 0.5f); break;
-            case PopupIcon.Hunger: main = new Color(0.95f, 0.35f, 0.4f); light = new Color(1f, 0.7f, 0.7f); break;
-            default: main = new Color(0.7f, 0.7f, 0.75f); light = new Color(0.95f, 0.95f, 1f); break;
+            case PopupIcon.Potato: main = MarsUITheme.Hex(0xC79A57); light = MarsUITheme.Hex(0xE8C88C); break;
+            case PopupIcon.Ice: main = MarsUITheme.Hex(0xA8D0E0); light = MarsUITheme.Hex(0xE6F2F5); break;
+            case PopupIcon.Water: main = MarsUITheme.Hex(0x4F8FB0); light = MarsUITheme.Hex(0xA8D0E0); break;
+            case PopupIcon.Oxygen: main = MarsUITheme.Hex(0x6FB5A8); light = MarsUITheme.Hex(0xC4E6DE); break;
+            case PopupIcon.Energy: main = MarsUITheme.Hex(0xE0B341); light = MarsUITheme.Hex(0xF6E0A0); break;
+            case PopupIcon.Seed: main = MarsUITheme.Hex(0x7FA650); light = MarsUITheme.Hex(0xB9D58C); break;
+            case PopupIcon.Hunger: main = MarsUITheme.Hex(0xC8452F); light = MarsUITheme.Hex(0xF0A890); break;
+            default: main = MarsUITheme.Hex(0xB8A58C); light = MarsUITheme.Hex(0xF0E2C8); break;
         }
     }
 
@@ -436,7 +437,7 @@ public class FloatingPopupManager : MonoBehaviour
         if (!Bitmaps.TryGetValue(icon, out string[] rows)) return null;
 
         GetPalette(icon, out Color main, out Color light);
-        Color outline = new Color(0.12f, 0.1f, 0.15f);
+        Color outline = MarsUITheme.PanelDeep;
 
         Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Point;

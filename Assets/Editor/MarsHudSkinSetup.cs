@@ -8,12 +8,14 @@ using UnityEngine.UI;
 /// <summary>
 /// Menu Editor: memberi HUD yang sudah ada (Mars > Setup HUD and Time, Suit, Hunger) tampilan Pixel UI Sci-Fi Free
 /// (CC BY 4.0, lihat Assets/UI/PixelUISciFi/CREDITS.txt): panel 9-slice, ikon per resource, dan bar isi bersegmen.
+/// Panel dan bar memakai salinan yang diwarnai ulang ke palet Mars di Assets/UI/MarsUI/ (lihat MarsUITheme); ikon tetap
+/// dari PixelUISciFi dan diwarnai krem lewat Image.color.
 /// Teks, event, dan logika HudUI tidak diubah; bar hanya tambahan tampilan. Aman dijalankan berulang kali.
 /// Mars > Apply HUD Skin (Pixel UI Sci-Fi)
 /// </summary>
 public static class MarsHudSkinSetup
 {
-    private const string AssetRoot = "Assets/UI/PixelUISciFi/";
+    private const string AssetRoot = "Assets/UI/"; // PixelUISciFi/ = ikon asli, MarsUI/ = panel dan bar versi Mars
 
     // Seni 16 px digambar UiScale kali di Canvas 1920x1080 (USULAN, bukan angka final; ubah di sini bila terlalu kecil/besar).
     private const float UiScale = 2f;
@@ -55,14 +57,14 @@ public static class MarsHudSkinSetup
     // Pilihan ikon dan warna bar adalah usulan; ganti path di sini lalu jalankan menu lagi.
     private static readonly Row[] ResourceRows =
     {
-        new Row("foodText", "foodBar", "Food", "icons/health.png", "bars/bar_green.png"),
-        new Row("waterText", "waterBar", "Water", "icons/fuel.png", "bars/bar_blue.png"),
-        new Row("oxygenText", "oxygenBar", "Oxygen", "icons/shield.png", "cyan/progress_fill.png"),
-        new Row("energyText", "energyBar", "Energy", "icons/energy.png", "bars/bar_gold.png"),
+        new Row("foodText", "foodBar", "Food", "PixelUISciFi/icons/health.png", "MarsUI/bars/bar_green.png"),
+        new Row("waterText", "waterBar", "Water", "PixelUISciFi/icons/fuel.png", "MarsUI/bars/bar_water.png"),
+        new Row("oxygenText", "oxygenBar", "Oxygen", "PixelUISciFi/icons/shield.png", "MarsUI/bars/bar_oxygen.png"),
+        new Row("energyText", "energyBar", "Energy", "PixelUISciFi/icons/energy.png", "MarsUI/bars/bar_energy.png"),
     };
-    private static readonly Row HungerRow = new Row("hungerText", "hungerBar", "Hunger", "icons/heart.png", "bars/bar_red.png");
-    private static readonly Row HpRow = new Row("hpText", "hpBar", "Hp", "icons/heart.png", "bars/bar_red.png");
-    private static readonly Row SuitRow = new Row("suitOxygenText", "suitBar", "Suit", "icons/astronaut.png", "cyan/progress_fill.png");
+    private static readonly Row HungerRow = new Row("hungerText", "hungerBar", "Hunger", "PixelUISciFi/icons/heart.png", "MarsUI/bars/bar_red.png");
+    private static readonly Row HpRow = new Row("hpText", "hpBar", "Hp", "PixelUISciFi/icons/heart.png", "MarsUI/bars/bar_red.png");
+    private static readonly Row SuitRow = new Row("suitOxygenText", "suitBar", "Suit", "PixelUISciFi/icons/astronaut.png", "MarsUI/bars/bar_oxygen.png");
 
     [MenuItem("Mars/Apply HUD Skin (Pixel UI Sci-Fi)")]
     public static void Apply()
@@ -77,8 +79,8 @@ public static class MarsHudSkinSetup
             return;
         }
 
-        Sprite panelSprite = PrepareSprite("cyan/panel.png", 4, 4, 4, 4, report);
-        if (panelSprite == null || PrepareSprite("cyan/progress_bg.png", 3, 3, 3, 3, report) == null)
+        Sprite panelSprite = PrepareSprite("MarsUI/frame/panel.png", 4, 4, 4, 4, report);
+        if (panelSprite == null || PrepareSprite("MarsUI/frame/progress_bg.png", 3, 3, 3, 3, report) == null)
         {
             EditorUtility.DisplayDialog("Mars Setup",
                 "Aset Pixel UI Sci-Fi tidak ditemukan di " + AssetRoot + ".\n\n" + report, "OK");
@@ -159,6 +161,7 @@ public static class MarsHudSkinSetup
         Undo.RecordObject(text.rectTransform, "Skin HUD row");
         text.fontSize = TextSize;
         text.alignment = TextAnchor.MiddleLeft;
+        text.color = MarsUITheme.TextPrimary; // HudUI mengubahnya ke kuning/merah saat kritis
         StretchRow(text.rectTransform, top, TextHeight);
 
         // Ikon
@@ -167,7 +170,7 @@ public static class MarsHudSkinSetup
         icon.sprite = PrepareSprite(row.IconPath, 0, 0, 0, 0, report);
         icon.type = Image.Type.Simple;
         icon.preserveAspect = true;
-        icon.color = Color.white;
+        icon.color = MarsUITheme.TextPrimary; // ikon aslinya putih; diwarnai krem pasir
         RectTransform iconRect = icon.rectTransform;
         Undo.RecordObject(iconRect, "Skin HUD row");
         iconRect.anchorMin = new Vector2(0f, 1f);
@@ -179,7 +182,7 @@ public static class MarsHudSkinSetup
         // Latar bar
         Image barImage = GetOrCreateImage(parent, row.Key + "Bar");
         Undo.RecordObject(barImage, "Skin HUD row");
-        barImage.sprite = PrepareSprite("cyan/progress_bg.png", 3, 3, 3, 3, report);
+        barImage.sprite = PrepareSprite("MarsUI/frame/progress_bg.png", 3, 3, 3, 3, report);
         SetSliced(barImage, Image.Type.Sliced);
         StretchRow(barImage.rectTransform, top - TextHeight - TextGap, BarHeight);
 
