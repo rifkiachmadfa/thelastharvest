@@ -10,6 +10,13 @@ Format:
 - **Test:** pengujian dan hasil.
 - **Follow-up:** pekerjaan tersisa.
 
+## 2026-11-29 (klip audio placeholder prosedural)
+- **Changed:** Mengisi `Assets/Audio` yang sebelumnya kosong dengan 92 klip: 69 slot `SfxId` (+ variasi `_01/_02` untuk `ui_click`, `storage_store/take`, `farm_harvest`, `item_eat`), 4 musik (`music_mainmenu`, `music_gameplay`, `music_game_over`, `music_victory`, .ogg), 2 ambience (`ambience_habitat`, `ambience_outdoor`) dan footstep `ground`/`marsh`/`suit`/`default` (3 variasi tiap set). Semua dibuat dengan script sintesis `Tools/AudioGen/generate_mars_audio.py` (tanpa sampel pihak ketiga, deterministik). Tidak ada script game yang diubah.
+- **Reason:** developer sudah push setup audio (`8e901e74`) tetapi folder audio masih kosong; Auto-Assign hanya mengisi slot dari file yang namanya cocok. [Dev]
+- **Files/systems:** `Assets/Audio/{SFX,Music,Ambience,Footsteps}/*` (baru), `Tools/AudioGen/generate_mars_audio.py` (baru), `05`, `06`, `08`, `09`, `10`. `.meta` klip dan isi `Assets/Resources/AudioConfig.asset` dibuat Unity saat developer menjalankan `Mars > Audio > Auto-Assign Clips` (bukan oleh patch).
+- **Test:** `git apply --check` pada klon `8e901e74`. Nama file dicocokkan dengan regex Auto-Assign (semua `SfxId`, musik, ambience, footstep terisi); level puncak, NaN, dan sambungan loop dicek dengan skrip. Kualitas suara BELUM didengar siapa pun dan belum diuji di Unity (belum dikompilasi/dijalankan).
+- **Follow-up:** jalankan Auto-Assign + Report Missing Clips, dengarkan semua klip, sesuaikan volume di `AudioConfig`; ganti klip yang terasa kasar dengan aset final bila ada (cukup timpa nama file yang sama); tambahkan kredit bila memakai aset berlisensi.
+
 ## 2026-11-29 (ikon sprite di semua UI)
 - **Changed:** Semua UI buatan kode memakai sprite dari Assets: hotbar tas 1-3 (ikon item + jumlah), Storage (ikon baris, tombol ikon + label pendek), panel Water Purifier / Oxygen Generator / Solar (ikon di tombol dan bar, bar sprite), minigame kabel, kartu dan kotak dialog, prompt interaksi, Game Over. Skin baru `MarsUISkin` (ScriptableObject di `Assets/Resources`) diisi menu `Mars > Setup UI Skin (Assets Sprites)`. Es memakai ikon pixel 8x8 bawaan popup sementara (belum ada PNG).
 - **Reason:** permintaan developer: tombol 1-3 dan UI lain hanya teks; semua UI harus memakai sprite pixel dari Assets seperti popup. [Dev]

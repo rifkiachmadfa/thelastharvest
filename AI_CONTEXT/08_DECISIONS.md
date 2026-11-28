@@ -115,3 +115,11 @@ Format keputusan baru:
 - Keputusan (USULAN, menunggu persetujuan): (a). Tombol = ikon + label pendek. Ikon Es sementara memakai ikon pixel bawaan popup sampai PNG tersedia. Tanpa skin, UI kembali ke tampilan polos lama.
 - Alasan: tanpa edit scene, ikut ke build Windows/WebGL, aman dijalankan berulang.
 - Dampak file/sistem: lihat `10_CHANGELOG.md` 2026-11-29. Tidak mengubah logika game, GDD, atau input.
+
+## Klip audio placeholder dibuat prosedural (2026-11-29)
+- Tanggal: 2026-11-29
+- Konteks/masalah: sistem audio sudah ada tetapi `Assets/Audio` kosong; tidak ada aset audio berlisensi yang bisa diambil dari lingkungan kerja AI.
+- Opsi: (a) sintesis dengan script dan commit hasilnya; (b) developer mengunduh aset CC0 sendiri; (c) membiarkan kosong sampai aset final.
+- Keputusan (USULAN, menunggu persetujuan): (a) sebagai placeholder; (b) tetap boleh menimpa klip kapan saja dengan nama file sama.
+- Alasan: bebas lisensi dan build Windows/WebGL tidak terblokir; GDD hanya menuntut efek interaksi/peringatan lebih dulu daripada musik. Tidak mengubah GDD, kode, atau input.
+- Dampak file/sistem: lihat `10_CHANGELOG.md` 2026-11-29 (klip audio). Ukuran tambahan sekitar 9 MB di repo.

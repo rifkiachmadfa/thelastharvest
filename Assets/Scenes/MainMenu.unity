@@ -149,9 +149,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuUI
   gameSceneName: SampleScene
-  titleMain: MARS
-  titleSub: LAST HARVEST
-  tagline: Pulang dan Melestarikan
+  titleMain: THE LAST HARVEST
+  titleSub: 
+  tagline: Beyond the Red Horizon
 --- !u!4 &1577992767
 Transform:
   m_ObjectHideFlags: 0

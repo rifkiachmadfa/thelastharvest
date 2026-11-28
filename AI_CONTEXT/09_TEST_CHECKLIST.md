@@ -399,3 +399,16 @@ Siapkan: jalankan `Mars > Apply HUD Skin (Pixel UI Sci-Fi)` bila belum, lalu `Ma
 - [ ] Kartu tutorial, kotak dialog (tombol tutup berikon silang), dan prompt interaksi berbingkai sprite; teks terbaca.
 - [ ] Game Over: panel berbingkai, COBA LAGI (play) dan KELUAR (silang) berfungsi.
 - [ ] Hapus `MarsUISkin.asset` (uji saja): game tetap jalan dengan tampilan polos lama, satu warning di Console. Kembalikan asetnya setelah itu.
+
+
+## Audio (ditambahkan 2026-11-29, belum dites di Unity)
+- [ ] Setelah impor, `Mars > Audio > Auto-Assign Clips` lalu `Report Missing Clips`: Console menyatakan semua slot terisi.
+- [ ] Main Menu: musik menu terdengar; klik/hover tombol berbunyi.
+- [ ] Gameplay: musik gameplay, ambience Habitat di dalam; langkah kaki berbeda di lantai habitat dan tanah Mars; saat berjalan memakai suit ada lapisan suara suit.
+- [ ] Keluar lewat pintu/airlock: suara pintu dan airlock; ambience berganti ke angin Outdoor lalu kembali ke Habitat saat masuk.
+- [ ] Suit: pasang/lepas, isi tabung, napas (loop) berhenti saat suit dilepas; peringatan oksigen rendah/kritis/habis terdengar dan tidak berulang terlalu rapat.
+- [ ] Mesin: Water Purifier dan Oxygen Generator punya suara buka/mulai/loop/selesai; loop berhenti saat mesin berhenti; volume mengecil bila menjauh.
+- [ ] Farming, Storage, Ice gathering, makan, minigame kabel (grab/connect/wrong/success), Solar rusak/diperbaiki: tiap aksi berbunyi sekali.
+- [ ] Dialog biasa dan TARS (blip), notifikasi/warning/critical TARS; alarm kritis dan detak jantung saat layar kritis.
+- [ ] Tidur: Sleep_Start, Day_End/Day_Start, Sleep_Wake_Up berurutan wajar. Game Over: musik dan stinger Game Over.
+- [ ] Tidak ada klik/pop di sambungan loop (ambience, napas, purifier, generator, es); tidak ada klip terlalu keras/pecah; volume Settings mengatur musik dan SFX.

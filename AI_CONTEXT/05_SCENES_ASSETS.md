@@ -107,6 +107,12 @@ Scene lain di repo (`URP2DSceneTemplate`, demo asset pack `COPY SPRIGHT`) bukan 
 **Skin HUD (patch 2026-11-18):** jalankan menu Mars > Apply HUD Skin (Pixel UI Sci-Fi) setelah Setup HUD and Time (+ Suit/Hunger bila dipakai), lalu simpan scene. Menambah anak `<Key>Icon` dan `<Key>Bar` (`FillArea/Fill`) di tiap panel dan mengisi field bar `HudUI`. Posisi akhir: [Dev], belum diverifikasi [?].
 **Canvas:** dibuat lewat menu Mars > Setup Dialogue and Prompt UI (berisi `DialogueUI` dan `InteractionPromptUI`).
 
+## Audio (2026-11-29)
+- `Assets/Audio/SFX/*.wav` (mono 44,1 kHz), `Assets/Audio/Footsteps/*.wav`, `Assets/Audio/Ambience/*.wav` (mono 22,05 kHz, loop mulus), `Assets/Audio/Music/*.ogg` (stereo). [Repo setelah patch]
+- Nama file mengikuti aturan `Assets/Editor/MarsAudioSetup.cs` (`Mars > Audio > Auto-Assign Clips`): `<nama_sfxid_huruf_kecil>[_NN]`, `music_*`, `ambience_*`, `footstep_<awalan>_NN`.
+- Semua klip placeholder buatan script `Tools/AudioGen/generate_mars_audio.py` (sintesis, tanpa sampel pihak ketiga). Mengganti dengan aset final: timpa file bernama sama (jaga `.meta`/GUID), lalu `Auto-Assign` hanya mengisi slot KOSONG, jadi kosongkan slot lama di `AudioConfig` bila perlu.
+- Slot `AudioConfig.asset` dan `.meta` klip dibuat Unity; harus di-commit developer. [?]
+
 ## Saat menambah/mengubah asset
 - Pertahankan pasangan `.meta` dan GUID.
 - Jangan menghapus atau mengganti asset yang mungkin direferensikan scene/prefab tanpa pemeriksaan.

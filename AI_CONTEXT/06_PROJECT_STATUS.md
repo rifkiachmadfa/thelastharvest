@@ -1,6 +1,6 @@
 # Project Status
 
-Terakhir diperbarui: 2026-11-29 (ikon sprite di semua UI; basis `be643dc2`)
+Terakhir diperbarui: 2026-11-29 (klip audio placeholder; basis `8e901e74`)
 Dasar audit: repo `rifkiachmadfa/martian`, branch `main`, commit `d96d9b6f` (audit lama; patch tutorial 2026-11-17 memakai `80bc5a6d`) (dicek ulang 2026-11-16; kode tidak berubah sejak `afc2453c`). Patch objek interaktif sudah ter-commit [Repo]. Developer melaporkan tes interaksi objek interaktif lolos semua [Dev]; scene lokal belum di-commit.
 
 Label sumber: **[Repo]** terverifikasi dari file di repo, **[Dev]** dilaporkan developer (belum bisa dicek AI), **[?]** belum diverifikasi.
@@ -24,6 +24,7 @@ Fondasi pemain dan NPC. Setara sekitar hari produksi 1–2 dari jadwal 15 hari: 
 | HUD (Day, timer, 4 resource) | Ada | [Repo] `Assets/Script/UI/HudUI.cs`, `Assets/Editor/MarsHudSetup.cs`. Playtest: [Dev] "sudah bagus" |
 | Skin HUD (Pixel UI Sci-Fi Free) | Script + aset dibuat 2026-11-18 (belum dites) | [Repo setelah patch] `Assets/UI/PixelUISciFi/*`, `Assets/Script/UI/HudBar.cs`, `Assets/Editor/MarsHudSkinSetup.cs`, field bar opsional di `HudUI`. Belum dikompilasi/dites di Unity [?]. Scene diubah developer lewat menu `Mars > Apply HUD Skin (Pixel UI Sci-Fi)` [?]. Kredit CC BY 4.0 wajib di layar credits |
 | Ikon sprite di semua UI (hotbar, Storage, mesin, kabel, dialog, Game Over) | Dibuat 2026-11-29 (`MarsUISkin` + menu `Mars > Setup UI Skin (Assets Sprites)`); belum dikompilasi/dites di Unity [?]. Ikon Es sementara memakai ikon bawaan popup sampai ada PNG. Ukuran/warna USULAN [?] |
+| Audio (SFX, musik, ambience, footstep) | Sistem ada (commit `8e901e74`); klip placeholder prosedural ditambahkan 2026-11-29 | [Repo setelah patch] `Assets/Audio/*`, `Tools/AudioGen/generate_mars_audio.py`. Slot `AudioConfig` terisi setelah developer menjalankan `Mars > Audio > Auto-Assign Clips` [?]. Kualitas suara dan keseimbangan volume belum didengar/dites di Unity [?]. Placeholder, bukan aset final |
 | Bed, tidur, fade, pergantian hari | Script dibuat (Milestone 3) | [Repo] `Assets/Script/Interaction/Bed.cs`, `Assets/Script/UI/FadeUI.cs`, `Assets/Editor/MarsSleepSetup.cs`. Belum dites di Unity |
 | Ending Victory | Belum ada | [Repo] `Bed` hari terakhir hanya menampilkan pesan placeholder. |
 | Game Over (HP 0, oksigen suit habis di luar + countdown, oksigen habitat 0 + countdown) + layar Game Over + layar kritis berdetak | Script dibuat 2026-11-28 (belum dites) | [Repo setelah patch] `Assets/Script/Survival/GameOverManager.cs`, `Assets/Script/UI/{CriticalScreenEffectUI,GameOverUI}.cs`. Dibuat otomatis saat scene dimuat. Angka 15 dtk / 30 dtk USULAN. Belum dikompilasi/dites di Unity [?] |

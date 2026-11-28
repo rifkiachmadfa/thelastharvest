@@ -27,28 +27,28 @@ MonoBehaviour:
   - label: Main Menu
     id: 1
     track:
-      clip: {fileID: 0}
+      clip: {fileID: 8300000, guid: 10acab01bc8d2f14ca920f15a28f9808, type: 3}
       volume: 0.6
       fadeSeconds: 1.5
       loop: 1
   - label: Gameplay
     id: 2
     track:
-      clip: {fileID: 0}
+      clip: {fileID: 8300000, guid: 9d156b6acb80fac4b86c858d60dc8abc, type: 3}
       volume: 0.5
       fadeSeconds: 1.5
       loop: 1
   - label: Game Over
     id: 3
     track:
-      clip: {fileID: 0}
+      clip: {fileID: 8300000, guid: b22c111825cc2154dbb3e65e83277ca6, type: 3}
       volume: 0.7
       fadeSeconds: 0.5
       loop: 0
   - label: Victory
     id: 4
     track:
-      clip: {fileID: 0}
+      clip: {fileID: 8300000, guid: 437fca2e562fbd042b36c644d4152418, type: 3}
       volume: 0.7
       fadeSeconds: 0.5
       loop: 0
@@ -56,14 +56,14 @@ MonoBehaviour:
   - label: Habitat (dengung mesin)
     id: 1
     track:
-      clip: {fileID: 0}
+      clip: {fileID: 8300000, guid: 368a6c12384c87f4593a314c5d39369d, type: 3}
       volume: 0.35
       fadeSeconds: 1.5
       loop: 1
   - label: Outdoor (angin Mars)
     id: 2
     track:
-      clip: {fileID: 0}
+      clip: {fileID: 8300000, guid: f8f6f5df4d0976847bc7d2b7e9447519, type: 3}
       volume: 0.5
       fadeSeconds: 1.5
       loop: 1
@@ -81,7 +81,10 @@ MonoBehaviour:
       tilemapName: Ground
       clipPrefix: ground
       steps:
-        clips: []
+        clips:
+        - {fileID: 8300000, guid: a77275b814ef45e459de3104c1667ec1, type: 3}
+        - {fileID: 8300000, guid: b4529164cd5ffb847b1600cf9d57c44b, type: 3}
+        - {fileID: 8300000, guid: 73615ef2ebe12764899b76efe196c5fe, type: 3}
         volume: 0.7
         pitchMin: 0.92
         pitchMax: 1.08
@@ -92,7 +95,10 @@ MonoBehaviour:
       tilemapName: tanwah MARSH
       clipPrefix: marsh
       steps:
-        clips: []
+        clips:
+        - {fileID: 8300000, guid: 36507ca9fcea2fc4485a1ddd59ef3315, type: 3}
+        - {fileID: 8300000, guid: 869c07d22f3df4441bbfa38ba0d3171e, type: 3}
+        - {fileID: 8300000, guid: f5e6df6e07573ba49b80b3c30e9e291f, type: 3}
         volume: 0.7
         pitchMin: 0.92
         pitchMax: 1.08
@@ -100,7 +106,10 @@ MonoBehaviour:
         loop: 0
         maxDistance: 0
     fallback:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 742a63c8765311c43ba0892f2c707ed5, type: 3}
+      - {fileID: 8300000, guid: 2084913835f97aa4b9ba0611d3598ed7, type: 3}
+      - {fileID: 8300000, guid: cee7810bde000ce48b0fc2b810981bbf, type: 3}
       volume: 0.6
       pitchMin: 0.92
       pitchMax: 1.08
@@ -108,7 +117,10 @@ MonoBehaviour:
       loop: 0
       maxDistance: 0
     suitLayer:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: f7c8c09d9f696ac48a3327044f406c12, type: 3}
+      - {fileID: 8300000, guid: 3d3b15685ffb03c44a01b8ae89965c15, type: 3}
+      - {fileID: 8300000, guid: 07f8301296af281499402a923f07e788, type: 3}
       volume: 0.4
       pitchMin: 0.95
       pitchMax: 1.05
@@ -131,7 +143,9 @@ MonoBehaviour:
   - label: Ui_Click
     id: 0
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: e00c8749688043c448f720ee8c7acd54, type: 3}
+      - {fileID: 8300000, guid: 428c91224e6df7843b40ac562ecda722, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -141,7 +155,8 @@ MonoBehaviour:
   - label: Ui_Hover
     id: 1
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: c083e777781651e4cae145c88350e44d, type: 3}
       volume: 0.4
       pitchMin: 1
       pitchMax: 1
@@ -151,7 +166,8 @@ MonoBehaviour:
   - label: Ui_Back
     id: 2
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: d5aabf80e7065bd4fbccf04637783a66, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -161,7 +177,8 @@ MonoBehaviour:
   - label: Ui_Denied
     id: 3
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: bad29f97512ee7342aef87c87d3c059f, type: 3}
       volume: 0.8
       pitchMin: 1
       pitchMax: 1
@@ -171,7 +188,8 @@ MonoBehaviour:
   - label: Ui_Select
     id: 4
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 49766f29bb5b56944850333a4d78fcae, type: 3}
       volume: 0.7
       pitchMin: 1
       pitchMax: 1
@@ -181,7 +199,8 @@ MonoBehaviour:
   - label: Ui_Panel_Open
     id: 5
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 3809f0011d2dc8b4cabb6c9e9e416ac3, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -191,7 +210,8 @@ MonoBehaviour:
   - label: Ui_Panel_Close
     id: 6
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 5239c9953834c7c4b9452980a64a58d1, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -201,7 +221,8 @@ MonoBehaviour:
   - label: Door_Open
     id: 7
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: b2aad3c50099b684aa6ff0dffcfe00af, type: 3}
       volume: 0.9
       pitchMin: 0.97
       pitchMax: 1.03
@@ -211,7 +232,8 @@ MonoBehaviour:
   - label: Door_Close
     id: 8
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: dcda4fec7cd7b4b499e8332d1f0c602c, type: 3}
       volume: 0.9
       pitchMin: 0.97
       pitchMax: 1.03
@@ -221,7 +243,8 @@ MonoBehaviour:
   - label: Door_Denied
     id: 9
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: ef2305c531f2938438531fe83b11a45d, type: 3}
       volume: 0.8
       pitchMin: 1
       pitchMax: 1
@@ -231,7 +254,8 @@ MonoBehaviour:
   - label: Airlock_Exit
     id: 10
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 0f60b1f691165b544872d4b48dc8772e, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -241,7 +265,8 @@ MonoBehaviour:
   - label: Airlock_Enter
     id: 11
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: c43fc0ebf6604444aa66c8cf0af5843c, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -251,7 +276,8 @@ MonoBehaviour:
   - label: Suit_Equip
     id: 12
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 49eab2559b1cdf24da508c6f59c42c6d, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -261,7 +287,8 @@ MonoBehaviour:
   - label: Suit_Unequip
     id: 13
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: b69fcc2c65da6d14b949c2d6146d767c, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -271,7 +298,8 @@ MonoBehaviour:
   - label: Suit_Refill
     id: 14
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 73c9723b675c70b4ba001da1d0b1af39, type: 3}
       volume: 0.8
       pitchMin: 1
       pitchMax: 1
@@ -281,7 +309,8 @@ MonoBehaviour:
   - label: Suit_Breath_Loop
     id: 15
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: c1a414f29765d5344bf443c437c5906b, type: 3}
       volume: 0.25
       pitchMin: 1
       pitchMax: 1
@@ -291,7 +320,8 @@ MonoBehaviour:
   - label: Suit_Oxygen_Low
     id: 16
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 3ac29c1b30a2c9541bc4962130f72e75, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -301,7 +331,8 @@ MonoBehaviour:
   - label: Suit_Oxygen_Critical
     id: 17
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 2a3064bc9a5aa1142b35715cbeb87323, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -311,7 +342,8 @@ MonoBehaviour:
   - label: Suit_Oxygen_Empty
     id: 18
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 0e3fdf62ffb985348ac56d7665c4653c, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -321,7 +353,8 @@ MonoBehaviour:
   - label: Purifier_Open
     id: 19
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 0e16df419b5a8b44fbb1c8f99f1472ed, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -331,7 +364,8 @@ MonoBehaviour:
   - label: Purifier_Start
     id: 20
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: ba5d8e1fa6c9d2c449a32e78e19ed31c, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -341,7 +375,8 @@ MonoBehaviour:
   - label: Purifier_Loop
     id: 21
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 3e0679664eb66de409f8f8ef3cdac0d4, type: 3}
       volume: 0.5
       pitchMin: 1
       pitchMax: 1
@@ -351,7 +386,8 @@ MonoBehaviour:
   - label: Purifier_Done
     id: 22
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 041c36d4023462741a45bd15f45d8904, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -361,7 +397,8 @@ MonoBehaviour:
   - label: Generator_Open
     id: 23
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 7225b19914806ce41a6dfb99d7612458, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -371,7 +408,8 @@ MonoBehaviour:
   - label: Generator_On
     id: 24
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 5abf83190eb43ad4884890bf26ec7c8e, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -381,7 +419,8 @@ MonoBehaviour:
   - label: Generator_Off
     id: 25
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 8a7ccbe5dd3531641adf2b467c75b2fa, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -391,7 +430,8 @@ MonoBehaviour:
   - label: Generator_Loop
     id: 26
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: b8bf227029fa6b64ab0142e52f5f1733, type: 3}
       volume: 0.4
       pitchMin: 1
       pitchMax: 1
@@ -401,7 +441,8 @@ MonoBehaviour:
   - label: Solar_Panel_Open
     id: 27
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 963287eb0ee8d834aaa3ba4e1a9d4930, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -411,7 +452,8 @@ MonoBehaviour:
   - label: Solar_Damaged
     id: 28
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 1e3d797b24d9a2f40ad3871b1603b8f6, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -421,7 +463,8 @@ MonoBehaviour:
   - label: Solar_Repaired
     id: 29
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 7d29d06f6dd64ad439cb98e3d9b59f82, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -431,7 +474,8 @@ MonoBehaviour:
   - label: Storage_Open
     id: 30
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: ba2e4412663ab8d438179657172b0f0b, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -441,7 +485,8 @@ MonoBehaviour:
   - label: Storage_Close
     id: 31
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 5f3989bff510dd34084a5d3a9761cce0, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -451,7 +496,9 @@ MonoBehaviour:
   - label: Storage_Store
     id: 32
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 283f68270febc3b40a6c85620ae506a6, type: 3}
+      - {fileID: 8300000, guid: 5f702364246a8414faa352bcdcddeb70, type: 3}
       volume: 0.8
       pitchMin: 0.95
       pitchMax: 1.05
@@ -461,7 +508,9 @@ MonoBehaviour:
   - label: Storage_Take
     id: 33
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: f63217bf1bab29a419146593e20e1f90, type: 3}
+      - {fileID: 8300000, guid: 1c07f3da9df982c40802d2dec9ecfef4, type: 3}
       volume: 0.8
       pitchMin: 0.95
       pitchMax: 1.05
@@ -471,7 +520,8 @@ MonoBehaviour:
   - label: Farm_Plant
     id: 34
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 7d854434dffc39e4e9adbf4ba640d9a0, type: 3}
       volume: 0.9
       pitchMin: 0.95
       pitchMax: 1.05
@@ -481,7 +531,8 @@ MonoBehaviour:
   - label: Farm_Water
     id: 35
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 3f471ea76ff7e2941979981451fdc522, type: 3}
       volume: 0.9
       pitchMin: 0.95
       pitchMax: 1.05
@@ -491,7 +542,8 @@ MonoBehaviour:
   - label: Farm_Grow
     id: 36
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 0f103bafcd20fd64f8b2ad9797812bb7, type: 3}
       volume: 0.6
       pitchMin: 1
       pitchMax: 1
@@ -501,7 +553,8 @@ MonoBehaviour:
   - label: Farm_Ready
     id: 37
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 1316e27d7c9c5904b93a046f0908fcd4, type: 3}
       volume: 0.7
       pitchMin: 1
       pitchMax: 1
@@ -511,7 +564,9 @@ MonoBehaviour:
   - label: Farm_Harvest
     id: 38
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: c4cbcaa18213bc2498790ab91236122c, type: 3}
+      - {fileID: 8300000, guid: 8f2db9ca2d08a7c448d9f64830d55887, type: 3}
       volume: 0.9
       pitchMin: 0.95
       pitchMax: 1.05
@@ -521,7 +576,8 @@ MonoBehaviour:
   - label: Farm_Denied
     id: 39
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: e126cab46afdc244ab7a32c47fb37151, type: 3}
       volume: 0.8
       pitchMin: 1
       pitchMax: 1
@@ -531,7 +587,8 @@ MonoBehaviour:
   - label: Ice_Gather_Loop
     id: 40
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: a81079ad58a194345a0502c546fd1711, type: 3}
       volume: 0.7
       pitchMin: 1
       pitchMax: 1
@@ -541,7 +598,8 @@ MonoBehaviour:
   - label: Ice_Gather_Done
     id: 41
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 30e3834744cf48348b0a7240573914dd, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -551,7 +609,9 @@ MonoBehaviour:
   - label: Item_Eat
     id: 42
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 711364dbf21d83548bdc9b93a166848f, type: 3}
+      - {fileID: 8300000, guid: 4fdbd431e709cd74fb719c99e4766a1c, type: 3}
       volume: 0.9
       pitchMin: 0.95
       pitchMax: 1.05
@@ -561,7 +621,8 @@ MonoBehaviour:
   - label: Wiring_Open
     id: 43
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 0bf992cdcb3fb87428e529e8a20e0496, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -571,7 +632,8 @@ MonoBehaviour:
   - label: Wiring_Grab
     id: 44
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: b5403dfd621de2148bdb8b686b075e6e, type: 3}
       volume: 0.8
       pitchMin: 0.97
       pitchMax: 1.03
@@ -581,7 +643,8 @@ MonoBehaviour:
   - label: Wiring_Connect
     id: 45
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: e8832994b9fef9d45a55770c4dd87dd1, type: 3}
       volume: 0.8
       pitchMin: 0.97
       pitchMax: 1.03
@@ -591,7 +654,8 @@ MonoBehaviour:
   - label: Wiring_Wrong
     id: 46
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 282c18e6a57f18c4196bd0ffb6c88aab, type: 3}
       volume: 0.8
       pitchMin: 1
       pitchMax: 1
@@ -601,7 +665,8 @@ MonoBehaviour:
   - label: Wiring_Success
     id: 47
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 161636c3f134a66459f734d1ad8dd85f, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -611,7 +676,8 @@ MonoBehaviour:
   - label: Dialogue_Open
     id: 48
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 267b9b46d19c46e4ba125a8b1b81f6de, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -621,7 +687,8 @@ MonoBehaviour:
   - label: Dialogue_Next
     id: 49
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 72295dbfb175f034a8458bc0bcb465be, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -631,7 +698,8 @@ MonoBehaviour:
   - label: Dialogue_Close
     id: 50
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 205aa41b80f36de4b9f4163fdea7938b, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -641,7 +709,8 @@ MonoBehaviour:
   - label: Dialogue_Blip
     id: 51
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: d0f7d5da5e933db428929cf7762a882a, type: 3}
       volume: 0.35
       pitchMin: 0.9
       pitchMax: 1.15
@@ -651,7 +720,8 @@ MonoBehaviour:
   - label: Dialogue_Tars_Open
     id: 52
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 0e5d2035a6a072844ba87ef414a0938f, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -661,7 +731,8 @@ MonoBehaviour:
   - label: Dialogue_Tars_Blip
     id: 53
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: e5ebb18db0c5e28498bc6163b0eb7557, type: 3}
       volume: 0.35
       pitchMin: 1.1
       pitchMax: 1.4
@@ -671,7 +742,8 @@ MonoBehaviour:
   - label: Tars_Notify
     id: 54
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: d10baebc4082a7a4ba855b4b4408cfea, type: 3}
       volume: 0.8
       pitchMin: 1
       pitchMax: 1
@@ -681,7 +753,8 @@ MonoBehaviour:
   - label: Tars_Warning
     id: 55
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: ce02c3aa41f024e42b22cff2dab0da39, type: 3}
       volume: 0.8
       pitchMin: 1
       pitchMax: 1
@@ -691,7 +764,8 @@ MonoBehaviour:
   - label: Tars_Critical
     id: 56
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 7e02a495de7502e4da91d130cdc1876c, type: 3}
       volume: 0.8
       pitchMin: 1
       pitchMax: 1
@@ -701,7 +775,8 @@ MonoBehaviour:
   - label: Alert_Warning
     id: 57
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: adf6f1d04df5db54db4c22ab0deed0cc, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -711,7 +786,8 @@ MonoBehaviour:
   - label: Alert_Critical
     id: 58
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 25fa75c769e890645bdb16c2ca24a51a, type: 3}
       volume: 0.9
       pitchMin: 1
       pitchMax: 1
@@ -721,7 +797,8 @@ MonoBehaviour:
   - label: Survival_Heartbeat
     id: 59
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 1c35c0569a9ac7d4bbdaf3fc9eab8940, type: 3}
       volume: 0.8
       pitchMin: 1
       pitchMax: 1
@@ -731,7 +808,8 @@ MonoBehaviour:
   - label: Survival_Hurt
     id: 60
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 3bd0702f61438e54e955171a6b2a0bb9, type: 3}
       volume: 0.9
       pitchMin: 0.95
       pitchMax: 1.05
@@ -741,7 +819,8 @@ MonoBehaviour:
   - label: Survival_Game_Over
     id: 61
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 3470e94ea92cf554a94ffa64418bc35e, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -751,7 +830,8 @@ MonoBehaviour:
   - label: Day_Start
     id: 62
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 0f170d39f86e29448b8611924bb7d596, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -761,7 +841,8 @@ MonoBehaviour:
   - label: Day_End
     id: 63
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 14753afdca8535744a2dc12e23c98204, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -771,7 +852,8 @@ MonoBehaviour:
   - label: Sleep_Start
     id: 64
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 11f0b1abce2aa15489674c79002c4699, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -781,7 +863,8 @@ MonoBehaviour:
   - label: Sleep_Wake_Up
     id: 65
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 45c1ae2dfd1d026459ca82da429f6ae0, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -791,7 +874,8 @@ MonoBehaviour:
   - label: Tutorial_Step_Done
     id: 66
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: 1aad5e62f176d784cb152aa6b67b4e4c, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -801,7 +885,8 @@ MonoBehaviour:
   - label: Tutorial_Complete
     id: 67
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: f7ea860a7cd0b1a47b626db3f12c70be, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
@@ -811,7 +896,8 @@ MonoBehaviour:
   - label: Ending_Victory
     id: 68
     cue:
-      clips: []
+      clips:
+      - {fileID: 8300000, guid: e639289cdb56d7447ab2e169e055cad2, type: 3}
       volume: 1
       pitchMin: 1
       pitchMax: 1
