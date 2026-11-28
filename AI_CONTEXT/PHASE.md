@@ -10,7 +10,7 @@
 |---|---|
 | Repo | https://github.com/rifkiachmadfa/martian.git |
 | Branch | `main` |
-| Revisi terakhir diperiksa | `a0e7727f` (commit "solar fix", clone `main` 2026-11-28); patch `tutorial-story.patch` (tutorial Day 1 bercerita) dibuat di atas revisi ini; patch `tutorial-card-ui.patch` (kartu panduan tutorial) bertumpuk di atas `tutorial-story.patch`; patch `tutorial-card-style.patch` (gaya terakota + portrait TARS) bertumpuk di atas `tutorial-card-ui.patch`. Sebelumnya: `7af5e74a` (2026-11-17, commit "final tutorial", clone `main`); patch `floating-popups.patch` (Milestone 14, popup ikon + teks) dibuat di atas revisi ini. Patch `farming-status-label.patch` (label hitung mundur panen) bertumpuk di atas `floating-popups.patch`. Sebelumnya: `80bc5a6d` (commit "phase11"); patch tutorial Day 1 (Milestone 12, `TutorialManager`) dibuat di atas revisi ini; patch `tutorial-eat-sleep.patch` dibuat di atas `fe6dc9ae` (commit "tutorial update"); patch `farming-realtime.patch` bertumpuk di atasnya |
+| Revisi terakhir diperiksa | `51576c03` (commit "ui", clone `main` 2026-11-28); patch `game-over.patch` (Game Over + layar kritis berdetak) dibuat di atas revisi ini. Sebelumnya: `a0e7727f` (commit "solar fix", clone `main` 2026-11-28); patch `tutorial-story.patch` (tutorial Day 1 bercerita) dibuat di atas revisi ini; patch `tutorial-card-ui.patch` (kartu panduan tutorial) bertumpuk di atas `tutorial-story.patch`; patch `tutorial-card-style.patch` (gaya terakota + portrait TARS) bertumpuk di atas `tutorial-card-ui.patch`. Sebelumnya: `7af5e74a` (2026-11-17, commit "final tutorial", clone `main`); patch `floating-popups.patch` (Milestone 14, popup ikon + teks) dibuat di atas revisi ini. Patch `farming-status-label.patch` (label hitung mundur panen) bertumpuk di atas `floating-popups.patch`. Sebelumnya: `80bc5a6d` (commit "phase11"); patch tutorial Day 1 (Milestone 12, `TutorialManager`) dibuat di atas revisi ini; patch `tutorial-eat-sleep.patch` dibuat di atas `fe6dc9ae` (commit "tutorial update"); patch `farming-realtime.patch` bertumpuk di atasnya |
 | Unity | 6000.6.8f1 |
 | Paket penting | Input System 1.20.1 (kode memakai `Input.GetAxisRaw` / `KeyCode`), URP 17.6.0, 2D Animation 16.0.1, Tilemap, Cinemachine |
 | Scene | Satu scene: `Assets/Scenes/SampleScene.unity` |
@@ -53,10 +53,10 @@ Dihitung dari checklist bagian 3 (revisi `7af5e74a` + patch popup 2026-11-17).
 | 10 | Panel rusak dan minigame kabel | SEBAGIAN | 10 | 1 | 0 | 11 |
 | 11 | TARS monitoring dan reminder | SEBAGIAN | 14 | 2 | 2 | 18 |
 | 12 | Integrasi loop dan tutorial Day 1 | SEBAGIAN | 18 | 0 | 1 | 19 |
-| 13 | Day 2–7, Game Over/Victory, balancing | SEBAGIAN | 0 | 1 | 12 | 13 |
+| 13 | Day 2–7, Game Over/Victory, balancing | SEBAGIAN | 6 | 1 | 7 | 14 |
 | 14 | Audio, animasi, polish | SEBAGIAN | 3 | 3 | 11 | 17 |
 | 15 | Playtest penuh dan build | BELUM | 0 | 0 | 4 | 4 |
-| | **Total** | | **115** | **15** | **40** | **170** |
+| | **Total** | | **121** | **15** | **35** | **171** |
 
 Usulan urutan berikutnya (**belum disetujui developer**): 13 (loop menang/kalah minimal: Food berkurang, Game Over, Victory, perilaku `Bed` di Day 7) agar game bisa dimainkan Day 1 sampai Day 7, lalu 11 (`TARSSystem` sudah dibuat, menunggu tes Unity), 12 (tutorial), 14, 15. Urutan jadwal GDD: 10, 11, 12, 13, 14, 15. Build WebGL percobaan sebaiknya lebih awal.
 Jika jadwal mundur: kurangi polish dan fitur Should Have dulu; jangan korbankan loop resource inti dan sistem tujuh hari.
@@ -328,18 +328,19 @@ Acuan: GDD 19 hari 12; GDD 5.2. Status: **SEBAGIAN** (18 selesai, 0 sebagian, 1 
 - [ ] `12.3.1` Loop harian berjalan dari awal sampai akhir tanpa urutan wajib
 
 ### Milestone 13 — Day 2–7, Game Over/Victory, balancing
-Acuan: GDD 19 hari 13; GDD 5, 6, 17. Status: **SEBAGIAN** (1 selesai, 1 sebagian, 12 belum dari 14).
+Acuan: GDD 19 hari 13; GDD 5, 6, 17. Status: **SEBAGIAN** (6 selesai, 1 sebagian, 7 belum dari 14). Game Over dibuat 2026-11-28 (belum dikompilasi/dites di Unity).
 
 **13.1 Food dan kelaparan** (0/2)
 - [ ] `13.1.1` Food berkurang bertahap selama gameplay aktif
 - [ ] `13.1.2` Kelaparan mencapai batas gagal
 
-**13.2 Game Over** (0/5)
-- [ ] `13.2.1` Countdown darurat saat oksigen suit habis di Outdoor
-- [ ] `13.2.2` Game Over: Food habis dan kelaparan
-- [ ] `13.2.3` Game Over: oksigen habitat kritis
-- [ ] `13.2.4` Peringatan sebelum Game Over (indikator dan TARS)
-- [ ] `13.2.5` Layar Game Over
+**13.2 Game Over** (6/6) — `GameOverManager`, `CriticalScreenEffectUI`, `GameOverUI` (dibuat otomatis saat scene dimuat; tanpa edit scene)
+- [x] `13.2.1` Countdown darurat saat oksigen suit habis di Outdoor (suit dikenakan, di luar, oksigen suit 0): 15 dtk (USULAN, `suitEmergencySeconds`); kembali ke dalam, isi ulang, atau lepas suit membatalkan; ikut jeda `TimeManager.IsPaused`
+- [x] `13.2.2` Game Over kelaparan: HP 0 (`HealthSystem.OnDied`); `HungerSystem.OnStarvationFailure` tidak dipakai karena HP 0 sudah mewakili (P-9)
+- [x] `13.2.3` Game Over oksigen habitat: stok 0 selama 30 dtk (USULAN, `habitatOxygenEmergencySeconds`); stok di atas 0 membatalkan hitungan (P-9)
+- [x] `13.2.4` Peringatan sebelum Game Over: banner hitung mundur di bawah timer (judul, saran, angka detik) dan pesan TARS prioritas Critical saat hitung mundur mulai (`TARSSystem.Announce`)
+- [x] `13.2.5` Layar Game Over (`GameOverUI`, gaya `MarsUITheme`): penyebab, penjelasan, "Bertahan sampai Hari X dari 7", saran, tombol COBA LAGI (R/Enter; memuat ulang scene, belum ada Main Menu) dan KELUAR (disembunyikan di WebGL); `Time.timeScale` = 0, `ExternalPause`, gerak Player dikunci
+- [x] `13.2.6` Efek layar kritis (permintaan developer 2026-11-28): gradasi merah di tepi layar (terutama kiri/kanan) berdetak "lub-dub" saat resource kritis (Water, Energy, oksigen habitat, stok Food, oksigen suit saat dikenakan, kenyang <= 10 persen, HP <= 30 persen); makin parah makin pekat dan cepat; digambar di bawah HUD
 
 **13.3 Victory dan Day 7** (0/4)
 - [~] `13.3.1` `Bed` memblokir tidur di Day 7 dengan pesan placeholder
@@ -405,6 +406,7 @@ Acuan: GDD 19 hari 15; GDD 21. Status: **BELUM** (0 selesai, 0 sebagian, 4 belum
 
 | P-7 | Tutorial menurunkan kenyang pemain sekali di Day 1 (adegan lapar `Hungry`). Komentar lama `TutorialManager` menyatakan tutorial tidak mengubah resource. GDD 5.2 hanya meminta tutorial mengenalkan sistem. | Hanya Day 1, hanya menurunkan kenyang; angka 32 persen USULAN | Menunggu persetujuan developer (diminta eksplisit 2026-11-28 untuk alur bercerita). |
 | P-8 | Hasil hitung dari nilai scene: stok Food awal 50 kentang (default `ResourceManager`, belum dicek override scene), kenyang turun 0,08 per detik (sekitar 48 per hari) dan satu kentang +12,5, jadi sekitar 3,8 kentang per hari; 50 kentang cukup sekitar 13 hari. Pemain secara angka tidak wajib berkebun untuk bertahan tujuh hari. | Melemahkan pesan cerita "kentang dari kebun adalah makanan kita"; teks tutorial sengaja tidak mengklaim stok terbatas | **Menunggu keputusan developer** (balancing: kurangi Food awal, atau Food storage tidak terisi saat awal). |
+| P-9 | Game Over (2026-11-28): (a) oksigen habitat 0 selama 30 dtk = Game Over; GDD 6.3 hanya menulis "kondisi kritis" tanpa definisi; (b) `Time.timeScale` = 0 saat Game Over; (c) Coba Lagi memuat ulang scene (belum ada SaveSystem/Main Menu); (d) layar berdetak merah juga untuk Water, Energy, dan stok Food rendah (GDD hanya menyebut peringatan). Angka 15 dtk dan 30 dtk USULAN. Mengisi suit dari stok habitat yang tipis bisa membuat stok 0 dan memulai hitung mundur 30 dtk. | Mempengaruhi balancing dan pengalaman Day 1 | Menunggu persetujuan developer. |
 
 Keputusan terbuka lain: deposit es tak terbatas (usulan: ya), angka balancing semua mesin (termasuk frekuensi kerusakan panel: satu per hari, Day 2 dan seterusnya, mungkin terlalu sering; cek saat playtest), dan urutan fase berikutnya.
 
@@ -431,7 +433,10 @@ Keputusan terbuka lain: deposit es tak terbatas (usulan: ya), angka balancing se
 | `Interaction/Bed` | Tidur: kunci gerak, fade, lepas suit, `StartDay(day+1)`, pindah ke `SpawnPoint`. Boleh tidur bila sisa waktu <= 120 dtk (usulan). |
 | `Resource/ResourceManager` | Satu-satunya stok: Ice, Water, HabitatOxygen, SuitOxygen, Energy, Food. API: `Get`, `GetMax`, `Has`, `Add`, `TryConsume`, event `OnResourceChanged`. |
 | `Resource/ResourceType` | Enum 6 jenis stok |
-| `Survival/HealthSystem` | HP pemain; berkurang tiap 2 dtk (USULAN 3 HP) selama kenyang 0; `OnHealthChanged`, `OnDied` (2026-11-27, belum dites) |
+| `Survival/HealthSystem` | HP pemain; berkurang tiap 2 dtk (USULAN 3 HP) selama kenyang 0; `OnHealthChanged`, `OnDied` (2026-11-27, belum dites); didengar `GameOverManager` (HP 0 = Game Over) |
+| `Survival/GameOverManager` | Game Over: hitung mundur darurat (suit habis di luar 15 dtk, oksigen habitat 0 selama 30 dtk), HP 0, `Severity` untuk efek layar, pesan TARS Critical, `Retry()`; dibuat otomatis tiap scene dimuat (USULAN angka) |
+| `UI/CriticalScreenEffectUI` | Gradasi merah di tepi layar berdetak (di bawah HUD) + banner hitung mundur; dibuat lewat kode |
+| `UI/GameOverUI` | Layar Game Over bergaya `MarsUITheme`, tombol COBA LAGI / KELUAR; dibuat lewat kode |
 | `Time/TimeManager` | Hari, timer 600 dtk (usulan), 7 hari, `ExternalPause`, `OnDayStarted`, `OnDayTimeEnded`. Dialog tidak menjeda timer secara default. |
 | `Suit/SuitSystem` | Equip/Unequip, refill dari habitat, drain oksigen, `IsOutdoors`, event `OnSuitOxygenEmpty` |
 | `Suit/SuitStation`, `SuitGate`, `IndoorZone`, `SuitReminder` | Interaksi suit, tembok pintu keluar, zona dalam habitat, pengingat "lepas suit" (`SuitReminder` menonaktifkan diri bila `TARSSystem` ada) |
@@ -472,7 +477,7 @@ Layer `Interactable` sudah ada (layer 3).
 - `ResourceDebugPanel` masih ada (alat uji sementara).
 - `SuitReminder` sudah dipindahkan ke `TARSSystem` (menonaktifkan diri); komponen dan script-nya boleh dihapus setelah `TARSSystem` lolos tes.
 - `SuitGate`, `SuitStation`, dan pesan mesin masih memanggil `DialogueUI` langsung (bukan lewat antrean TARS); dialog tidak menumpuk karena semuanya mengecek `DialogueUI.IsOpen`, tetapi dua pemanggil pada frame yang sama masih mungkin saling menimpa.
-- Belum ada `SaveSystem`; belum ada Game Over dan Victory.
+- Belum ada `SaveSystem`; belum ada Victory. Game Over sudah dibuat (belum dites di Unity); Coba Lagi memuat ulang scene sehingga semua stok kembali ke nilai awal.
 - Kode memakai Input Manager lama (`Input.GetAxisRaw`, `KeyCode`) meski paket Input System terpasang. Jangan ganti sistem input tanpa konfirmasi.
 
 ## 8. Catatan praktis untuk patch
@@ -486,6 +491,7 @@ Layer `Interactable` sudah ada (layer 3).
 
 | Tanggal | Perubahan |
 |---|---|
+| 2026-11-28 | Game Over: `GameOverManager` (hitung mundur darurat suit 15 dtk dan oksigen habitat 30 dtk, Game Over HP 0), `CriticalScreenEffectUI` (gradasi merah berdetak + banner hitung mundur), `GameOverUI` (layar Game Over), `MarsUITheme.Danger` dan `CreateOverlayCanvas`, `HabitatOxygenDrain` dibuat ulang setelah scene dimuat ulang. Butir 13.2.1-13.2.6. Penyimpangan P-9. Total 121/15/35/171. Basis `51576c03`. Belum dikompilasi/dites di Unity. |
 | 2026-11-28 | Gaya kartu panduan diubah: palet terakota tunggal (tanpa cyan/amber/merah), kotak portrait TARS di kiri, tab nama; `TarsWanderer.PortraitSprite` ditambahkan; `TutorialDialogueSkin.Create` menerima portrait. Total butir tidak berubah (115/15/40/170). Basis `a0e7727f` + `tutorial-story.patch` + `tutorial-card-ui.patch`. Belum dikompilasi/dites di Unity. |
 | 2026-11-28 | Kartu panduan tutorial: `TutorialDialogueSkin` (baru), `DialogueUI.Show` overload `tutorialInfo`, `TARSSystem.Announce` parameter `tutorialInfo`, `TutorialManager` mengirim info langkah. Butir 12.2.7. Total 115/15/40/170. Basis `a0e7727f` + `tutorial-story.patch`. Belum dikompilasi/dites di Unity. |
 | 2026-11-28 | Tutorial Day 1 bercerita: teks cerita sebab-akibat, langkah baru `Hungry`/`Harvest`/`Recap`, `HungerSystem.LowerSatietyTo`, `TARSSystem.Announce` parameter `onClosed`, flag `useBuiltInStory`. Penyimpangan P-7 dan P-8. Total 114/15/40/169. Basis `a0e7727f`. Belum dikompilasi/dites di Unity. |

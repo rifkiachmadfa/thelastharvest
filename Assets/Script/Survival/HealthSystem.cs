@@ -7,7 +7,7 @@ using UnityEngine;
 /// Sebaliknya, selama kenyang di atas regenAboveFraction (80 persen), HP pulih bertahap: regenAmount tiap
 /// regenInterval detik sampai penuh. HP yang sudah 0 tidak pulih lagi.
 /// Ikut jeda TimeManager.IsPaused, seperti HungerSystem.
-/// Game Over belum dibuat; yang ada baru event OnDied (hanya log), seperti HungerSystem.OnStarvationFailure.
+/// OnDied memicu Game Over lewat GameOverManager (HP 0 = Game Over kelaparan).
 /// Hanya logika; tampilan ada di HudUI.
 /// </summary>
 public class HealthSystem : MonoBehaviour
@@ -43,7 +43,7 @@ public class HealthSystem : MonoBehaviour
     /// <summary>Dipanggil setiap HP berubah: (nilai baru, maksimum).</summary>
     public event Action<float, float> OnHealthChanged;
 
-    /// <summary>Dipanggil sekali ketika HP mencapai 0 (Game Over belum dibuat).</summary>
+    /// <summary>Dipanggil sekali ketika HP mencapai 0 (didengar GameOverManager).</summary>
     public event Action OnDied;
 
     private void Awake()
@@ -131,7 +131,7 @@ public class HealthSystem : MonoBehaviour
         if (Health <= 0f && !deathReported)
         {
             deathReported = true;
-            Debug.LogWarning("HealthSystem: HP habis. (Game Over belum dibuat.)");
+            Debug.LogWarning("HealthSystem: HP habis.");
             OnDied?.Invoke();
         }
         return lost;

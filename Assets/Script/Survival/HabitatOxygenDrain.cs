@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Konsumsi oksigen habitat (pemain "bernapas"). Stok HabitatOxygen berkurang pelan selama waktu gameplay
@@ -8,7 +9,7 @@ using UnityEngine;
 /// REVISI GDD (disetujui developer 2026-11-16): GDD v1.2 hanya melarang pengurangan pasif untuk Water dan Energy,
 /// dan tidak mendefinisikan penyebab oksigen habitat berkurang. Angka laju di bawah adalah USULAN.
 /// Berkurang per tick (bukan tiap frame) agar HUD tidak menulis ulang teks tiap frame.
-/// Bila stok mencapai 0, event OnHabitatOxygenDepleted dipicu sekali (hanya log). Game Over (13.2.3) belum dibuat.
+/// Bila stok mencapai 0, event OnHabitatOxygenDepleted dipicu sekali. Game Over (13.2.3) dikerjakan GameOverManager (hitung mundur saat stok 0).
 /// Hanya logika; tampilan lewat HudUI yang membaca ResourceManager.
 /// Komponen ini dibuat otomatis saat game mulai bila belum ada di scene; boleh juga dipasang manual pada satu GameObject.
 /// </summary>
@@ -29,10 +30,24 @@ public class HabitatOxygenDrain : MonoBehaviour
     /// <summary>Laju konsumsi saat ini (unit per detik).</summary>
     public float DrainPerSecond => drainPerSecond;
 
-    /// <summary>Dipanggil sekali ketika stok oksigen habitat mencapai 0 (Game Over belum dibuat).</summary>
+    /// <summary>Dipanggil sekali ketika stok oksigen habitat mencapai 0.</summary>
     public event Action OnHabitatOxygenDepleted;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void RegisterAutoCreate()
+    {
+        // AfterSceneLoad hanya berjalan sekali per sesi Play. Tanpa pendengar ini, komponen tidak dibuat lagi
+        // setelah scene dimuat ulang (tombol Coba Lagi di layar Game Over).
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        CreateIfMissing();
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        CreateIfMissing();
+    }
+
     private static void CreateIfMissing()
     {
         if (ResourceManager.Instance == null) return;
@@ -93,7 +108,7 @@ public class HabitatOxygenDrain : MonoBehaviour
         if (depletedReported) return;
 
         depletedReported = true;
-        Debug.LogWarning("HabitatOxygenDrain: oksigen habitat habis. (Game Over belum dibuat.)");
+        Debug.LogWarning("HabitatOxygenDrain: oksigen habitat habis. GameOverManager memulai hitung mundur.");
         OnHabitatOxygenDepleted?.Invoke();
     }
 }

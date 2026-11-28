@@ -369,3 +369,21 @@ Siapkan: terapkan setelah `tutorial-story.patch`. Play dari Day 1. Unity akan me
 - [ ] Tidak ada warning di Console (Frames terisi, Door Renderer terisi, SuitSystem dan PlayerMovement ditemukan).
 - [ ] Menu `Mars > Setup Door`: objek `Door` muncul dengan 4 Frames terisi dan Door Renderer tersambung; dijalankan dua kali tidak membuat Door ganda.
 - [ ] Bila pintu belum terbuka saat Play: klik kanan Door Sensor > Cek Status Pintu; IsEquipped/CanExit true dan jarak <= openDistance.
+
+## Game Over dan layar kritis (2026-11-28; BARU, belum dites di Unity)
+Siapkan: Play dari Day 1. Tidak perlu menjalankan menu setup; objek `GameOverManager` muncul sendiri di Hierarchy saat Play. Klik kanan komponen `GameOverManager` > `Debug: Game Over ...` untuk uji cepat layar.
+- [ ] Console tanpa error kompilasi; objek `GameOverManager` ada di Hierarchy saat Play.
+- [ ] Layar kritis ringan: set Water ke <= 3 (30 maks) lewat Inspector `ResourceManager`; tepi layar (kiri/kanan paling kuat) merah dan berdetak pelan "lub-dub"; HUD tetap tajam (gradasi di bawah HUD); normal kembali bila Water dinaikkan.
+- [ ] Hal yang sama untuk Energy, oksigen habitat, stok Food <= 10 persen, oksigen suit <= 10 persen saat suit dikenakan, dan kenyang <= 10 persen.
+- [ ] Kelaparan (kenyang 0): detak lebih cepat dan lebih pekat, banner "KELAPARAN" tanpa angka; HP berkurang; HP 0 membuka layar Game Over "KELAPARAN". Makan kentang sebelum HP 0 menghentikan banner dan Game Over.
+- [ ] Oksigen suit: kenakan suit, keluar, set SuitOxygen 0 di luar: banner "OKSIGEN SUIT HABIS" dengan angka 15 menurun, detak makin cepat, pesan TARS muncul; kembali ke dalam habitat membatalkan hitungan; bila tidak kembali, Game Over "OKSIGEN SUIT HABIS".
+- [ ] Oksigen suit 0 di dalam habitat (suit dikenakan): tidak ada Game Over dan tidak ada banner.
+- [ ] Oksigen habitat: set HabitatOxygen 0: banner "OKSIGEN HABITAT HABIS" angka 30; stok dinaikkan di atas 0 (generator atau Inspector) membatalkan; dibiarkan 30 dtk memicu Game Over "OKSIGEN HABITAT HABIS".
+- [ ] Hitungan berhenti saat minigame kabel terbuka dan saat transisi tidur.
+- [ ] Layar Game Over: judul GAME OVER merah bata, alasan oranye, teks penjelasan, "Bertahan sampai Hari X dari 7", saran; palet cokelat tanah dan garis karat sama dengan UI lain; tidak ada teks terpotong pada 1920x1080 dan Game view lebih kecil.
+- [ ] Saat Game Over: dunia membeku (TARS dan timer berhenti), Player tidak bisa bergerak, klik tidak tembus ke UI di belakang; efek berdetak hilang.
+- [ ] Tombol dan R/Enter diabaikan sekitar 1 detik pertama, lalu COBA LAGI (klik, R, atau Enter) memuat ulang scene: Day 1, stok awal, `Time.timeScale` kembali 1, objek `GameOverManager` dan `HabitatOxygenDrain` muncul lagi, oksigen habitat berkurang pelan lagi, tidak ada error Console.
+- [ ] Setelah Coba Lagi, Game Over bisa dipicu lagi (tidak hanya sekali).
+- [ ] KELUAR menghentikan Play Mode di Editor (tombol tidak ada di build WebGL).
+- [ ] Day 1 tutorial: layar berdetak tidak muncul terus-menerus pada stok awal (Water 20/30, Energy 50/100, Food 50/100); bila muncul, catat resource penyebabnya.
+- [ ] Banner hitung mundur tidak menutupi HUD penting; bila bertumpuk dengan kartu tutorial, banner tetap terbaca (di atas).
