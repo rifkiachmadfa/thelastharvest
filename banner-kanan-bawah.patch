@@ -1,0 +1,101 @@
+diff --git a/Assets/Script/UI/CriticalScreenEffectUI.cs b/Assets/Script/UI/CriticalScreenEffectUI.cs
+index ef9c23c2..90c7c364 100644
+--- a/Assets/Script/UI/CriticalScreenEffectUI.cs
++++ b/Assets/Script/UI/CriticalScreenEffectUI.cs
+@@ -5,7 +5,7 @@ using UnityEngine.UI;
+ /// Efek layar saat kondisi kritis (USULAN, permintaan developer): tepi layar (terutama kiri dan kanan) berubah menjadi
+ /// gradasi merah dan berdetak seperti jantung ("lub-dub") layaknya terkena damage. Makin parah kondisinya
+ /// (GameOverManager.Severity), makin pekat dan makin cepat debarannya. Selain itu, saat ada kondisi darurat
+-/// (oksigen suit habis di luar, oksigen habitat 0, kelaparan) muncul banner kecil di bawah timer berisi judul, saran
++/// (oksigen suit habis di luar, oksigen habitat 0, kelaparan) muncul banner kecil tanpa border di pojok kanan bawah (sejajar panel Suit O2) berisi judul, saran
+ /// singkat, dan angka hitung mundur sebelum Game Over.
+ /// Hanya tampilan: semua keputusan ada di GameOverManager. UI dibuat lewat kode (tanpa edit scene) di dua Canvas overlay:
+ /// gradasi merah di BAWAH HUD (sortingOrder negatif, agar HUD tetap terbaca) dan banner di ATAS HUD.
+@@ -30,7 +30,11 @@ public class CriticalScreenEffectUI : MonoBehaviour
+ 
+     private const int TextureSize = 256;
+     private const float RestScale = 1.06f; // gradasi sedikit lebih lebar saat diam, menyempit saat berdetak
+-    private const float BannerTop = 150f;
++    // Banner kecil di kanan bawah, sejajar panel Suit O2 di HudUI (margin 20, tinggi 68; lihat MarsHudSkinSetup).
++    private const float BannerMargin = 20f;
++    private const float BannerHeight = 68f;
++    private const float BannerWidth = 420f;
++    private const float BannerCountWidth = 60f;
+ 
+     private GameOverManager manager;
+     private Texture2D vignetteTexture;
+@@ -187,47 +191,52 @@ public class CriticalScreenEffectUI : MonoBehaviour
+         bannerRoot = new GameObject("EmergencyBanner", typeof(RectTransform), typeof(Image));
+         bannerRoot.transform.SetParent(canvas.transform, false);
+ 
++        // Pojok kanan bawah, tinggi sama dengan panel Suit O2 agar sejajar. Tanpa border.
+         RectTransform rect = bannerRoot.GetComponent<RectTransform>();
+-        rect.anchorMin = new Vector2(0.5f, 1f);
+-        rect.anchorMax = new Vector2(0.5f, 1f);
+-        rect.pivot = new Vector2(0.5f, 1f);
+-        rect.anchoredPosition = new Vector2(0f, -BannerTop);
+-        rect.sizeDelta = new Vector2(720f, 190f);
++        rect.anchorMin = new Vector2(1f, 0f);
++        rect.anchorMax = new Vector2(1f, 0f);
++        rect.pivot = new Vector2(1f, 0f);
++        rect.anchoredPosition = new Vector2(-BannerMargin, BannerMargin);
++        rect.sizeDelta = new Vector2(BannerWidth, BannerHeight);
+ 
+         Image background = bannerRoot.GetComponent<Image>();
+-        background.color = MarsUITheme.PanelDeep;
++        Color bg = MarsUITheme.PanelDeep;
++        background.color = new Color(bg.r, bg.g, bg.b, 0.6f);
+         background.raycastTarget = false;
+ 
+-        Outline outline = bannerRoot.AddComponent<Outline>();
+-        outline.effectColor = MarsUITheme.Danger;
+-        outline.effectDistance = new Vector2(4f, -4f);
+-        outline.useGraphicAlpha = false;
+-
+-        bannerTitle = CreateText("Title", bannerRoot.transform, 34, FontStyle.Bold, MarsUITheme.Bad, new Vector2(0f, -10f), 46f);
+-        bannerCount = CreateText("Count", bannerRoot.transform, 72, FontStyle.Bold, MarsUITheme.TextPrimary, new Vector2(0f, -58f), 80f);
+-        bannerHint = CreateText("Hint", bannerRoot.transform, 26, FontStyle.Normal, MarsUITheme.TextMuted, new Vector2(0f, -144f), 36f);
++        // Judul (atas) dan saran (bawah) di kiri; angka hitung mundur di kanan.
++        bannerTitle = CreateText("Title", bannerRoot.transform, 22, FontStyle.Bold, MarsUITheme.Bad,
++            TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(1f, 1f), new Vector2(12f, 0f), new Vector2(-(BannerCountWidth + 8f), -4f));
++        bannerHint = CreateText("Hint", bannerRoot.transform, 17, FontStyle.Normal, MarsUITheme.TextMuted,
++            TextAnchor.MiddleLeft, new Vector2(0f, 0f), new Vector2(1f, 0.5f), new Vector2(12f, 4f), new Vector2(-(BannerCountWidth + 8f), 0f));
++        bannerHint.resizeTextForBestFit = true;
++        bannerHint.resizeTextMinSize = 11;
++        bannerHint.resizeTextMaxSize = 17;
++        bannerCount = CreateText("Count", bannerRoot.transform, 40, FontStyle.Bold, MarsUITheme.TextPrimary,
++            TextAnchor.MiddleCenter, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-BannerCountWidth, 0f), new Vector2(-4f, 0f));
+     }
+ 
+-    private Text CreateText(string name, Transform parent, int size, FontStyle style, Color color, Vector2 topOffset, float height)
++    // offsetMin / offsetMax: jarak dari sudut bawah-kiri / atas-kanan area anchor.
++    private Text CreateText(string name, Transform parent, int size, FontStyle style, Color color, TextAnchor alignment,
++        Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+     {
+         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
+         go.transform.SetParent(parent, false);
+ 
+         RectTransform rect = go.GetComponent<RectTransform>();
+-        rect.anchorMin = new Vector2(0f, 1f);
+-        rect.anchorMax = new Vector2(1f, 1f);
+-        rect.pivot = new Vector2(0.5f, 1f);
+-        rect.anchoredPosition = topOffset;
+-        rect.sizeDelta = new Vector2(-24f, height);
++        rect.anchorMin = anchorMin;
++        rect.anchorMax = anchorMax;
++        rect.offsetMin = offsetMin;
++        rect.offsetMax = offsetMax;
+ 
+         Text text = go.GetComponent<Text>();
+         text.font = font;
+         text.fontSize = size;
+         text.fontStyle = style;
+         text.color = color;
+-        text.alignment = TextAnchor.MiddleCenter;
++        text.alignment = alignment;
+         text.horizontalOverflow = HorizontalWrapMode.Wrap;
+-        text.verticalOverflow = VerticalWrapMode.Overflow;
++        text.verticalOverflow = VerticalWrapMode.Truncate;
+         text.raycastTarget = false;
+         return text;
+     }
