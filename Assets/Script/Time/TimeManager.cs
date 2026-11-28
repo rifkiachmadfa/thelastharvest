@@ -39,6 +39,17 @@ public class TimeManager : MonoBehaviour
     /// <summary>Dipanggil sekali ketika waktu hari habis.</summary>
     public event Action OnDayTimeEnded;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        dayDurationSeconds = config.time.dayDurationSeconds;
+        totalDays = config.time.totalDays;
+        pauseDuringDialogue = config.time.pauseDuringDialogue;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -49,6 +60,7 @@ public class TimeManager : MonoBehaviour
         }
 
         Instance = this;
+        ApplyConfig();
         RemainingSeconds = dayDurationSeconds;
     }
 

@@ -1,0 +1,57 @@
+diff --git a/Assets/Script/Config/GameConfig.cs b/Assets/Script/Config/GameConfig.cs
+index b3ba9c49..0cbfe8b5 100644
+--- a/Assets/Script/Config/GameConfig.cs
++++ b/Assets/Script/Config/GameConfig.cs
+@@ -178,6 +178,8 @@ public class GameConfig : ScriptableObject
+         [Range(0f, 1f)] public float healthCriticalFraction = 0.3f;
+         [Tooltip("TARS memperingatkan saat hitung mundur darurat mulai.")]
+         public bool announceByTars = true;
++        [Tooltip("Layar ikut berdetak merah saat stok Food di storage kritis. Tidak mengurangi HP; efek kelaparan diatur oleh kenyang.")]
++        public bool flashOnLowFoodStorage = false;
+     }
+ 
+     [Serializable]
+diff --git a/Assets/Script/Survival/GameOverManager.cs b/Assets/Script/Survival/GameOverManager.cs
+index 3c6dbc56..9fb012a0 100644
+--- a/Assets/Script/Survival/GameOverManager.cs
++++ b/Assets/Script/Survival/GameOverManager.cs
+@@ -29,7 +29,8 @@ public enum GameOverReason
+ /// (prioritas Critical) bila TARSSystem ada. Semua angka adalah USULAN, ubah lewat Inspector setelah playtest.
+ ///
+ /// Status kritis (Severity) dipakai efek layar: ada resource di bawah criticalFraction (Water, Energy, oksigen habitat,
+-/// stok Food, oksigen suit saat dikenakan, kenyang di bawah ambang bahaya HungerSystem) = ringan;
++/// oksigen suit saat dikenakan, kenyang di bawah ambang bahaya HungerSystem; stok Food hanya bila
++/// flashOnLowFoodStorage aktif) = ringan;
+ /// HP rendah atau kelaparan = berat; hitung mundur darurat = paling berat dan makin cepat mendekati nol.
+ ///
+ /// Saat Game Over: TimeManager.ExternalPause aktif, gerak Player dikunci, Time.timeScale = 0. Retry() memuat ulang scene
+@@ -51,6 +52,8 @@ public class GameOverManager : MonoBehaviour
+     [SerializeField, Range(0f, 1f)] private float criticalFraction = 0.1f;
+     [Tooltip("HP di bawah proporsi ini membuat layar berdetak lebih berat.")]
+     [SerializeField, Range(0f, 1f)] private float healthCriticalFraction = 0.3f;
++    [Tooltip("Layar ikut berdetak merah saat stok Food di storage kritis. Tidak mengurangi HP.")]
++    [SerializeField] private bool flashOnLowFoodStorage = false;
+ 
+     [Header("TARS")]
+     [Tooltip("TARS memperingatkan saat hitung mundur darurat mulai (bila TARSSystem ada di scene).")]
+@@ -122,6 +125,7 @@ public class GameOverManager : MonoBehaviour
+         habitatOxygenEmergencySeconds = config.gameOver.habitatOxygenEmergencySeconds;
+         healthCriticalFraction = config.gameOver.healthCriticalFraction;
+         announceByTars = config.gameOver.announceByTars;
++        flashOnLowFoodStorage = config.gameOver.flashOnLowFoodStorage;
+         criticalFraction = config.warnings.dangerFraction;
+     }
+ 
+@@ -251,8 +255,10 @@ public class GameOverManager : MonoBehaviour
+ 
+     private bool AnyResourceCritical()
+     {
+-        if (IsLow(ResourceType.Water) || IsLow(ResourceType.Energy) ||
+-            IsLow(ResourceType.HabitatOxygen) || IsLow(ResourceType.Food)) return true;
++        if (IsLow(ResourceType.Water) || IsLow(ResourceType.Energy) || IsLow(ResourceType.HabitatOxygen)) return true;
++
++        // Food hanya stok kentang di storage, bukan kondisi pemain (kenyang dicek di bawah).
++        if (flashOnLowFoodStorage && IsLow(ResourceType.Food)) return true;
+ 
+         if (suit != null && suit.IsEquipped && IsLow(ResourceType.SuitOxygen)) return true;
+ 

@@ -35,6 +35,23 @@ public class SolarPanelDamageScheduler : MonoBehaviour
     /// <summary>True bila kejadian kerusakan hari ini sudah dijadwalkan tetapi belum terjadi.</summary>
     public bool DamagePending => damagePending;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        firstDamageDay = config.solarPanel.firstDamageDay;
+        earliestFraction = config.solarPanel.earliestFraction;
+        latestFraction = config.solarPanel.latestFraction;
+        announceWithDialogue = config.solarPanel.announceWithDialogue;
+    }
+
+    private void Awake()
+    {
+        ApplyConfig();
+    }
+
     private void Start()
     {
         if (timeManager == null) timeManager = FindFirstObjectByType<TimeManager>();

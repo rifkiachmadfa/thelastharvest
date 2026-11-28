@@ -55,6 +55,16 @@ public class SuitSystem : MonoBehaviour
     /// <summary>Dipanggil sekali ketika oksigen suit habis saat pemain di luar.</summary>
     public event Action OnSuitOxygenEmpty;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        minimumOxygenToExit = config.suit.minimumOxygenToExit;
+        drainPerSecond = config.suit.drainPerSecond;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -65,6 +75,7 @@ public class SuitSystem : MonoBehaviour
         }
 
         Instance = this;
+        ApplyConfig();
     }
 
     private void Start()
@@ -93,7 +104,7 @@ public class SuitSystem : MonoBehaviour
         float current = resources.Get(ResourceType.SuitOxygen);
         if (current > 0f)
         {
-            float amount = Mathf.Min(drainPerSecond * Time.deltaTime, current);
+            float amount = Mathf.Min(drainPerSecond * DailyDifficulty.SuitOxygen * Time.deltaTime, current);
             resources.TryConsume(ResourceType.SuitOxygen, amount);
         }
 

@@ -65,6 +65,8 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
     [SerializeField] private Color growingColor = Color.white;
     [SerializeField] private Color readyColor = new Color(0.55f, 1f, 0.55f);
 
+    private float WaterPerWatering => waterPerWatering * DailyDifficulty.WaterUse;
+
     private TimeManager time;
     private SpriteRenderer plantRenderer;
     private TextMesh statusLabel;
@@ -154,8 +156,26 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
         ShowMessage("Bibit kentang ditanam. Siram tanaman sekali agar ia mulai tumbuh.");
     }
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        stageCount = config.farming.stageCount;
+        waterPerWatering = config.farming.waterPerWatering;
+        growSecondsMin = config.farming.growSecondsMin;
+        growSecondsMax = config.farming.growSecondsMax;
+        potatoMin = config.farming.potatoMin;
+        potatoMax = config.farming.potatoMax;
+        seedMin = config.farming.seedMin;
+        seedMax = config.farming.seedMax;
+        reinteractCooldown = config.player.reinteractCooldown;
+    }
+
     private void Awake()
     {
+        ApplyConfig();
         if (spriteRenderer != null) baseColor = spriteRenderer.color;
         if (growingSprite != null || matureSprite != null) CreatePlantRenderer();
     }
@@ -304,9 +324,9 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
             return;
         }
 
-        if (!resources.TryConsume(ResourceType.Water, waterPerWatering))
+        if (!resources.TryConsume(ResourceType.Water, WaterPerWatering))
         {
-            ShowMessage("Water tidak cukup untuk menyiram (butuh " + Mathf.CeilToInt(waterPerWatering) +
+            ShowMessage("Water tidak cukup untuk menyiram (butuh " + WaterPerWatering.ToString("0.#") +
                 ", tersedia " + Mathf.FloorToInt(resources.Get(ResourceType.Water)) + ").");
             return;
         }
@@ -316,9 +336,25 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
         rolledPotatoes = Random.Range(potatoMin, potatoMax + 1); // batas atas int bersifat eksklusif
         rolledSeeds = Random.Range(seedMin, seedMax + 1);
         RefreshVisual();
-        FloatingPopupManager.ShowAmount(PopupAnchor, PopupIcon.Water, "Water", -waterPerWatering);
-        ShowMessage("Tanaman disiram memakai " + Mathf.CeilToInt(waterPerWatering) +
-            " Water. Ia mulai tumbuh dan akan matang dalam sekitar 1 sampai 2 menit.");
+        FloatingPopupManager.ShowAmount(PopupAnchor, PopupIcon.Water, "Water", -WaterPerWatering);
+        ShowMessage("Tanaman disiram memakai " + WaterPerWatering.ToString("0.#") +
+            " Water. Ia mulai tumbuh dan akan matang dalam sekitar " + DescribeGrowDuration() + ".");
+    }
+
+    // "1 sampai 2 menit" bila kedua batas kelipatan 60 detik, selain itu dalam detik.
+    private string DescribeGrowDuration()
+    {
+        int min = Mathf.RoundToInt(growSecondsMin);
+        int max = Mathf.RoundToInt(growSecondsMax);
+        bool wholeMinutes = min >= 60 && min % 60 == 0 && max % 60 == 0;
+        if (wholeMinutes)
+        {
+            min /= 60;
+            max /= 60;
+        }
+
+        string unit = wholeMinutes ? " menit" : " detik";
+        return min == max ? min + unit : min + " sampai " + max + unit;
     }
 
     private void Harvest()

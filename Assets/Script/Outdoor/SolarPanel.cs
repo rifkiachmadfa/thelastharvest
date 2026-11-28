@@ -52,8 +52,20 @@ public class SolarPanel : MonoBehaviour
         OnArrayDamagedChanged = null;
     }
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        normalEnergyPerSecond = config.solarPanel.energyPerSecondPerPanel;
+        tickSeconds = config.solarPanel.tickSeconds;
+        startDamaged = config.solarPanel.startDamaged;
+    }
+
     private void Awake()
     {
+        ApplyConfig();
         if (spriteRenderer != null) baseColor = spriteRenderer.color;
         if (startDamaged) SetArrayDamaged(true);
     }

@@ -46,6 +46,21 @@ public class HealthSystem : MonoBehaviour
     /// <summary>Dipanggil sekali ketika HP mencapai 0 (didengar GameOverManager).</summary>
     public event Action OnDied;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        maxHealth = config.health.maxHealth;
+        startHealth = config.health.startHealth;
+        damageInterval = config.health.damageInterval;
+        damageAmount = config.health.damageAmount;
+        regenAboveFraction = config.health.regenAboveFraction;
+        regenInterval = config.health.regenInterval;
+        regenAmount = config.health.regenAmount;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -56,6 +71,7 @@ public class HealthSystem : MonoBehaviour
         }
 
         Instance = this;
+        ApplyConfig();
         Health = Mathf.Clamp(startHealth, 0f, maxHealth);
     }
 

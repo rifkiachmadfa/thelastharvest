@@ -60,8 +60,19 @@ public class WiringMinigameUI : MonoBehaviour
     /// <summary>True selama minigame terbuka.</summary>
     public bool IsOpen { get; private set; }
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        wireCount = config.wiring.wireCount;
+        successHoldSeconds = config.wiring.successHoldSeconds;
+    }
+
     private void Awake()
     {
+        ApplyConfig();
         if (canvas == null) canvas = GetComponentInParent<Canvas>();
         if (canvas == null)
         {

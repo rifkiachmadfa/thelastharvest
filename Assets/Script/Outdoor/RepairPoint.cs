@@ -38,6 +38,20 @@ public class RepairPoint : MonoBehaviour, IInteractable
         }
     }
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        reinteractCooldown = config.player.reinteractCooldown;
+    }
+
+    private void Awake()
+    {
+        ApplyConfig();
+    }
+
     private void Start()
     {
         if (dialogueUI == null) dialogueUI = FindFirstObjectByType<DialogueUI>();

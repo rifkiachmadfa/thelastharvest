@@ -53,8 +53,8 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
     /// <summary>True bila pemain boleh menyalakan/mematikan mesin (Allow Manual Toggle).</summary>
     public bool AllowManualToggle => allowManualToggle;
 
-    public float WaterCostPerCycle => waterCostPerCycle;
-    public float EnergyCostPerCycle => energyCostPerCycle;
+    public float WaterCostPerCycle => waterCostPerCycle * DailyDifficulty.WaterUse;
+    public float EnergyCostPerCycle => energyCostPerCycle * DailyDifficulty.EnergyUse;
     public float OxygenPerCycle => oxygenPerCycle;
     public float CycleSeconds => cycleSeconds;
     public float RestartBelowFraction => restartBelowFraction;
@@ -89,8 +89,25 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
         }
     }
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        waterCostPerCycle = config.oxygenGenerator.waterCostPerCycle;
+        energyCostPerCycle = config.oxygenGenerator.energyCostPerCycle;
+        oxygenPerCycle = config.oxygenGenerator.oxygenPerCycle;
+        cycleSeconds = config.oxygenGenerator.cycleSeconds;
+        restartBelowFraction = config.oxygenGenerator.restartBelowFraction;
+        startOn = config.oxygenGenerator.startOn;
+        allowManualToggle = config.oxygenGenerator.allowManualToggle;
+        reinteractCooldown = config.player.reinteractCooldown;
+    }
+
     private void Awake()
     {
+        ApplyConfig();
         IsOn = startOn || !allowManualToggle;
     }
 
@@ -130,15 +147,15 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
         float fraction = oxygenPerCycle > 0f ? Mathf.Clamp01(freeOxygen / oxygenPerCycle) : 1f;
 
         // Syarat sudah dicek lewat GetBlocker di frame yang sama (biaya penuh >= biaya sebanding), jadi kedua TryConsume pasti berhasil.
-        resources.TryConsume(ResourceType.Water, waterCostPerCycle * fraction);
-        resources.TryConsume(ResourceType.Energy, energyCostPerCycle * fraction);
+        resources.TryConsume(ResourceType.Water, WaterCostPerCycle * fraction);
+        resources.TryConsume(ResourceType.Energy, EnergyCostPerCycle * fraction);
         float produced = resources.Add(ResourceType.HabitatOxygen, oxygenPerCycle);
 
         Vector3 popupAnchor = FloatingPopupManager.AnchorAbove(this);
         if (showCostPopups)
         {
-            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Water, "Water", -waterCostPerCycle * fraction);
-            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Energy, "Energy", -energyCostPerCycle * fraction);
+            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Water, "Water", -WaterCostPerCycle * fraction);
+            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Energy, "Energy", -EnergyCostPerCycle * fraction);
         }
         FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Oxygen, "Oxygen", produced);
     }
@@ -161,8 +178,8 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
 
         message += "Status: " + StatusText + ". Mesin mulai bekerja bila oksigen habitat di bawah " +
             Mathf.RoundToInt(restartBelowFraction * 100f) + " persen, lalu mengisi sampai penuh. Setiap " +
-            Mathf.CeilToInt(cycleSeconds) + " detik mesin memakai " + Mathf.CeilToInt(waterCostPerCycle) +
-            " Water dan " + Mathf.CeilToInt(energyCostPerCycle) + " Energy untuk menghasilkan " +
+            Mathf.CeilToInt(cycleSeconds) + " detik mesin memakai " + WaterCostPerCycle.ToString("0.#") +
+            " Water dan " + EnergyCostPerCycle.ToString("0.#") + " Energy untuk menghasilkan " +
             Mathf.CeilToInt(oxygenPerCycle) + " Oxygen habitat.";
 
         ShowMessage(message);
@@ -172,8 +189,8 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
     private string GetBlocker(ResourceManager resources)
     {
         if (resources == null) return "ResourceManager tidak ada";
-        if (!resources.Has(ResourceType.Water, waterCostPerCycle)) return "berhenti, Water tidak cukup";
-        if (!resources.Has(ResourceType.Energy, energyCostPerCycle)) return "berhenti, Energy tidak cukup";
+        if (!resources.Has(ResourceType.Water, WaterCostPerCycle)) return "berhenti, Water tidak cukup";
+        if (!resources.Has(ResourceType.Energy, EnergyCostPerCycle)) return "berhenti, Energy tidak cukup";
         if (resources.Get(ResourceType.HabitatOxygen) >= resources.GetMax(ResourceType.HabitatOxygen) - 0.001f)
             return "siaga, oksigen habitat sudah penuh";
         if (!refilling) return "siaga, oksigen habitat masih cukup";

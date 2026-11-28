@@ -1,0 +1,146 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c622086e82174ce68e931b33681b45d7, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: 
+  time:
+    dayDurationSeconds: 420
+    totalDays: 5
+    pauseDuringDialogue: 0
+  sleep:
+    earliestSleepRemainingSeconds: 30
+    blackHoldSeconds: 0.5
+    fadeDuration: 2
+  resources:
+    water:
+      startAmount: 10
+      maxAmount: 30
+    habitatOxygen:
+      startAmount: 100
+      maxAmount: 100
+    suitOxygen:
+      startAmount: 100
+      maxAmount: 100
+    energy:
+      startAmount: 50
+      maxAmount: 100
+    food:
+      startAmount: 10
+      maxAmount: 100
+  inventory:
+    potatoBagMax: 10
+    iceBagMax: 10
+    seedBagMax: 5
+    iceStorageMax: 30
+    iceStorageStart: 0
+    seedStorageMax: 20
+    seedStorageStart: 5
+  warnings:
+    warnFraction: 0.3
+    dangerFraction: 0.1
+    hpWarnFraction: 0.5
+    hpDangerFraction: 0.25
+  hunger:
+    maxSatiety: 100
+    startSatiety: 100
+    drainPerSecond: 0.2
+    satietyPerPotato: 4
+    starvationGraceSeconds: 30
+  health:
+    maxHealth: 100
+    startHealth: 100
+    damageInterval: 2
+    damageAmount: 3
+    regenAboveFraction: 0.8
+    regenInterval: 2
+    regenAmount: 2
+  habitatOxygen:
+    drainPerSecond: 0.2
+    tickSeconds: 1
+  gameOver:
+    suitEmergencySeconds: 15
+    habitatOxygenEmergencySeconds: 30
+    healthCriticalFraction: 0.3
+    announceByTars: 1
+    flashOnLowFoodStorage: 0
+  suit:
+    minimumOxygenToExit: 20
+    drainPerSecond: 0.2
+    gateMessageCooldown: 8
+  ice:
+    gatherSeconds: 3
+    icePerGather: 1
+    requireSuit: 1
+  solarPanel:
+    energyPerSecondPerPanel: 0.02
+    tickSeconds: 1
+    startDamaged: 0
+    firstDamageDay: 1
+    earliestFraction: 0.15
+    latestFraction: 0.7
+    announceWithDialogue: 1
+  wiring:
+    wireCount: 4
+    successHoldSeconds: 0.8
+  farming:
+    stageCount: 3
+    waterPerWatering: 2
+    growSecondsMin: 30
+    growSecondsMax: 60
+    potatoMin: 2
+    potatoMax: 4
+    seedMin: 1
+    seedMax: 2
+  waterPurifier:
+    iceCost: 1
+    energyCost: 5
+    waterOutput: 4
+    processSeconds: 4
+  oxygenGenerator:
+    waterCostPerCycle: 1
+    energyCostPerCycle: 2
+    oxygenPerCycle: 10
+    cycleSeconds: 5
+    restartBelowFraction: 0.4
+    startOn: 1
+    allowManualToggle: 1
+  difficulty:
+    enabled: 1
+    announceByTars: 0
+    hungerIncreasePerDay: 0.1
+    habitatOxygenIncreasePerDay: 0.1
+    suitOxygenIncreasePerDay: 0.1
+    waterUseIncreasePerDay: 0.1
+    energyUseIncreasePerDay: 0.1
+  tars:
+    globalCooldownSeconds: 4
+    repeatCooldownSeconds: 45
+    expirySeconds: 90
+    endOfDayWarnSeconds: 60
+    suitIndoorFirstSeconds: 30
+    suitIndoorRepeatSeconds: 90
+    announceDayAtStart: 1
+    foodLowPotatoes: 10
+    foodCriticalPotatoes: 3
+  tutorial:
+    tutorialDay: 1
+    skipTutorial: 0
+    reminderSeconds: 120
+    iceToCollect: 5
+    rememberCompletion: 1
+    hungerBeatFraction: 0.32
+  player:
+    moveSpeed: 5
+    interactionRadius: 1
+    reinteractCooldown: 0.3
+    doorOpenDistance: 2
+    doorCloseMargin: 0.3

@@ -27,8 +27,18 @@ public class InteractionDetector : MonoBehaviour
 
     private enum ActionKind { None, ItemOnTarget, DefaultItem, Interact }
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        interactionRadius = config.player.interactionRadius;
+    }
+
     private void Awake()
     {
+        ApplyConfig();
         filter = new ContactFilter2D();
         filter.SetLayerMask(interactableLayer);
         filter.useTriggers = true;

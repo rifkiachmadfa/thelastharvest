@@ -1,0 +1,86 @@
+diff --git a/Assets/Script/Config/GameConfig.cs b/Assets/Script/Config/GameConfig.cs
+index 0cbfe8b5..a54aca00 100644
+--- a/Assets/Script/Config/GameConfig.cs
++++ b/Assets/Script/Config/GameConfig.cs
+@@ -287,6 +287,12 @@ public class GameConfig : ScriptableObject
+         [Min(1f)] public float suitIndoorFirstSeconds = 30f;
+         [Min(1f)] public float suitIndoorRepeatSeconds = 90f;
+         public bool announceDayAtStart = true;
++
++        [Header("Stok Food di storage (jumlah kentang, tidak memakai Warnings)")]
++        [Tooltip("TARS mengingatkan 'menipis' bila kentang di storage sebanyak ini atau kurang. 0 = hanya diingatkan saat habis.")]
++        [Min(0)] public int foodLowPotatoes = 30;
++        [Tooltip("TARS memperingatkan 'sangat rendah' bila kentang di storage sebanyak ini atau kurang. 0 = hanya diingatkan saat habis.")]
++        [Min(0)] public int foodCriticalPotatoes = 10;
+     }
+ 
+     [Serializable]
+@@ -425,6 +431,9 @@ public class GameConfig : ScriptableObject
+         if (oxygenGenerator.energyCostPerCycle > resources.energy.maxAmount)
+             problems.Add("Oxygen Generator: Energy Cost melebihi kapasitas Energy.");
+ 
++        if (tars.foodCriticalPotatoes > tars.foodLowPotatoes)
++            problems.Add("Tars: Food Critical Potatoes lebih besar dari Food Low Potatoes.");
++
+         if (tutorial.hungerBeatFraction <= warnings.warnFraction)
+             problems.Add("Tutorial: Hunger Beat Fraction tidak di atas Warn Fraction, pengingat lapar bisa menimpa cerita.");
+ 
+diff --git a/Assets/Script/TARS/TARSSystem.cs b/Assets/Script/TARS/TARSSystem.cs
+index e919001b..6970823d 100644
+--- a/Assets/Script/TARS/TARSSystem.cs
++++ b/Assets/Script/TARS/TARSSystem.cs
+@@ -52,6 +52,12 @@ public class TARSSystem : MonoBehaviour
+     [Tooltip("Bagian dari kapasitas maksimum di bawah ini dianggap kritis (0,1 = 10 persen).")]
+     [SerializeField, Range(0f, 1f)] private float dangerFraction = 0.1f;
+ 
++    [Header("Ambang stok Food di storage (jumlah kentang, USULAN)")]
++    [Tooltip("'Menipis' bila kentang di storage sebanyak ini atau kurang. 0 = hanya diingatkan saat habis.")]
++    [SerializeField, Min(0)] private int foodLowPotatoes = 30;
++    [Tooltip("'Sangat rendah' bila kentang di storage sebanyak ini atau kurang. 0 = hanya diingatkan saat habis.")]
++    [SerializeField, Min(0)] private int foodCriticalPotatoes = 10;
++
+     [Header("Cooldown dan antrean (USULAN)")]
+     [Tooltip("Jeda minimum setelah satu pesan TARS selesai sebelum pesan TARS berikutnya tampil (detik).")]
+     [SerializeField, Min(0f)] private float globalCooldownSeconds = 4f;
+@@ -111,6 +117,8 @@ public class TARSSystem : MonoBehaviour
+ 
+         warnFraction = config.warnings.warnFraction;
+         dangerFraction = config.warnings.dangerFraction;
++        foodLowPotatoes = config.tars.foodLowPotatoes;
++        foodCriticalPotatoes = config.tars.foodCriticalPotatoes;
+         globalCooldownSeconds = config.tars.globalCooldownSeconds;
+         repeatCooldownSeconds = config.tars.repeatCooldownSeconds;
+         expirySeconds = config.tars.expirySeconds;
+@@ -275,10 +283,22 @@ public class TARSSystem : MonoBehaviour
+         return 0;
+     }
+ 
++    // Food (kentang di storage) memakai jumlah kentang; resource lain memakai proporsi kapasitas.
++    private int GetStockLevel(ResourceType type)
++    {
++        float value = resources.Get(type);
++        if (type != ResourceType.Food) return GetLevel(value, resources.GetMax(type));
++
++        if (value <= 0.001f) return 3;
++        if (value <= foodCriticalPotatoes + 0.001f) return 2;
++        if (value <= foodLowPotatoes + 0.001f) return 1;
++        return 0;
++    }
++
+     private void UpdateResourceLevel(ResourceType type)
+     {
+         int index = (int)type;
+-        int level = GetLevel(resources.Get(type), resources.GetMax(type));
++        int level = GetStockLevel(type);
+ 
+         if (level < announcedLevel[index])
+         {
+@@ -295,7 +315,7 @@ public class TARSSystem : MonoBehaviour
+         Announce("res:" + type + ":" + level,
+             level == 1 ? Priority.Warning : Priority.Critical,
+             () => new[] { BuildResourceLine(type, announced) },
+-            () => GetLevel(resources.Get(type), resources.GetMax(type)) >= announced);
++            () => GetStockLevel(type) >= announced);
+     }
+ 
+     private string BuildResourceLine(ResourceType type, int level)

@@ -29,6 +29,22 @@ public class Bed : MonoBehaviour, IInteractable
 
     public string InteractionPrompt => "Tidur";
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        earliestSleepRemainingSeconds = config.sleep.earliestSleepRemainingSeconds;
+        blackHoldSeconds = config.sleep.blackHoldSeconds;
+        reinteractCooldown = config.player.reinteractCooldown;
+    }
+
+    private void Awake()
+    {
+        ApplyConfig();
+    }
+
     private void Start()
     {
         if (fadeUI == null) fadeUI = FindFirstObjectByType<FadeUI>();

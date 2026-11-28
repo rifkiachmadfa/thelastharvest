@@ -1,0 +1,360 @@
+diff --git a/Assets/Script/Config/GameConfig.cs b/Assets/Script/Config/GameConfig.cs
+index a54aca00..8ffd7102 100644
+--- a/Assets/Script/Config/GameConfig.cs
++++ b/Assets/Script/Config/GameConfig.cs
+@@ -324,6 +324,27 @@ public class GameConfig : ScriptableObject
+         [Min(0f)] public float doorCloseMargin = 0.3f;
+     }
+ 
++    [Serializable]
++    public class DifficultySettings
++    {
++        [Tooltip("Matikan agar konsumsi sama setiap hari.")]
++        public bool enabled = true;
++        [Tooltip("TARS menyebutkan kenaikan konsumsi di awal hari, agar pemain tahu penyebab resource lebih cepat habis.")]
++        public bool announceByTars = true;
++
++        [Header("Tambahan per hari (0,1 = +10 persen dari Day 1; Day 7 = 1,6 kali)")]
++        [Tooltip("Kenyang berkurang lebih cepat.")]
++        [Min(0f)] public float hungerIncreasePerDay = 0.1f;
++        [Tooltip("Oksigen habitat berkurang lebih cepat.")]
++        [Min(0f)] public float habitatOxygenIncreasePerDay = 0.1f;
++        [Tooltip("Oksigen suit berkurang lebih cepat.")]
++        [Min(0f)] public float suitOxygenIncreasePerDay = 0.1f;
++        [Tooltip("Water untuk menyiram dan Oxygen Generator makin banyak.")]
++        [Min(0f)] public float waterUseIncreasePerDay = 0.1f;
++        [Tooltip("Energy untuk Water Purifier dan Oxygen Generator makin banyak.")]
++        [Min(0f)] public float energyUseIncreasePerDay = 0.1f;
++    }
++
+     // ================= Isi config =================
+ 
+     [Header("Waktu dan tidur")]
+@@ -352,6 +373,9 @@ public class GameConfig : ScriptableObject
+     public WaterPurifierSettings waterPurifier = new WaterPurifierSettings();
+     public OxygenGeneratorSettings oxygenGenerator = new OxygenGeneratorSettings();
+ 
++    [Header("Kesulitan per hari")]
++    public DifficultySettings difficulty = new DifficultySettings();
++
+     [Header("TARS, tutorial, dan pemain")]
+     public TarsSettings tars = new TarsSettings();
+     public TutorialSettings tutorial = new TutorialSettings();
+@@ -416,19 +440,22 @@ public class GameConfig : ScriptableObject
+             problems.Add("Farming: Seed Min lebih besar dari Max.");
+         if (farming.potatoMax > inventory.potatoBagMax)
+             problems.Add("Farming: Potato Max melebihi kapasitas tas kentang, panen bisa tidak pernah muat.");
+-        if (farming.waterPerWatering > resources.water.maxAmount)
++        float waterScale = difficulty.enabled ? DailyDifficulty.Multiplier(difficulty.waterUseIncreasePerDay, time.totalDays) : 1f;
++        float energyScale = difficulty.enabled ? DailyDifficulty.Multiplier(difficulty.energyUseIncreasePerDay, time.totalDays) : 1f;
++
++        if (farming.waterPerWatering * waterScale > resources.water.maxAmount)
+             problems.Add("Farming: Water Per Watering melebihi kapasitas Water, tanaman tidak bisa disiram.");
+ 
+         if (waterPurifier.iceCost > inventory.iceBagMax)
+             problems.Add("Water Purifier: Ice Cost melebihi kapasitas tas es.");
+-        if (waterPurifier.energyCost > resources.energy.maxAmount)
++        if (waterPurifier.energyCost * energyScale > resources.energy.maxAmount)
+             problems.Add("Water Purifier: Energy Cost melebihi kapasitas Energy.");
+         if (waterPurifier.waterOutput > resources.water.maxAmount)
+             problems.Add("Water Purifier: Water Output melebihi kapasitas Water, mesin tidak akan berjalan.");
+ 
+-        if (oxygenGenerator.waterCostPerCycle > resources.water.maxAmount)
++        if (oxygenGenerator.waterCostPerCycle * waterScale > resources.water.maxAmount)
+             problems.Add("Oxygen Generator: Water Cost melebihi kapasitas Water.");
+-        if (oxygenGenerator.energyCostPerCycle > resources.energy.maxAmount)
++        if (oxygenGenerator.energyCostPerCycle * energyScale > resources.energy.maxAmount)
+             problems.Add("Oxygen Generator: Energy Cost melebihi kapasitas Energy.");
+ 
+         if (tars.foodCriticalPotatoes > tars.foodLowPotatoes)
+@@ -461,3 +488,61 @@ public class GameConfig : ScriptableObject
+         else LogProblems();
+     }
+ }
++
++/// <summary>
++/// Kenaikan konsumsi per hari (GameConfig > Difficulty). Pengali = 1 + tambahan x (hari - 1), jadi Day 1 tidak berubah.
++/// Dihitung langsung dari hari berjalan di TimeManager. Tanpa asset config atau bila dimatikan, pengali selalu 1.
++/// Water dan Energy tidak berkurang sendiri (GDD); yang naik adalah biaya pemakaiannya.
++/// </summary>
++public static class DailyDifficulty
++{
++    public static float Hunger => Today(s => s.hungerIncreasePerDay);
++    public static float HabitatOxygen => Today(s => s.habitatOxygenIncreasePerDay);
++    public static float SuitOxygen => Today(s => s.suitOxygenIncreasePerDay);
++    public static float WaterUse => Today(s => s.waterUseIncreasePerDay);
++    public static float EnergyUse => Today(s => s.energyUseIncreasePerDay);
++
++    public static float Multiplier(float increasePerDay, int day) =>
++        1f + Mathf.Max(0f, increasePerDay) * Mathf.Max(0, day - 1);
++
++    /// <summary>Kalimat TARS tentang kenaikan pada hari tertentu, atau null bila tidak ada yang naik atau pesan dimatikan.</summary>
++    public static string Describe(int day)
++    {
++        GameConfig.DifficultySettings s = Settings;
++        if (s == null || !s.announceByTars) return null;
++
++        var parts = new List<string>();
++        AddPart(parts, "rasa lapar", s.hungerIncreasePerDay, day);
++        AddPart(parts, "oksigen habitat", s.habitatOxygenIncreasePerDay, day);
++        AddPart(parts, "oksigen suit", s.suitOxygenIncreasePerDay, day);
++        AddPart(parts, "pemakaian Water", s.waterUseIncreasePerDay, day);
++        AddPart(parts, "pemakaian Energy", s.energyUseIncreasePerDay, day);
++
++        return parts.Count == 0 ? null
++            : "Konsumsi meningkat dibanding hari pertama: " + string.Join(", ", parts) + ".";
++    }
++
++    private static void AddPart(List<string> parts, string label, float increasePerDay, int day)
++    {
++        int percent = Mathf.RoundToInt((Multiplier(increasePerDay, day) - 1f) * 100f);
++        if (percent > 0) parts.Add(label + " +" + percent + " persen");
++    }
++
++    private static GameConfig.DifficultySettings Settings
++    {
++        get
++        {
++            GameConfig config = GameConfig.Active;
++            return config != null && config.difficulty.enabled ? config.difficulty : null;
++        }
++    }
++
++    private static float Today(Func<GameConfig.DifficultySettings, float> increasePerDay)
++    {
++        GameConfig.DifficultySettings s = Settings;
++        if (s == null) return 1f;
++
++        TimeManager time = TimeManager.Instance;
++        return Multiplier(increasePerDay(s), time != null ? time.CurrentDay : 1);
++    }
++}
+diff --git a/Assets/Script/Farming/FarmingPlot.cs b/Assets/Script/Farming/FarmingPlot.cs
+index e8958a0c..55d3585f 100644
+--- a/Assets/Script/Farming/FarmingPlot.cs
++++ b/Assets/Script/Farming/FarmingPlot.cs
+@@ -65,6 +65,8 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
+     [SerializeField] private Color growingColor = Color.white;
+     [SerializeField] private Color readyColor = new Color(0.55f, 1f, 0.55f);
+ 
++    private float WaterPerWatering => waterPerWatering * DailyDifficulty.WaterUse;
++
+     private TimeManager time;
+     private SpriteRenderer plantRenderer;
+     private TextMesh statusLabel;
+@@ -322,9 +324,9 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
+             return;
+         }
+ 
+-        if (!resources.TryConsume(ResourceType.Water, waterPerWatering))
++        if (!resources.TryConsume(ResourceType.Water, WaterPerWatering))
+         {
+-            ShowMessage("Water tidak cukup untuk menyiram (butuh " + Mathf.CeilToInt(waterPerWatering) +
++            ShowMessage("Water tidak cukup untuk menyiram (butuh " + WaterPerWatering.ToString("0.#") +
+                 ", tersedia " + Mathf.FloorToInt(resources.Get(ResourceType.Water)) + ").");
+             return;
+         }
+@@ -334,8 +336,8 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
+         rolledPotatoes = Random.Range(potatoMin, potatoMax + 1); // batas atas int bersifat eksklusif
+         rolledSeeds = Random.Range(seedMin, seedMax + 1);
+         RefreshVisual();
+-        FloatingPopupManager.ShowAmount(PopupAnchor, PopupIcon.Water, "Water", -waterPerWatering);
+-        ShowMessage("Tanaman disiram memakai " + Mathf.CeilToInt(waterPerWatering) +
++        FloatingPopupManager.ShowAmount(PopupAnchor, PopupIcon.Water, "Water", -WaterPerWatering);
++        ShowMessage("Tanaman disiram memakai " + WaterPerWatering.ToString("0.#") +
+             " Water. Ia mulai tumbuh dan akan matang dalam sekitar " + DescribeGrowDuration() + ".");
+     }
+ 
+diff --git a/Assets/Script/Machines/OxygenGenerator.cs b/Assets/Script/Machines/OxygenGenerator.cs
+index 73b3ba83..b4b0111b 100644
+--- a/Assets/Script/Machines/OxygenGenerator.cs
++++ b/Assets/Script/Machines/OxygenGenerator.cs
+@@ -53,8 +53,8 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
+     /// <summary>True bila pemain boleh menyalakan/mematikan mesin (Allow Manual Toggle).</summary>
+     public bool AllowManualToggle => allowManualToggle;
+ 
+-    public float WaterCostPerCycle => waterCostPerCycle;
+-    public float EnergyCostPerCycle => energyCostPerCycle;
++    public float WaterCostPerCycle => waterCostPerCycle * DailyDifficulty.WaterUse;
++    public float EnergyCostPerCycle => energyCostPerCycle * DailyDifficulty.EnergyUse;
+     public float OxygenPerCycle => oxygenPerCycle;
+     public float CycleSeconds => cycleSeconds;
+     public float RestartBelowFraction => restartBelowFraction;
+@@ -147,15 +147,15 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
+         float fraction = oxygenPerCycle > 0f ? Mathf.Clamp01(freeOxygen / oxygenPerCycle) : 1f;
+ 
+         // Syarat sudah dicek lewat GetBlocker di frame yang sama (biaya penuh >= biaya sebanding), jadi kedua TryConsume pasti berhasil.
+-        resources.TryConsume(ResourceType.Water, waterCostPerCycle * fraction);
+-        resources.TryConsume(ResourceType.Energy, energyCostPerCycle * fraction);
++        resources.TryConsume(ResourceType.Water, WaterCostPerCycle * fraction);
++        resources.TryConsume(ResourceType.Energy, EnergyCostPerCycle * fraction);
+         float produced = resources.Add(ResourceType.HabitatOxygen, oxygenPerCycle);
+ 
+         Vector3 popupAnchor = FloatingPopupManager.AnchorAbove(this);
+         if (showCostPopups)
+         {
+-            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Water, "Water", -waterCostPerCycle * fraction);
+-            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Energy, "Energy", -energyCostPerCycle * fraction);
++            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Water, "Water", -WaterCostPerCycle * fraction);
++            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Energy, "Energy", -EnergyCostPerCycle * fraction);
+         }
+         FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Oxygen, "Oxygen", produced);
+     }
+@@ -178,8 +178,8 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
+ 
+         message += "Status: " + StatusText + ". Mesin mulai bekerja bila oksigen habitat di bawah " +
+             Mathf.RoundToInt(restartBelowFraction * 100f) + " persen, lalu mengisi sampai penuh. Setiap " +
+-            Mathf.CeilToInt(cycleSeconds) + " detik mesin memakai " + Mathf.CeilToInt(waterCostPerCycle) +
+-            " Water dan " + Mathf.CeilToInt(energyCostPerCycle) + " Energy untuk menghasilkan " +
++            Mathf.CeilToInt(cycleSeconds) + " detik mesin memakai " + WaterCostPerCycle.ToString("0.#") +
++            " Water dan " + EnergyCostPerCycle.ToString("0.#") + " Energy untuk menghasilkan " +
+             Mathf.CeilToInt(oxygenPerCycle) + " Oxygen habitat.";
+ 
+         ShowMessage(message);
+@@ -189,8 +189,8 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
+     private string GetBlocker(ResourceManager resources)
+     {
+         if (resources == null) return "ResourceManager tidak ada";
+-        if (!resources.Has(ResourceType.Water, waterCostPerCycle)) return "berhenti, Water tidak cukup";
+-        if (!resources.Has(ResourceType.Energy, energyCostPerCycle)) return "berhenti, Energy tidak cukup";
++        if (!resources.Has(ResourceType.Water, WaterCostPerCycle)) return "berhenti, Water tidak cukup";
++        if (!resources.Has(ResourceType.Energy, EnergyCostPerCycle)) return "berhenti, Energy tidak cukup";
+         if (resources.Get(ResourceType.HabitatOxygen) >= resources.GetMax(ResourceType.HabitatOxygen) - 0.001f)
+             return "siaga, oksigen habitat sudah penuh";
+         if (!refilling) return "siaga, oksigen habitat masih cukup";
+diff --git a/Assets/Script/Machines/WaterPurifier.cs b/Assets/Script/Machines/WaterPurifier.cs
+index de56c972..a9cf6d6b 100644
+--- a/Assets/Script/Machines/WaterPurifier.cs
++++ b/Assets/Script/Machines/WaterPurifier.cs
+@@ -41,7 +41,7 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
+     public float Progress01 => IsProcessing ? Mathf.Clamp01(timer / processSeconds) : 0f;
+ 
+     public int IceCost => iceCost;
+-    public float EnergyCost => energyCost;
++    public float EnergyCost => energyCost * DailyDifficulty.EnergyUse;
+     public float WaterOutput => waterOutput;
+     public float ProcessSeconds => processSeconds;
+ 
+@@ -136,8 +136,8 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
+         if (inventory.GetBag(ItemType.Ice) < iceCost)
+             return "Tidak ada es di tas (butuh " + iceCost + "). Kumpulkan es di Outdoor atau ambil dari storage.";
+ 
+-        if (!resources.Has(ResourceType.Energy, energyCost))
+-            return "Energy tidak cukup (butuh " + Mathf.CeilToInt(energyCost) + ", tersedia " +
++        if (!resources.Has(ResourceType.Energy, EnergyCost))
++            return "Energy tidak cukup (butuh " + EnergyCost.ToString("0.#") + ", tersedia " +
+                 Mathf.FloorToInt(resources.Get(ResourceType.Energy)) + "). Periksa Solar Panel.";
+ 
+         float freeWater = resources.GetMax(ResourceType.Water) - resources.Get(ResourceType.Water);
+@@ -166,16 +166,16 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
+ 
+         // Semua syarat sudah dicek di atas, jadi kedua pengurangan pasti berhasil.
+         inventory.RemoveFromBag(ItemType.Ice, iceCost);
+-        resources.TryConsume(ResourceType.Energy, energyCost);
++        resources.TryConsume(ResourceType.Energy, EnergyCost);
+ 
+         timer = 0f;
+         SetProcessing(true);
+ 
+         Vector3 popupAnchor = FloatingPopupManager.AnchorAbove(this);
+         FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Ice, "Es", -iceCost);
+-        FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Energy, "Energy", -energyCost);
++        FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Energy, "Energy", -EnergyCost);
+ 
+-        message = "Memproses " + iceCost + " es dan " + Mathf.CeilToInt(energyCost) +
++        message = "Memproses " + iceCost + " es dan " + EnergyCost.ToString("0.#") +
+             " Energy menjadi " + Mathf.CeilToInt(waterOutput) + " Water. Selesai dalam " +
+             Mathf.CeilToInt(processSeconds) + " detik.";
+         return true;
+diff --git a/Assets/Script/Suit/SuitSystem.cs b/Assets/Script/Suit/SuitSystem.cs
+index 5e6a9a19..cba5d91c 100644
+--- a/Assets/Script/Suit/SuitSystem.cs
++++ b/Assets/Script/Suit/SuitSystem.cs
+@@ -104,7 +104,7 @@ public class SuitSystem : MonoBehaviour
+         float current = resources.Get(ResourceType.SuitOxygen);
+         if (current > 0f)
+         {
+-            float amount = Mathf.Min(drainPerSecond * Time.deltaTime, current);
++            float amount = Mathf.Min(drainPerSecond * DailyDifficulty.SuitOxygen * Time.deltaTime, current);
+             resources.TryConsume(ResourceType.SuitOxygen, amount);
+         }
+ 
+diff --git a/Assets/Script/Survival/HabitatOxygenDrain.cs b/Assets/Script/Survival/HabitatOxygenDrain.cs
+index cc7068f1..1f0523b3 100644
+--- a/Assets/Script/Survival/HabitatOxygenDrain.cs
++++ b/Assets/Script/Survival/HabitatOxygenDrain.cs
+@@ -27,8 +27,8 @@ public class HabitatOxygenDrain : MonoBehaviour
+     private float tickTimer;
+     private bool depletedReported;
+ 
+-    /// <summary>Laju konsumsi saat ini (unit per detik).</summary>
+-    public float DrainPerSecond => drainPerSecond;
++    /// <summary>Laju konsumsi saat ini (unit per detik), termasuk kenaikan harian.</summary>
++    public float DrainPerSecond => drainPerSecond * DailyDifficulty.HabitatOxygen;
+ 
+     /// <summary>Dipanggil sekali ketika stok oksigen habitat mencapai 0.</summary>
+     public event Action OnHabitatOxygenDepleted;
+@@ -106,7 +106,7 @@ public class HabitatOxygenDrain : MonoBehaviour
+         float current = resources.Get(ResourceType.HabitatOxygen);
+         if (current > 0f)
+         {
+-            float amount = Mathf.Min(drainPerSecond * tickSeconds, current);
++            float amount = Mathf.Min(DrainPerSecond * tickSeconds, current);
+             if (amount > 0f) resources.TryConsume(ResourceType.HabitatOxygen, amount);
+         }
+ 
+diff --git a/Assets/Script/Survival/HungerSystem.cs b/Assets/Script/Survival/HungerSystem.cs
+index dd7d7ffb..9835b68c 100644
+--- a/Assets/Script/Survival/HungerSystem.cs
++++ b/Assets/Script/Survival/HungerSystem.cs
+@@ -93,7 +93,7 @@ public class HungerSystem : MonoBehaviour
+ 
+         if (Satiety > 0f)
+         {
+-            float next = Mathf.Max(0f, Satiety - drainPerSecond * Time.deltaTime);
++            float next = Mathf.Max(0f, Satiety - drainPerSecond * DailyDifficulty.Hunger * Time.deltaTime);
+             if (!Mathf.Approximately(next, Satiety))
+             {
+                 Satiety = next;
+diff --git a/Assets/Script/TARS/TARSSystem.cs b/Assets/Script/TARS/TARSSystem.cs
+index 6970823d..b5d13403 100644
+--- a/Assets/Script/TARS/TARSSystem.cs
++++ b/Assets/Script/TARS/TARSSystem.cs
+@@ -476,8 +476,14 @@ public class TARSSystem : MonoBehaviour
+         Announce("day:start:" + day, Priority.Info, () =>
+         {
+             string head = "Hari " + day + " dari " + (time != null ? time.TotalDays : 7) + " dimulai.";
++            var lines = new List<string> { head };
++
++            string difficulty = DailyDifficulty.Describe(day);
++            if (difficulty != null) lines.Add(difficulty);
++
+             string earth = GetEarthMessage(day);
+-            return string.IsNullOrEmpty(earth) ? new[] { head } : new[] { head, earth };
++            if (!string.IsNullOrEmpty(earth)) lines.Add(earth);
++            return lines.ToArray();
+         });
+     }
+ 
+diff --git a/Assets/Script/UI/MachinePanelUI.cs b/Assets/Script/UI/MachinePanelUI.cs
+index b8fec008..c3db211a 100644
+--- a/Assets/Script/UI/MachinePanelUI.cs
++++ b/Assets/Script/UI/MachinePanelUI.cs
+@@ -270,7 +270,7 @@ public class MachinePanelUI : MonoBehaviour
+             float energy = resources.Get(ResourceType.Energy);
+             SetGauge(1, "Energy", Fraction(energy, resources.GetMax(ResourceType.Energy)),
+                 Mathf.FloorToInt(energy) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Energy)) +
+-                "   (butuh " + Mathf.CeilToInt(purifier.EnergyCost) + ")", energy >= purifier.EnergyCost ? GoodColor : BadColor);
++                "   (butuh " + purifier.EnergyCost.ToString("0.#") + ")", energy >= purifier.EnergyCost ? GoodColor : BadColor);
+ 
+             float water = resources.Get(ResourceType.Water);
+             SetGauge(2, "Water tangki", Fraction(water, resources.GetMax(ResourceType.Water)),
+@@ -280,7 +280,7 @@ public class MachinePanelUI : MonoBehaviour
+ 
+         int ice = inventory != null ? inventory.GetBag(ItemType.Ice) : 0;
+         infoText.text = "Es di tas: " + ice + "   (butuh " + purifier.IceCost + " per proses)\n" +
+-            purifier.IceCost + " Es + " + Mathf.CeilToInt(purifier.EnergyCost) + " Energy  \u2192  " +
++            purifier.IceCost + " Es + " + purifier.EnergyCost.ToString("0.#") + " Energy  \u2192  " +
+             Mathf.CeilToInt(purifier.WaterOutput) + " Water   |   Durasi " + Mathf.CeilToInt(purifier.ProcessSeconds) + " dtk";
+ 
+         primaryLabel.text = "PROSES";

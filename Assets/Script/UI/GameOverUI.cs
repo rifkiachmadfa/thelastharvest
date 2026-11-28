@@ -91,7 +91,9 @@ public class GameOverUI : MonoBehaviour
             case GameOverReason.SuitOxygen:
                 reasonText.text = "OKSIGEN SUIT HABIS";
                 detailText.text = "Tabung suit kosong di permukaan Mars dan Anda tidak sempat kembali ke habitat.";
-                hintText.text = "Saran: kembali ke habitat saat TARS memperingatkan sisa oksigen suit 30 persen.";
+                float warn = GameConfig.Active != null ? GameConfig.Active.warnings.warnFraction : 0.3f;
+                hintText.text = "Saran: kembali ke habitat saat TARS memperingatkan sisa oksigen suit " +
+                    Mathf.RoundToInt(warn * 100f) + " persen.";
                 break;
             default:
                 reasonText.text = "OKSIGEN HABITAT HABIS";

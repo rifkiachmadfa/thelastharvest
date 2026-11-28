@@ -24,6 +24,21 @@ public class SuitReminder : MonoBehaviour
     private float indoorSeconds;
     private float currentThreshold;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        firstReminderSeconds = config.tars.suitIndoorFirstSeconds;
+        repeatReminderSeconds = config.tars.suitIndoorRepeatSeconds;
+    }
+
+    private void Awake()
+    {
+        ApplyConfig();
+    }
+
     private void Start()
     {
         if (FindFirstObjectByType<TARSSystem>() != null)

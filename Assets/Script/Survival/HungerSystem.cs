@@ -52,6 +52,21 @@ public class HungerSystem : MonoBehaviour
     /// <summary>Dipanggil sekali ketika hitung mundur kelaparan habis (Game Over belum dibuat).</summary>
     public event Action OnStarvationFailure;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        maxSatiety = config.hunger.maxSatiety;
+        startSatiety = config.hunger.startSatiety;
+        drainPerSecond = config.hunger.drainPerSecond;
+        satietyPerPotato = config.hunger.satietyPerPotato;
+        starvationGraceSeconds = config.hunger.starvationGraceSeconds;
+        warnFraction = config.warnings.warnFraction;
+        dangerFraction = config.warnings.dangerFraction;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -62,6 +77,7 @@ public class HungerSystem : MonoBehaviour
         }
 
         Instance = this;
+        ApplyConfig();
         Satiety = Mathf.Clamp(startSatiety, 0f, maxSatiety);
     }
 
@@ -77,7 +93,7 @@ public class HungerSystem : MonoBehaviour
 
         if (Satiety > 0f)
         {
-            float next = Mathf.Max(0f, Satiety - drainPerSecond * Time.deltaTime);
+            float next = Mathf.Max(0f, Satiety - drainPerSecond * DailyDifficulty.Hunger * Time.deltaTime);
             if (!Mathf.Approximately(next, Satiety))
             {
                 Satiety = next;

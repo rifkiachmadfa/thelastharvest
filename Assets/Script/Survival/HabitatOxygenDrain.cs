@@ -27,8 +27,8 @@ public class HabitatOxygenDrain : MonoBehaviour
     private float tickTimer;
     private bool depletedReported;
 
-    /// <summary>Laju konsumsi saat ini (unit per detik).</summary>
-    public float DrainPerSecond => drainPerSecond;
+    /// <summary>Laju konsumsi saat ini (unit per detik), termasuk kenaikan harian.</summary>
+    public float DrainPerSecond => drainPerSecond * DailyDifficulty.HabitatOxygen;
 
     /// <summary>Dipanggil sekali ketika stok oksigen habitat mencapai 0.</summary>
     public event Action OnHabitatOxygenDepleted;
@@ -56,6 +56,16 @@ public class HabitatOxygenDrain : MonoBehaviour
         new GameObject("HabitatOxygenDrain").AddComponent<HabitatOxygenDrain>();
     }
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        drainPerSecond = config.habitatOxygen.drainPerSecond;
+        tickSeconds = config.habitatOxygen.tickSeconds;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -66,6 +76,7 @@ public class HabitatOxygenDrain : MonoBehaviour
         }
 
         Instance = this;
+        ApplyConfig();
     }
 
     private void Start()
@@ -95,7 +106,7 @@ public class HabitatOxygenDrain : MonoBehaviour
         float current = resources.Get(ResourceType.HabitatOxygen);
         if (current > 0f)
         {
-            float amount = Mathf.Min(drainPerSecond * tickSeconds, current);
+            float amount = Mathf.Min(DrainPerSecond * tickSeconds, current);
             if (amount > 0f) resources.TryConsume(ResourceType.HabitatOxygen, amount);
         }
 

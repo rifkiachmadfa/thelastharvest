@@ -18,6 +18,20 @@ public class FoodStorage : MonoBehaviour, IInteractable
 
     public string InteractionPrompt => "Buka storage";
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        reinteractCooldown = config.player.reinteractCooldown;
+    }
+
+    private void Awake()
+    {
+        ApplyConfig();
+    }
+
     private void Start()
     {
         if (storageUI == null) storageUI = FindFirstObjectByType<StorageUI>();

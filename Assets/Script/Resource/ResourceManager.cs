@@ -44,6 +44,22 @@ public class ResourceManager : MonoBehaviour
     /// <summary>Dipanggil setiap nilai berubah: (jenis, nilai baru, nilai maksimum).</summary>
     public event Action<ResourceType, float, float> OnResourceChanged;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        foreach (ResourceSetting setting in settings)
+        {
+            GameConfig.Stock stock = config.GetStock(setting.type);
+            if (stock == null) continue; // Ice tidak diatur di sini (es memakai InventorySystem)
+
+            setting.startAmount = stock.startAmount;
+            setting.maxAmount = stock.maxAmount;
+        }
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -54,6 +70,7 @@ public class ResourceManager : MonoBehaviour
         }
 
         Instance = this;
+        ApplyConfig();
         Initialize();
     }
 

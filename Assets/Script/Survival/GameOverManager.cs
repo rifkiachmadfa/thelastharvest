@@ -29,7 +29,8 @@ public enum GameOverReason
 /// (prioritas Critical) bila TARSSystem ada. Semua angka adalah USULAN, ubah lewat Inspector setelah playtest.
 ///
 /// Status kritis (Severity) dipakai efek layar: ada resource di bawah criticalFraction (Water, Energy, oksigen habitat,
-/// stok Food, oksigen suit saat dikenakan, kenyang di bawah ambang bahaya HungerSystem) = ringan;
+/// oksigen suit saat dikenakan, kenyang di bawah ambang bahaya HungerSystem; stok Food hanya bila
+/// flashOnLowFoodStorage aktif) = ringan;
 /// HP rendah atau kelaparan = berat; hitung mundur darurat = paling berat dan makin cepat mendekati nol.
 ///
 /// Saat Game Over: TimeManager.ExternalPause aktif, gerak Player dikunci, Time.timeScale = 0. Retry() memuat ulang scene
@@ -51,6 +52,8 @@ public class GameOverManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float criticalFraction = 0.1f;
     [Tooltip("HP di bawah proporsi ini membuat layar berdetak lebih berat.")]
     [SerializeField, Range(0f, 1f)] private float healthCriticalFraction = 0.3f;
+    [Tooltip("Layar ikut berdetak merah saat stok Food di storage kritis. Tidak mengurangi HP.")]
+    [SerializeField] private bool flashOnLowFoodStorage = false;
 
     [Header("TARS")]
     [Tooltip("TARS memperingatkan saat hitung mundur darurat mulai (bila TARSSystem ada di scene).")]
@@ -112,6 +115,20 @@ public class GameOverManager : MonoBehaviour
         go.AddComponent<GameOverUI>();
     }
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        suitEmergencySeconds = config.gameOver.suitEmergencySeconds;
+        habitatOxygenEmergencySeconds = config.gameOver.habitatOxygenEmergencySeconds;
+        healthCriticalFraction = config.gameOver.healthCriticalFraction;
+        announceByTars = config.gameOver.announceByTars;
+        flashOnLowFoodStorage = config.gameOver.flashOnLowFoodStorage;
+        criticalFraction = config.warnings.dangerFraction;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -122,6 +139,7 @@ public class GameOverManager : MonoBehaviour
         }
 
         Instance = this;
+        ApplyConfig();
     }
 
     private void Start()
@@ -237,8 +255,10 @@ public class GameOverManager : MonoBehaviour
 
     private bool AnyResourceCritical()
     {
-        if (IsLow(ResourceType.Water) || IsLow(ResourceType.Energy) ||
-            IsLow(ResourceType.HabitatOxygen) || IsLow(ResourceType.Food)) return true;
+        if (IsLow(ResourceType.Water) || IsLow(ResourceType.Energy) || IsLow(ResourceType.HabitatOxygen)) return true;
+
+        // Food hanya stok kentang di storage, bukan kondisi pemain (kenyang dicek di bawah).
+        if (flashOnLowFoodStorage && IsLow(ResourceType.Food)) return true;
 
         if (suit != null && suit.IsEquipped && IsLow(ResourceType.SuitOxygen)) return true;
 

@@ -41,7 +41,7 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
     public float Progress01 => IsProcessing ? Mathf.Clamp01(timer / processSeconds) : 0f;
 
     public int IceCost => iceCost;
-    public float EnergyCost => energyCost;
+    public float EnergyCost => energyCost * DailyDifficulty.EnergyUse;
     public float WaterOutput => waterOutput;
     public float ProcessSeconds => processSeconds;
 
@@ -63,6 +63,24 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
     public void UseItem(GameObject user, ItemType item)
     {
         if (item == ItemType.Ice) StartProcess();
+    }
+
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        iceCost = config.waterPurifier.iceCost;
+        energyCost = config.waterPurifier.energyCost;
+        waterOutput = config.waterPurifier.waterOutput;
+        processSeconds = config.waterPurifier.processSeconds;
+        reinteractCooldown = config.player.reinteractCooldown;
+    }
+
+    private void Awake()
+    {
+        ApplyConfig();
     }
 
     private void Start()
@@ -118,8 +136,8 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
         if (inventory.GetBag(ItemType.Ice) < iceCost)
             return "Tidak ada es di tas (butuh " + iceCost + "). Kumpulkan es di Outdoor atau ambil dari storage.";
 
-        if (!resources.Has(ResourceType.Energy, energyCost))
-            return "Energy tidak cukup (butuh " + Mathf.CeilToInt(energyCost) + ", tersedia " +
+        if (!resources.Has(ResourceType.Energy, EnergyCost))
+            return "Energy tidak cukup (butuh " + EnergyCost.ToString("0.#") + ", tersedia " +
                 Mathf.FloorToInt(resources.Get(ResourceType.Energy)) + "). Periksa Solar Panel.";
 
         float freeWater = resources.GetMax(ResourceType.Water) - resources.Get(ResourceType.Water);
@@ -148,16 +166,16 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
 
         // Semua syarat sudah dicek di atas, jadi kedua pengurangan pasti berhasil.
         inventory.RemoveFromBag(ItemType.Ice, iceCost);
-        resources.TryConsume(ResourceType.Energy, energyCost);
+        resources.TryConsume(ResourceType.Energy, EnergyCost);
 
         timer = 0f;
         SetProcessing(true);
 
         Vector3 popupAnchor = FloatingPopupManager.AnchorAbove(this);
         FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Ice, "Es", -iceCost);
-        FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Energy, "Energy", -energyCost);
+        FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Energy, "Energy", -EnergyCost);
 
-        message = "Memproses " + iceCost + " es dan " + Mathf.CeilToInt(energyCost) +
+        message = "Memproses " + iceCost + " es dan " + EnergyCost.ToString("0.#") +
             " Energy menjadi " + Mathf.CeilToInt(waterOutput) + " Water. Selesai dalam " +
             Mathf.CeilToInt(processSeconds) + " detik.";
         return true;

@@ -52,6 +52,12 @@ public class TARSSystem : MonoBehaviour
     [Tooltip("Bagian dari kapasitas maksimum di bawah ini dianggap kritis (0,1 = 10 persen).")]
     [SerializeField, Range(0f, 1f)] private float dangerFraction = 0.1f;
 
+    [Header("Ambang stok Food di storage (jumlah kentang, USULAN)")]
+    [Tooltip("'Menipis' bila kentang di storage sebanyak ini atau kurang. 0 = hanya diingatkan saat habis.")]
+    [SerializeField, Min(0)] private int foodLowPotatoes = 30;
+    [Tooltip("'Sangat rendah' bila kentang di storage sebanyak ini atau kurang. 0 = hanya diingatkan saat habis.")]
+    [SerializeField, Min(0)] private int foodCriticalPotatoes = 10;
+
     [Header("Cooldown dan antrean (USULAN)")]
     [Tooltip("Jeda minimum setelah satu pesan TARS selesai sebelum pesan TARS berikutnya tampil (detik).")]
     [SerializeField, Min(0f)] private float globalCooldownSeconds = 4f;
@@ -103,6 +109,25 @@ public class TARSSystem : MonoBehaviour
     private static readonly ResourceType[] Monitored =
         { ResourceType.Water, ResourceType.HabitatOxygen, ResourceType.Energy, ResourceType.Food };
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        warnFraction = config.warnings.warnFraction;
+        dangerFraction = config.warnings.dangerFraction;
+        foodLowPotatoes = config.tars.foodLowPotatoes;
+        foodCriticalPotatoes = config.tars.foodCriticalPotatoes;
+        globalCooldownSeconds = config.tars.globalCooldownSeconds;
+        repeatCooldownSeconds = config.tars.repeatCooldownSeconds;
+        expirySeconds = config.tars.expirySeconds;
+        endOfDayWarnSeconds = config.tars.endOfDayWarnSeconds;
+        suitIndoorFirstSeconds = config.tars.suitIndoorFirstSeconds;
+        suitIndoorRepeatSeconds = config.tars.suitIndoorRepeatSeconds;
+        announceDayAtStart = config.tars.announceDayAtStart;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -113,6 +138,7 @@ public class TARSSystem : MonoBehaviour
         }
 
         Instance = this;
+        ApplyConfig();
     }
 
     private void Start()
@@ -257,10 +283,22 @@ public class TARSSystem : MonoBehaviour
         return 0;
     }
 
+    // Food (kentang di storage) memakai jumlah kentang; resource lain memakai proporsi kapasitas.
+    private int GetStockLevel(ResourceType type)
+    {
+        float value = resources.Get(type);
+        if (type != ResourceType.Food) return GetLevel(value, resources.GetMax(type));
+
+        if (value <= 0.001f) return 3;
+        if (value <= foodCriticalPotatoes + 0.001f) return 2;
+        if (value <= foodLowPotatoes + 0.001f) return 1;
+        return 0;
+    }
+
     private void UpdateResourceLevel(ResourceType type)
     {
         int index = (int)type;
-        int level = GetLevel(resources.Get(type), resources.GetMax(type));
+        int level = GetStockLevel(type);
 
         if (level < announcedLevel[index])
         {
@@ -277,7 +315,7 @@ public class TARSSystem : MonoBehaviour
         Announce("res:" + type + ":" + level,
             level == 1 ? Priority.Warning : Priority.Critical,
             () => new[] { BuildResourceLine(type, announced) },
-            () => GetLevel(resources.Get(type), resources.GetMax(type)) >= announced);
+            () => GetStockLevel(type) >= announced);
     }
 
     private string BuildResourceLine(ResourceType type, int level)
@@ -438,8 +476,14 @@ public class TARSSystem : MonoBehaviour
         Announce("day:start:" + day, Priority.Info, () =>
         {
             string head = "Hari " + day + " dari " + (time != null ? time.TotalDays : 7) + " dimulai.";
+            var lines = new List<string> { head };
+
+            string difficulty = DailyDifficulty.Describe(day);
+            if (difficulty != null) lines.Add(difficulty);
+
             string earth = GetEarthMessage(day);
-            return string.IsNullOrEmpty(earth) ? new[] { head } : new[] { head, earth };
+            if (!string.IsNullOrEmpty(earth)) lines.Add(earth);
+            return lines.ToArray();
         });
     }
 

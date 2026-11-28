@@ -12,8 +12,18 @@ public class FadeUI : MonoBehaviour
     [SerializeField] private CanvasGroup group;
     [SerializeField, Min(0.05f)] private float fadeDuration = 1f;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        fadeDuration = config.sleep.fadeDuration;
+    }
+
     private void Awake()
     {
+        ApplyConfig();
         if (group == null) group = GetComponent<CanvasGroup>();
 
         group.alpha = 0f;

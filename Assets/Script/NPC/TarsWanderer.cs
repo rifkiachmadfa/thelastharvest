@@ -79,8 +79,18 @@ public class TarsWanderer : MonoBehaviour, IInteractable
 
     public string InteractionPrompt => interactionPrompt;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        reinteractCooldown = config.player.reinteractCooldown;
+    }
+
     private void Awake()
     {
+        ApplyConfig();
         rb = GetComponent<Rigidbody2D>();
 
         if (spriteRenderer == null)

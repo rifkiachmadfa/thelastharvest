@@ -270,7 +270,7 @@ public class MachinePanelUI : MonoBehaviour
             float energy = resources.Get(ResourceType.Energy);
             SetGauge(1, "Energy", Fraction(energy, resources.GetMax(ResourceType.Energy)),
                 Mathf.FloorToInt(energy) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Energy)) +
-                "   (butuh " + Mathf.CeilToInt(purifier.EnergyCost) + ")", energy >= purifier.EnergyCost ? GoodColor : BadColor);
+                "   (butuh " + purifier.EnergyCost.ToString("0.#") + ")", energy >= purifier.EnergyCost ? GoodColor : BadColor);
 
             float water = resources.Get(ResourceType.Water);
             SetGauge(2, "Water tangki", Fraction(water, resources.GetMax(ResourceType.Water)),
@@ -280,7 +280,7 @@ public class MachinePanelUI : MonoBehaviour
 
         int ice = inventory != null ? inventory.GetBag(ItemType.Ice) : 0;
         infoText.text = "Es di tas: " + ice + "   (butuh " + purifier.IceCost + " per proses)\n" +
-            purifier.IceCost + " Es + " + Mathf.CeilToInt(purifier.EnergyCost) + " Energy  \u2192  " +
+            purifier.IceCost + " Es + " + purifier.EnergyCost.ToString("0.#") + " Energy  \u2192  " +
             Mathf.CeilToInt(purifier.WaterOutput) + " Water   |   Durasi " + Mathf.CeilToInt(purifier.ProcessSeconds) + " dtk";
 
         primaryLabel.text = "PROSES";

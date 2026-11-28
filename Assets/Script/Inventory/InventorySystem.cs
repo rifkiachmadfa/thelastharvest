@@ -50,6 +50,21 @@ public class InventorySystem : MonoBehaviour
         !StorageUI.IsOpen &&
         !MachinePanelUI.IsOpen;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        potatoBagMax = config.inventory.potatoBagMax;
+        iceBagMax = config.inventory.iceBagMax;
+        seedBagMax = config.inventory.seedBagMax;
+        iceStorageMax = config.inventory.iceStorageMax;
+        iceStorageStart = config.inventory.iceStorageStart;
+        seedStorageMax = config.inventory.seedStorageMax;
+        seedStorageStart = config.inventory.seedStorageStart;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -60,6 +75,7 @@ public class InventorySystem : MonoBehaviour
         }
 
         Instance = this;
+        ApplyConfig();
         storage[(int)ItemType.Ice] = Mathf.Clamp(iceStorageStart, 0, iceStorageMax);
         storage[(int)ItemType.Seed] = Mathf.Clamp(seedStorageStart, 0, seedStorageMax);
     }

@@ -15,8 +15,18 @@ public class PlayerMovement : MonoBehaviour
     /// <summary>False saat gerakan dikunci (misalnya saat tidur/transisi hari).</summary>
     public bool MovementEnabled { get; set; } = true;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        moveSpeed = config.player.moveSpeed;
+    }
+
     void Awake()
     {
+        ApplyConfig();
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
     }

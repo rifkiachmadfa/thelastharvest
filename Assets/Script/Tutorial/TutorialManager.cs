@@ -130,6 +130,20 @@ public class TutorialManager : MonoBehaviour
     /// <summary>Dipanggil sekali saat tutorial selesai (parameter: true bila dilewati sebelum semua langkah selesai).</summary>
     public event Action<bool> OnTutorialFinished;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        tutorialDay = config.tutorial.tutorialDay;
+        skipTutorial = config.tutorial.skipTutorial;
+        reminderSeconds = config.tutorial.reminderSeconds;
+        iceToCollect = config.tutorial.iceToCollect;
+        rememberCompletion = config.tutorial.rememberCompletion;
+        hungerBeatFraction = config.tutorial.hungerBeatFraction;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -140,6 +154,7 @@ public class TutorialManager : MonoBehaviour
         }
 
         Instance = this;
+        ApplyConfig();
         if (useBuiltInStory) steps = CreateDefaultSteps();
     }
 

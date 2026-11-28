@@ -40,8 +40,19 @@ public class DoorSensor : MonoBehaviour
 
     private bool HasFrames => doorRenderer != null && frames != null && frames.Length > 0;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        openDistance = config.player.doorOpenDistance;
+        closeMargin = config.player.doorCloseMargin;
+    }
+
     private void Awake()
     {
+        ApplyConfig();
         if (!HasFrames)
             Debug.LogWarning("DoorSensor: isi Door Renderer dan Frames (primary_pintu1, 2, 3, 4) di Inspector.", this);
     }

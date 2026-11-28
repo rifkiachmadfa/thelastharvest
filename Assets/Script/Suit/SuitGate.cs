@@ -21,6 +21,20 @@ public class SuitGate : MonoBehaviour
     private Collider2D playerCollider;
     private float nextMessageTime;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        messageCooldown = config.suit.gateMessageCooldown;
+    }
+
+    private void Awake()
+    {
+        ApplyConfig();
+    }
+
     private void Start()
     {
         if (wallCollider == null) wallCollider = GetComponent<BoxCollider2D>();

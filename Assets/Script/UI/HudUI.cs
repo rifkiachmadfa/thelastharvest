@@ -56,6 +56,23 @@ public class HudUI : MonoBehaviour
     private int shownSeconds = -1;
     private int shownSuitValue = -1;
 
+    // Menimpa nilai Inspector dengan GameConfig. Tanpa asset config, nilai Inspector tetap dipakai.
+    private void ApplyConfig()
+    {
+        GameConfig config = GameConfig.Active;
+        if (config == null) return;
+
+        hpWarnFraction = config.warnings.hpWarnFraction;
+        hpDangerFraction = config.warnings.hpDangerFraction;
+        suitWarnFraction = config.warnings.warnFraction;
+        suitDangerFraction = config.warnings.dangerFraction;
+    }
+
+    private void Awake()
+    {
+        ApplyConfig();
+    }
+
     private void Start()
     {
         if (dayText == null || timerText == null || foodText == null ||
