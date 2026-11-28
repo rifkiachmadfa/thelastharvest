@@ -1,0 +1,1176 @@
+diff --git a/AI_CONTEXT/06_PROJECT_STATUS.md b/AI_CONTEXT/06_PROJECT_STATUS.md
+index e0c598d8..6f388b85 100644
+--- a/AI_CONTEXT/06_PROJECT_STATUS.md
++++ b/AI_CONTEXT/06_PROJECT_STATUS.md
+@@ -24,11 +24,12 @@ Fondasi pemain dan NPC. Setara sekitar hari produksi 1–2 dari jadwal 15 hari:
+ | HUD (Day, timer, 4 resource) | Ada | [Repo] `Assets/Script/UI/HudUI.cs`, `Assets/Editor/MarsHudSetup.cs`. Playtest: [Dev] "sudah bagus" |
+ | Skin HUD (Pixel UI Sci-Fi Free) | Script + aset dibuat 2026-11-18 (belum dites) | [Repo setelah patch] `Assets/UI/PixelUISciFi/*`, `Assets/Script/UI/HudBar.cs`, `Assets/Editor/MarsHudSkinSetup.cs`, field bar opsional di `HudUI`. Belum dikompilasi/dites di Unity [?]. Scene diubah developer lewat menu `Mars > Apply HUD Skin (Pixel UI Sci-Fi)` [?]. Kredit CC BY 4.0 wajib di layar credits |
+ | Bed, tidur, fade, pergantian hari | Script dibuat (Milestone 3) | [Repo] `Assets/Script/Interaction/Bed.cs`, `Assets/Script/UI/FadeUI.cs`, `Assets/Editor/MarsSleepSetup.cs`. Belum dites di Unity |
+-| Ending Victory / Game Over | Belum ada | [Repo] tidak ada script. Bed hari terakhir hanya menampilkan pesan placeholder |
++| Ending Victory | Belum ada | [Repo] `Bed` hari terakhir hanya menampilkan pesan placeholder. |
++| Game Over (HP 0, oksigen suit habis di luar + countdown, oksigen habitat 0 + countdown) + layar Game Over + layar kritis berdetak | Script dibuat 2026-11-28 (belum dites) | [Repo setelah patch] `Assets/Script/Survival/GameOverManager.cs`, `Assets/Script/UI/{CriticalScreenEffectUI,GameOverUI}.cs`. Dibuat otomatis saat scene dimuat. Angka 15 dtk / 30 dtk USULAN. Belum dikompilasi/dites di Unity [?] |
+ | Suit, Suit Station, gerbang keluar, oksigen suit (berkurang saat dikenakan) | Script dibuat (Milestone A + revisi: tombol Suit Station hanya kenakan/lepas dengan isi tabung otomatis 2026-11-16, lepas otomatis saat tidur, pengingat TARS `SuitReminder`) | [Repo setelah patch] `Assets/Script/Suit/*`, `Assets/Editor/MarsSuitSetup.cs`, `HudUI` (panel suit). Belum dikompilasi/dites di Unity [?]. Objek scene (SuitStation, IndoorZone, SuitGate) dibuat lewat menu dan diposisikan developer [?] |
+ | Hunger dan makan (kentang dari tas) | Script dibuat 2026-11-16 (belum dites) | [Repo setelah patch] `Assets/Script/Survival/{HungerSystem,HungerReminder}.cs`, `Assets/Editor/MarsHungerSetup.cs`, `HudUI.hungerText`, baris Kenyang di `ResourceMonitor` (sudah dihapus 2026-11-16). Belum dikompilasi/dites di Unity [?]. Game Over kelaparan belum ada (hanya event) |
+ | Tas pemain, hotbar, storage, bibit | Script dibuat 2026-11-16 (belum dites) | [Repo setelah patch] `Assets/Script/Inventory/*`, `Assets/Script/UI/{InventoryHotbarUI,StorageUI}.cs`, `Assets/Script/Station/FoodStorage.cs`, `IItemReceiver`, perubahan di `InteractionDetector`, `FarmingPlot`, `IceDeposit`, `WaterPurifier`, `Assets/Editor/MarsInventorySetup.cs`. Belum dikompilasi/dites di Unity [?]. Objek scene dibuat lewat menu `Mars > Setup Inventory and Storage`; Food di Inspector ResourceManager perlu diubah manual [?] |
+-| Countdown darurat / Game Over oksigen suit | Belum ada | `SuitSystem.OnSuitOxygenEmpty` hanya event + log |
++| Countdown darurat / Game Over oksigen suit | Dibuat 2026-11-28 di `GameOverManager` (lihat baris Game Over) | [Repo setelah patch] belum dites di Unity [?] |
+ | Ice Deposit (kumpul es, inventory Ice) | Script dibuat; tes interaksi dilaporkan lolos | [Repo setelah patch] `Assets/Script/Outdoor/IceDeposit.cs`; HUD menampilkan Ice lewat `HudUI.iceText`. Tes interaksi: [Dev] lolos 2026-11-16 (butir tidak dirinci; scene lokal belum di-commit) |
+ | Water Purifier | Script dibuat; tes interaksi dilaporkan lolos | [Repo setelah patch] `Assets/Script/Machines/WaterPurifier.cs`. Tes interaksi: [Dev] lolos 2026-11-16 (butir tidak dirinci; scene lokal belum di-commit) |
+ | Oxygen Generator | Script dibuat; tes interaksi dilaporkan lolos | [Repo setelah patch] `Assets/Script/Machines/OxygenGenerator.cs` (saklar E = usulan di luar GDD). Tes interaksi: [Dev] lolos 2026-11-16 (butir tidak dirinci; scene lokal belum di-commit) |
+@@ -80,6 +81,8 @@ Fondasi pemain dan NPC. Setara sekitar hari produksi 1–2 dari jadwal 15 hari:
+ - Label hitung mundur panen (2026-11-17): belum diverifikasi: posisi label terhadap sprite petak, keterbacaan (ukuran `statusLabelSize` 0,8), tumpang tindih antar petak berdekatan [?].
+ - Popup mengambang (2026-11-17): kode ditulis tanpa Unity [?]. Belum diverifikasi: kompilasi di Unity 6000.6.8f1, font bawaan `LegacyRuntime.ttf` pada `TextMesh`, ukuran teks/ikon terhadap kamera Cinemachine (`characterSize` 0,045 dan `iconWorldSize` 0,45 hanya usulan), tata letak ikon-teks (lebar dihitung dari `MeshRenderer.bounds`), urutan gambar terhadap Tilemap (layer `Default`, order 1000), penumpukan popup bersamaan, popup tetap tampil saat timer berhenti.
+ 
++- Game Over (2026-11-28): kode ditulis tanpa Unity; hanya sintaks yang dicek dengan `mcs` + stub API Unity [?]. Belum diverifikasi: kompilasi di 6000.6.8f1, tampilan gradasi dan detak pada 1920x1080 dan layar lebih kecil, urutan gambar di bawah HUD (HUD canvas diasumsikan sortingOrder 0), banner terhadap kartu tutorial, tombol klik di bawah `InputSystemUIInputModule`, Coba Lagi (urutan OnDestroy/Awake singleton saat scene dimuat ulang, `HabitatOxygenDrain` dibuat lagi), dan apakah layar berdetak terlalu sering di Day 1 (ambang 10 persen untuk Water/Energy/Food/oksigen).
++
+ ## Housekeeping
+ - `phase-sync.patch` ter-commit di root repo (`interactive-objects.patch` sudah dihapus di `b09da2e3`). File `.patch` tidak perlu ikut repo; hapus dan tambahkan `*.patch` ke `.gitignore`.
+ - `Assets/_Recovery/0.unity` masih ter-commit [Repo].
+diff --git a/AI_CONTEXT/07_BACKLOG.md b/AI_CONTEXT/07_BACKLOG.md
+index 422287f6..6dde28c6 100644
+--- a/AI_CONTEXT/07_BACKLOG.md
++++ b/AI_CONTEXT/07_BACKLOG.md
+@@ -37,3 +37,4 @@ Setiap task baru harus punya: tujuan, prioritas, dependensi, kriteria selesai, d
+ - 2026-11-17: Garis arah tutorial (`TutorialGuideUI`, tujuan per langkah lewat `TutorialManager.GetGuideTarget`) dibuat, menunggu tes di Unity dan persetujuan desain (hanya Day 1). Berikutnya: tes, sesuaikan warna/ketebalan, putuskan apakah panah/garis diperlukan juga untuk panel rusak (di luar tutorial = perubahan GDD).
+ - 2026-11-17: Popup mengambang ikon + teks (`FloatingPopupManager`, `PHASE.md` 14.3.3) dibuat, menunggu tes di Unity. Berikutnya: developer menjalankan `Mars > Setup Floating Popups`, mengimpor ikon dan font piksel dari itch.io (14.3.4), menyetel ukuran; lalu opsional popup tambahan (Storage, Suit Station, Energy panel, tanaman matang) atas persetujuan developer.
+ - 2026-11-27: `ResourceDebugPanel` dihapus, HUD Kenyang pindah kiri atas, `HealthSystem` + panel HP dibuat (menunggu tes di Unity). Berikutnya: tes; putuskan Game Over lewat HP 0 atau batas kelaparan 60 dtk (bersama milestone Victory/Game Over); putuskan pemulihan HP; simpan HP di SaveSystem.
++- 2026-11-28: Game Over (`GameOverManager`, `CriticalScreenEffectUI`, `GameOverUI`; PHASE 13.2.1-13.2.6) dibuat, menunggu tes di Unity. Berikutnya: tes; putuskan P-9 (hitung mundur oksigen habitat 30 dtk, timeScale 0, Coba Lagi memuat ulang scene); lalu Victory Day 7 (13.3) agar loop 7 hari lengkap; grace period akhir hari di Outdoor (4.1.4).
+diff --git a/AI_CONTEXT/08_DECISIONS.md b/AI_CONTEXT/08_DECISIONS.md
+index 06e22eba..d91987d5 100644
+--- a/AI_CONTEXT/08_DECISIONS.md
++++ b/AI_CONTEXT/08_DECISIONS.md
+@@ -99,3 +99,11 @@ Format keputusan baru:
+ - Keputusan: (c). `DialogueUI` tetap satu-satunya pemilik input, `IsOpen`, dan callback (sistem lain bergantung padanya); `TutorialDialogueSkin` hanya menggambar. Dipicu oleh `TutorialDialogueInfo` yang dikirim lewat `TARSSystem.Announce`. UI dibuat lewat kode agar scene tidak perlu diedit.
+ - Alasan: perubahan kecil, tidak ada risiko dua dialog terbuka bersamaan, tidak ada perubahan scene.
+ - Dampak file/sistem: `TutorialDialogueSkin`, `DialogueUI`, `TARSSystem`, `TutorialManager`. Posisi dan warna adalah USULAN (konstanta di `TutorialDialogueSkin`).
++
++## Game Over dan layar kritis berdetak (2026-11-28)
++- Tanggal: 2026-11-28
++- Konteks/masalah: GDD 6.3 mendefinisikan kondisi kalah (oksigen suit habis di Outdoor tanpa kembali selama masa darurat, kelaparan, oksigen habitat kritis) dan wajib ada peringatan sebelum Game Over. Developer menambahkan: saat resource apa pun kritis, layar berdetak dengan gradasi merah di sampingnya seperti terkena damage.
++- Opsi: (a) Game Over kelaparan lewat `HungerSystem.OnStarvationFailure` (60 dtk kenyang 0); (b) lewat `HealthSystem.OnDied` (HP 0); (c) keduanya. Oksigen habitat: (a) langsung Game Over saat 0; (b) hitung mundur sebelum Game Over. Coba Lagi: (a) muat ulang scene; (b) reset manual tiap sistem.
++- Keputusan (USULAN, menunggu persetujuan): kelaparan = HP 0 (b), karena HUD HP sudah ada dan batas 60 dtk tercapai hanya sekitar 7 dtk sebelum HP habis; oksigen habitat = hitung mundur 30 dtk (b) dan suit 15 dtk (GDD: "countdown darurat singkat"); Coba Lagi = muat ulang scene (a), karena belum ada SaveSystem/Main Menu. Saat Game Over `Time.timeScale` = 0, `TimeManager.ExternalPause` aktif, gerak Player dikunci. Layar berdetak: ringan (resource <= 10 persen), berat (HP <= 30 persen atau kelaparan), paling berat (hitung mundur, makin cepat mendekati nol); digambar di bawah HUD. UI dibuat lewat kode, tanpa edit scene.
++- Alasan: perubahan kecil dan terpisah (tiga komponen baru, satu singleton otomatis seperti `HabitatOxygenDrain`); peringatan lewat indikator dan TARS sesuai GDD 6.3; hitungan dihentikan saat jeda agar adil.
++- Dampak file/sistem: `GameOverManager`, `CriticalScreenEffectUI`, `GameOverUI` (baru); `MarsUITheme` (`Danger`, `CreateOverlayCanvas`); `HabitatOxygenDrain` (dibuat ulang setelah scene dimuat ulang; sebelumnya hanya dibuat sekali per sesi Play); komentar `HealthSystem`. Opsi yang TIDAK diambil: Victory (milestone terpisah), grace period akhir hari, SaveSystem.
+diff --git a/AI_CONTEXT/09_TEST_CHECKLIST.md b/AI_CONTEXT/09_TEST_CHECKLIST.md
+index d0611963..7a627f7a 100644
+--- a/AI_CONTEXT/09_TEST_CHECKLIST.md
++++ b/AI_CONTEXT/09_TEST_CHECKLIST.md
+@@ -369,3 +369,21 @@ Siapkan: terapkan setelah `tutorial-story.patch`. Play dari Day 1. Unity akan me
+ - [ ] Tidak ada warning di Console (Frames terisi, Door Renderer terisi, SuitSystem dan PlayerMovement ditemukan).
+ - [ ] Menu `Mars > Setup Door`: objek `Door` muncul dengan 4 Frames terisi dan Door Renderer tersambung; dijalankan dua kali tidak membuat Door ganda.
+ - [ ] Bila pintu belum terbuka saat Play: klik kanan Door Sensor > Cek Status Pintu; IsEquipped/CanExit true dan jarak <= openDistance.
++
++## Game Over dan layar kritis (2026-11-28; BARU, belum dites di Unity)
++Siapkan: Play dari Day 1. Tidak perlu menjalankan menu setup; objek `GameOverManager` muncul sendiri di Hierarchy saat Play. Klik kanan komponen `GameOverManager` > `Debug: Game Over ...` untuk uji cepat layar.
++- [ ] Console tanpa error kompilasi; objek `GameOverManager` ada di Hierarchy saat Play.
++- [ ] Layar kritis ringan: set Water ke <= 3 (30 maks) lewat Inspector `ResourceManager`; tepi layar (kiri/kanan paling kuat) merah dan berdetak pelan "lub-dub"; HUD tetap tajam (gradasi di bawah HUD); normal kembali bila Water dinaikkan.
++- [ ] Hal yang sama untuk Energy, oksigen habitat, stok Food <= 10 persen, oksigen suit <= 10 persen saat suit dikenakan, dan kenyang <= 10 persen.
++- [ ] Kelaparan (kenyang 0): detak lebih cepat dan lebih pekat, banner "KELAPARAN" tanpa angka; HP berkurang; HP 0 membuka layar Game Over "KELAPARAN". Makan kentang sebelum HP 0 menghentikan banner dan Game Over.
++- [ ] Oksigen suit: kenakan suit, keluar, set SuitOxygen 0 di luar: banner "OKSIGEN SUIT HABIS" dengan angka 15 menurun, detak makin cepat, pesan TARS muncul; kembali ke dalam habitat membatalkan hitungan; bila tidak kembali, Game Over "OKSIGEN SUIT HABIS".
++- [ ] Oksigen suit 0 di dalam habitat (suit dikenakan): tidak ada Game Over dan tidak ada banner.
++- [ ] Oksigen habitat: set HabitatOxygen 0: banner "OKSIGEN HABITAT HABIS" angka 30; stok dinaikkan di atas 0 (generator atau Inspector) membatalkan; dibiarkan 30 dtk memicu Game Over "OKSIGEN HABITAT HABIS".
++- [ ] Hitungan berhenti saat minigame kabel terbuka dan saat transisi tidur.
++- [ ] Layar Game Over: judul GAME OVER merah bata, alasan oranye, teks penjelasan, "Bertahan sampai Hari X dari 7", saran; palet cokelat tanah dan garis karat sama dengan UI lain; tidak ada teks terpotong pada 1920x1080 dan Game view lebih kecil.
++- [ ] Saat Game Over: dunia membeku (TARS dan timer berhenti), Player tidak bisa bergerak, klik tidak tembus ke UI di belakang; efek berdetak hilang.
++- [ ] Tombol dan R/Enter diabaikan sekitar 1 detik pertama, lalu COBA LAGI (klik, R, atau Enter) memuat ulang scene: Day 1, stok awal, `Time.timeScale` kembali 1, objek `GameOverManager` dan `HabitatOxygenDrain` muncul lagi, oksigen habitat berkurang pelan lagi, tidak ada error Console.
++- [ ] Setelah Coba Lagi, Game Over bisa dipicu lagi (tidak hanya sekali).
++- [ ] KELUAR menghentikan Play Mode di Editor (tombol tidak ada di build WebGL).
++- [ ] Day 1 tutorial: layar berdetak tidak muncul terus-menerus pada stok awal (Water 20/30, Energy 50/100, Food 50/100); bila muncul, catat resource penyebabnya.
++- [ ] Banner hitung mundur tidak menutupi HUD penting; bila bertumpuk dengan kartu tutorial, banner tetap terbaca (di atas).
+diff --git a/AI_CONTEXT/10_CHANGELOG.md b/AI_CONTEXT/10_CHANGELOG.md
+index 1f05aac5..e6f26c7e 100644
+--- a/AI_CONTEXT/10_CHANGELOG.md
++++ b/AI_CONTEXT/10_CHANGELOG.md
+@@ -10,6 +10,13 @@ Format:
+ - **Test:** pengujian dan hasil.
+ - **Follow-up:** pekerjaan tersisa.
+ 
++## 2026-11-28 (Game Over dan layar kritis berdetak)
++- **Changed:** `GameOverManager` (hitung mundur darurat oksigen suit 15 dtk di luar dan oksigen habitat 30 dtk, Game Over saat HP 0, pesan TARS Critical, `Retry()`), `CriticalScreenEffectUI` (gradasi merah tepi layar berdetak "lub-dub" + banner hitung mundur), `GameOverUI` (layar Game Over, tombol COBA LAGI/KELUAR), `MarsUITheme.Danger` dan `CreateOverlayCanvas`. `HabitatOxygenDrain` kini dibuat lagi setelah scene dimuat ulang.
++- **Reason:** permintaan developer: Game Over (kelaparan/HP 0, oksigen suit habis di Outdoor + countdown darurat, oksigen habitat kritis) dengan UI sesuai tema, dan layar berdetak dengan gradasi merah saat resource kritis (GDD 6.3, 8, 9; PHASE 13.2).
++- **Files/systems:** `Assets/Script/Survival/GameOverManager.cs` (+meta), `Assets/Script/UI/CriticalScreenEffectUI.cs` (+meta), `Assets/Script/UI/GameOverUI.cs` (+meta), `MarsUITheme.cs`, `HabitatOxygenDrain.cs`, `HealthSystem.cs` (komentar), `06`, `07`, `08`, `09`, `10`, `PHASE.md`.
++- **Test:** `git apply --check` pada klon `51576c03`; sintaks dicek dengan `mcs` + stub API Unity. Belum dikompilasi atau dijalankan di Unity.
++- **Follow-up:** tes `09_TEST_CHECKLIST.md`; putuskan P-9; Victory Day 7 (13.3); grace period akhir hari di Outdoor (4.1.4).
++
+ ## 2026-11-28 (setup pintu dan diagnosis)
+ - **Changed:** Menu baru `Mars > Setup Door` (`MarsDoorSetup`) membuat objek Door, mengisi Frames primary_pintu1-4, menyambungkan Door Renderer. `DoorSensor`: jarak diukur dari pusat sprite pintu (bukan pivot objek) dan ada menu klik kanan `Cek Status Pintu`.
+ - **Reason:** pintu belum terbuka. Diagnosis dari repo `36dd1b24`: `SampleScene.unity` tidak memuat objek dengan `DoorSensor` dan tidak mereferensikan sprite pintu, jadi tidak ada pintu yang berjalan di scene yang ter-commit.
+diff --git a/AI_CONTEXT/PHASE.md b/AI_CONTEXT/PHASE.md
+index 19f98eb2..6d11f710 100644
+--- a/AI_CONTEXT/PHASE.md
++++ b/AI_CONTEXT/PHASE.md
+@@ -10,7 +10,7 @@
+ |---|---|
+ | Repo | https://github.com/rifkiachmadfa/martian.git |
+ | Branch | `main` |
+-| Revisi terakhir diperiksa | `a0e7727f` (commit "solar fix", clone `main` 2026-11-28); patch `tutorial-story.patch` (tutorial Day 1 bercerita) dibuat di atas revisi ini; patch `tutorial-card-ui.patch` (kartu panduan tutorial) bertumpuk di atas `tutorial-story.patch`; patch `tutorial-card-style.patch` (gaya terakota + portrait TARS) bertumpuk di atas `tutorial-card-ui.patch`. Sebelumnya: `7af5e74a` (2026-11-17, commit "final tutorial", clone `main`); patch `floating-popups.patch` (Milestone 14, popup ikon + teks) dibuat di atas revisi ini. Patch `farming-status-label.patch` (label hitung mundur panen) bertumpuk di atas `floating-popups.patch`. Sebelumnya: `80bc5a6d` (commit "phase11"); patch tutorial Day 1 (Milestone 12, `TutorialManager`) dibuat di atas revisi ini; patch `tutorial-eat-sleep.patch` dibuat di atas `fe6dc9ae` (commit "tutorial update"); patch `farming-realtime.patch` bertumpuk di atasnya |
++| Revisi terakhir diperiksa | `51576c03` (commit "ui", clone `main` 2026-11-28); patch `game-over.patch` (Game Over + layar kritis berdetak) dibuat di atas revisi ini. Sebelumnya: `a0e7727f` (commit "solar fix", clone `main` 2026-11-28); patch `tutorial-story.patch` (tutorial Day 1 bercerita) dibuat di atas revisi ini; patch `tutorial-card-ui.patch` (kartu panduan tutorial) bertumpuk di atas `tutorial-story.patch`; patch `tutorial-card-style.patch` (gaya terakota + portrait TARS) bertumpuk di atas `tutorial-card-ui.patch`. Sebelumnya: `7af5e74a` (2026-11-17, commit "final tutorial", clone `main`); patch `floating-popups.patch` (Milestone 14, popup ikon + teks) dibuat di atas revisi ini. Patch `farming-status-label.patch` (label hitung mundur panen) bertumpuk di atas `floating-popups.patch`. Sebelumnya: `80bc5a6d` (commit "phase11"); patch tutorial Day 1 (Milestone 12, `TutorialManager`) dibuat di atas revisi ini; patch `tutorial-eat-sleep.patch` dibuat di atas `fe6dc9ae` (commit "tutorial update"); patch `farming-realtime.patch` bertumpuk di atasnya |
+ | Unity | 6000.6.8f1 |
+ | Paket penting | Input System 1.20.1 (kode memakai `Input.GetAxisRaw` / `KeyCode`), URP 17.6.0, 2D Animation 16.0.1, Tilemap, Cinemachine |
+ | Scene | Satu scene: `Assets/Scenes/SampleScene.unity` |
+@@ -53,10 +53,10 @@ Dihitung dari checklist bagian 3 (revisi `7af5e74a` + patch popup 2026-11-17).
+ | 10 | Panel rusak dan minigame kabel | SEBAGIAN | 10 | 1 | 0 | 11 |
+ | 11 | TARS monitoring dan reminder | SEBAGIAN | 14 | 2 | 2 | 18 |
+ | 12 | Integrasi loop dan tutorial Day 1 | SEBAGIAN | 18 | 0 | 1 | 19 |
+-| 13 | Day 2–7, Game Over/Victory, balancing | SEBAGIAN | 0 | 1 | 12 | 13 |
++| 13 | Day 2–7, Game Over/Victory, balancing | SEBAGIAN | 6 | 1 | 7 | 14 |
+ | 14 | Audio, animasi, polish | SEBAGIAN | 3 | 3 | 11 | 17 |
+ | 15 | Playtest penuh dan build | BELUM | 0 | 0 | 4 | 4 |
+-| | **Total** | | **115** | **15** | **40** | **170** |
++| | **Total** | | **121** | **15** | **35** | **171** |
+ 
+ Usulan urutan berikutnya (**belum disetujui developer**): 13 (loop menang/kalah minimal: Food berkurang, Game Over, Victory, perilaku `Bed` di Day 7) agar game bisa dimainkan Day 1 sampai Day 7, lalu 11 (`TARSSystem` sudah dibuat, menunggu tes Unity), 12 (tutorial), 14, 15. Urutan jadwal GDD: 10, 11, 12, 13, 14, 15. Build WebGL percobaan sebaiknya lebih awal.
+ Jika jadwal mundur: kurangi polish dan fitur Should Have dulu; jangan korbankan loop resource inti dan sistem tujuh hari.
+@@ -328,18 +328,19 @@ Acuan: GDD 19 hari 12; GDD 5.2. Status: **SEBAGIAN** (18 selesai, 0 sebagian, 1
+ - [ ] `12.3.1` Loop harian berjalan dari awal sampai akhir tanpa urutan wajib
+ 
+ ### Milestone 13 — Day 2–7, Game Over/Victory, balancing
+-Acuan: GDD 19 hari 13; GDD 5, 6, 17. Status: **SEBAGIAN** (1 selesai, 1 sebagian, 12 belum dari 14).
++Acuan: GDD 19 hari 13; GDD 5, 6, 17. Status: **SEBAGIAN** (6 selesai, 1 sebagian, 7 belum dari 14). Game Over dibuat 2026-11-28 (belum dikompilasi/dites di Unity).
+ 
+ **13.1 Food dan kelaparan** (0/2)
+ - [ ] `13.1.1` Food berkurang bertahap selama gameplay aktif
+ - [ ] `13.1.2` Kelaparan mencapai batas gagal
+ 
+-**13.2 Game Over** (0/5)
+-- [ ] `13.2.1` Countdown darurat saat oksigen suit habis di Outdoor
+-- [ ] `13.2.2` Game Over: Food habis dan kelaparan
+-- [ ] `13.2.3` Game Over: oksigen habitat kritis
+-- [ ] `13.2.4` Peringatan sebelum Game Over (indikator dan TARS)
+-- [ ] `13.2.5` Layar Game Over
++**13.2 Game Over** (6/6) — `GameOverManager`, `CriticalScreenEffectUI`, `GameOverUI` (dibuat otomatis saat scene dimuat; tanpa edit scene)
++- [x] `13.2.1` Countdown darurat saat oksigen suit habis di Outdoor (suit dikenakan, di luar, oksigen suit 0): 15 dtk (USULAN, `suitEmergencySeconds`); kembali ke dalam, isi ulang, atau lepas suit membatalkan; ikut jeda `TimeManager.IsPaused`
++- [x] `13.2.2` Game Over kelaparan: HP 0 (`HealthSystem.OnDied`); `HungerSystem.OnStarvationFailure` tidak dipakai karena HP 0 sudah mewakili (P-9)
++- [x] `13.2.3` Game Over oksigen habitat: stok 0 selama 30 dtk (USULAN, `habitatOxygenEmergencySeconds`); stok di atas 0 membatalkan hitungan (P-9)
++- [x] `13.2.4` Peringatan sebelum Game Over: banner hitung mundur di bawah timer (judul, saran, angka detik) dan pesan TARS prioritas Critical saat hitung mundur mulai (`TARSSystem.Announce`)
++- [x] `13.2.5` Layar Game Over (`GameOverUI`, gaya `MarsUITheme`): penyebab, penjelasan, "Bertahan sampai Hari X dari 7", saran, tombol COBA LAGI (R/Enter; memuat ulang scene, belum ada Main Menu) dan KELUAR (disembunyikan di WebGL); `Time.timeScale` = 0, `ExternalPause`, gerak Player dikunci
++- [x] `13.2.6` Efek layar kritis (permintaan developer 2026-11-28): gradasi merah di tepi layar (terutama kiri/kanan) berdetak "lub-dub" saat resource kritis (Water, Energy, oksigen habitat, stok Food, oksigen suit saat dikenakan, kenyang <= 10 persen, HP <= 30 persen); makin parah makin pekat dan cepat; digambar di bawah HUD
+ 
+ **13.3 Victory dan Day 7** (0/4)
+ - [~] `13.3.1` `Bed` memblokir tidur di Day 7 dengan pesan placeholder
+@@ -405,6 +406,7 @@ Acuan: GDD 19 hari 15; GDD 21. Status: **BELUM** (0 selesai, 0 sebagian, 4 belum
+ 
+ | P-7 | Tutorial menurunkan kenyang pemain sekali di Day 1 (adegan lapar `Hungry`). Komentar lama `TutorialManager` menyatakan tutorial tidak mengubah resource. GDD 5.2 hanya meminta tutorial mengenalkan sistem. | Hanya Day 1, hanya menurunkan kenyang; angka 32 persen USULAN | Menunggu persetujuan developer (diminta eksplisit 2026-11-28 untuk alur bercerita). |
+ | P-8 | Hasil hitung dari nilai scene: stok Food awal 50 kentang (default `ResourceManager`, belum dicek override scene), kenyang turun 0,08 per detik (sekitar 48 per hari) dan satu kentang +12,5, jadi sekitar 3,8 kentang per hari; 50 kentang cukup sekitar 13 hari. Pemain secara angka tidak wajib berkebun untuk bertahan tujuh hari. | Melemahkan pesan cerita "kentang dari kebun adalah makanan kita"; teks tutorial sengaja tidak mengklaim stok terbatas | **Menunggu keputusan developer** (balancing: kurangi Food awal, atau Food storage tidak terisi saat awal). |
++| P-9 | Game Over (2026-11-28): (a) oksigen habitat 0 selama 30 dtk = Game Over; GDD 6.3 hanya menulis "kondisi kritis" tanpa definisi; (b) `Time.timeScale` = 0 saat Game Over; (c) Coba Lagi memuat ulang scene (belum ada SaveSystem/Main Menu); (d) layar berdetak merah juga untuk Water, Energy, dan stok Food rendah (GDD hanya menyebut peringatan). Angka 15 dtk dan 30 dtk USULAN. Mengisi suit dari stok habitat yang tipis bisa membuat stok 0 dan memulai hitung mundur 30 dtk. | Mempengaruhi balancing dan pengalaman Day 1 | Menunggu persetujuan developer. |
+ 
+ Keputusan terbuka lain: deposit es tak terbatas (usulan: ya), angka balancing semua mesin (termasuk frekuensi kerusakan panel: satu per hari, Day 2 dan seterusnya, mungkin terlalu sering; cek saat playtest), dan urutan fase berikutnya.
+ 
+@@ -431,7 +433,10 @@ Keputusan terbuka lain: deposit es tak terbatas (usulan: ya), angka balancing se
+ | `Interaction/Bed` | Tidur: kunci gerak, fade, lepas suit, `StartDay(day+1)`, pindah ke `SpawnPoint`. Boleh tidur bila sisa waktu <= 120 dtk (usulan). |
+ | `Resource/ResourceManager` | Satu-satunya stok: Ice, Water, HabitatOxygen, SuitOxygen, Energy, Food. API: `Get`, `GetMax`, `Has`, `Add`, `TryConsume`, event `OnResourceChanged`. |
+ | `Resource/ResourceType` | Enum 6 jenis stok |
+-| `Survival/HealthSystem` | HP pemain; berkurang tiap 2 dtk (USULAN 3 HP) selama kenyang 0; `OnHealthChanged`, `OnDied` (2026-11-27, belum dites) |
++| `Survival/HealthSystem` | HP pemain; berkurang tiap 2 dtk (USULAN 3 HP) selama kenyang 0; `OnHealthChanged`, `OnDied` (2026-11-27, belum dites); didengar `GameOverManager` (HP 0 = Game Over) |
++| `Survival/GameOverManager` | Game Over: hitung mundur darurat (suit habis di luar 15 dtk, oksigen habitat 0 selama 30 dtk), HP 0, `Severity` untuk efek layar, pesan TARS Critical, `Retry()`; dibuat otomatis tiap scene dimuat (USULAN angka) |
++| `UI/CriticalScreenEffectUI` | Gradasi merah di tepi layar berdetak (di bawah HUD) + banner hitung mundur; dibuat lewat kode |
++| `UI/GameOverUI` | Layar Game Over bergaya `MarsUITheme`, tombol COBA LAGI / KELUAR; dibuat lewat kode |
+ | `Time/TimeManager` | Hari, timer 600 dtk (usulan), 7 hari, `ExternalPause`, `OnDayStarted`, `OnDayTimeEnded`. Dialog tidak menjeda timer secara default. |
+ | `Suit/SuitSystem` | Equip/Unequip, refill dari habitat, drain oksigen, `IsOutdoors`, event `OnSuitOxygenEmpty` |
+ | `Suit/SuitStation`, `SuitGate`, `IndoorZone`, `SuitReminder` | Interaksi suit, tembok pintu keluar, zona dalam habitat, pengingat "lepas suit" (`SuitReminder` menonaktifkan diri bila `TARSSystem` ada) |
+@@ -472,7 +477,7 @@ Layer `Interactable` sudah ada (layer 3).
+ - `ResourceDebugPanel` masih ada (alat uji sementara).
+ - `SuitReminder` sudah dipindahkan ke `TARSSystem` (menonaktifkan diri); komponen dan script-nya boleh dihapus setelah `TARSSystem` lolos tes.
+ - `SuitGate`, `SuitStation`, dan pesan mesin masih memanggil `DialogueUI` langsung (bukan lewat antrean TARS); dialog tidak menumpuk karena semuanya mengecek `DialogueUI.IsOpen`, tetapi dua pemanggil pada frame yang sama masih mungkin saling menimpa.
+-- Belum ada `SaveSystem`; belum ada Game Over dan Victory.
++- Belum ada `SaveSystem`; belum ada Victory. Game Over sudah dibuat (belum dites di Unity); Coba Lagi memuat ulang scene sehingga semua stok kembali ke nilai awal.
+ - Kode memakai Input Manager lama (`Input.GetAxisRaw`, `KeyCode`) meski paket Input System terpasang. Jangan ganti sistem input tanpa konfirmasi.
+ 
+ ## 8. Catatan praktis untuk patch
+@@ -486,6 +491,7 @@ Layer `Interactable` sudah ada (layer 3).
+ 
+ | Tanggal | Perubahan |
+ |---|---|
++| 2026-11-28 | Game Over: `GameOverManager` (hitung mundur darurat suit 15 dtk dan oksigen habitat 30 dtk, Game Over HP 0), `CriticalScreenEffectUI` (gradasi merah berdetak + banner hitung mundur), `GameOverUI` (layar Game Over), `MarsUITheme.Danger` dan `CreateOverlayCanvas`, `HabitatOxygenDrain` dibuat ulang setelah scene dimuat ulang. Butir 13.2.1-13.2.6. Penyimpangan P-9. Total 121/15/35/171. Basis `51576c03`. Belum dikompilasi/dites di Unity. |
+ | 2026-11-28 | Gaya kartu panduan diubah: palet terakota tunggal (tanpa cyan/amber/merah), kotak portrait TARS di kiri, tab nama; `TarsWanderer.PortraitSprite` ditambahkan; `TutorialDialogueSkin.Create` menerima portrait. Total butir tidak berubah (115/15/40/170). Basis `a0e7727f` + `tutorial-story.patch` + `tutorial-card-ui.patch`. Belum dikompilasi/dites di Unity. |
+ | 2026-11-28 | Kartu panduan tutorial: `TutorialDialogueSkin` (baru), `DialogueUI.Show` overload `tutorialInfo`, `TARSSystem.Announce` parameter `tutorialInfo`, `TutorialManager` mengirim info langkah. Butir 12.2.7. Total 115/15/40/170. Basis `a0e7727f` + `tutorial-story.patch`. Belum dikompilasi/dites di Unity. |
+ | 2026-11-28 | Tutorial Day 1 bercerita: teks cerita sebab-akibat, langkah baru `Hungry`/`Harvest`/`Recap`, `HungerSystem.LowerSatietyTo`, `TARSSystem.Announce` parameter `onClosed`, flag `useBuiltInStory`. Penyimpangan P-7 dan P-8. Total 114/15/40/169. Basis `a0e7727f`. Belum dikompilasi/dites di Unity. |
+diff --git a/Assets/Script/Survival/GameOverManager.cs b/Assets/Script/Survival/GameOverManager.cs
+new file mode 100644
+index 00000000..04c6a397
+--- /dev/null
++++ b/Assets/Script/Survival/GameOverManager.cs
+@@ -0,0 +1,329 @@
++using System;
++using UnityEngine;
++using UnityEngine.SceneManagement;
++
++/// <summary>Penyebab Game Over (GDD 6.3).</summary>
++public enum GameOverReason
++{
++    /// <summary>HP pemain habis (HealthSystem.OnDied), akibat kelaparan.</summary>
++    Starvation,
++
++    /// <summary>Oksigen suit habis saat di Outdoor dan pemain gagal kembali sebelum hitung mundur darurat selesai.</summary>
++    SuitOxygen,
++
++    /// <summary>Oksigen habitat 0 terlalu lama (hitung mundur darurat habis).</summary>
++    HabitatOxygen
++}
++
++/// <summary>
++/// Logika Game Over dan status kritis (GDD 6.3, 8, 9). Hanya logika; tampilan ada di CriticalScreenEffectUI
++/// (layar berdetak + gradasi merah + banner hitung mundur) dan GameOverUI (layar Game Over).
++///
++/// Penyebab Game Over:
++/// 1. HP habis (HealthSystem.OnDied). HungerSystem.OnStarvationFailure TIDAK dipakai: HP 0 sudah mewakili kelaparan
++///    (batas 60 detik kenyang 0 tercapai sedikit sebelum HP penuh habis, sekitar 67 detik).
++/// 2. Oksigen suit 0 saat suit dikenakan DAN pemain di Outdoor: hitung mundur darurat (suitEmergencySeconds).
++///    Kembali ke dalam habitat, mengisi tabung, atau (di dalam) melepas suit membatalkan hitungan.
++/// 3. Oksigen habitat 0: hitung mundur darurat (habitatOxygenEmergencySeconds). Stok di atas 0 membatalkan hitungan.
++/// Hitung mundur ikut jeda TimeManager.IsPaused (minigame, transisi tidur). Saat hitung mundur mulai, TARS memperingatkan
++/// (prioritas Critical) bila TARSSystem ada. Semua angka adalah USULAN, ubah lewat Inspector setelah playtest.
++///
++/// Status kritis (Severity) dipakai efek layar: ada resource di bawah criticalFraction (Water, Energy, oksigen habitat,
++/// stok Food, oksigen suit saat dikenakan, kenyang di bawah ambang bahaya HungerSystem) = ringan;
++/// HP rendah atau kelaparan = berat; hitung mundur darurat = paling berat dan makin cepat mendekati nol.
++///
++/// Saat Game Over: TimeManager.ExternalPause aktif, gerak Player dikunci, Time.timeScale = 0. Retry() memuat ulang scene
++/// (semua stok kembali ke nilai awal Inspector; belum ada SaveSystem).
++/// Komponen ini dibuat otomatis (bersama dua komponen UI-nya) setiap scene dimuat bila belum ada, mirip HabitatOxygenDrain.
++/// </summary>
++public class GameOverManager : MonoBehaviour
++{
++    public static GameOverManager Instance { get; private set; }
++
++    [Header("Hitung mundur darurat (USULAN, ubah lewat Inspector setelah playtest)")]
++    [Tooltip("Detik untuk kembali ke habitat setelah oksigen suit habis di Outdoor.")]
++    [SerializeField, Min(1f)] private float suitEmergencySeconds = 15f;
++    [Tooltip("Detik untuk memulihkan oksigen habitat setelah stoknya 0 (Oxygen Generator butuh Water dan Energy).")]
++    [SerializeField, Min(1f)] private float habitatOxygenEmergencySeconds = 30f;
++
++    [Header("Ambang kritis untuk layar berdetak (USULAN)")]
++    [Tooltip("Resource di bawah proporsi ini dari kapasitas dianggap kritis (0,1 = 10 persen, sama dengan peringatan merah TARS).")]
++    [SerializeField, Range(0f, 1f)] private float criticalFraction = 0.1f;
++    [Tooltip("HP di bawah proporsi ini membuat layar berdetak lebih berat.")]
++    [SerializeField, Range(0f, 1f)] private float healthCriticalFraction = 0.3f;
++
++    [Header("TARS")]
++    [Tooltip("TARS memperingatkan saat hitung mundur darurat mulai (bila TARSSystem ada di scene).")]
++    [SerializeField] private bool announceByTars = true;
++
++    private ResourceManager resources;
++    private SuitSystem suit;
++    private HungerSystem hunger;
++    private HealthSystem health;
++
++    private float suitTimer;
++    private float habitatTimer;
++    private bool suitEmergencyActive;
++    private bool habitatEmergencyActive;
++    private float emergencyGrace; // total detik hitung mundur yang sedang ditampilkan (untuk menghitung urgensi)
++
++    // ---------- Status untuk tampilan ----------
++
++    public bool IsGameOver { get; private set; }
++    public GameOverReason Reason { get; private set; }
++
++    /// <summary>0 = aman; sekitar 0,45 = ada resource kritis; 0,75 sampai 1 = darurat. Dipakai efek layar.</summary>
++    public float Severity { get; private set; }
++
++    /// <summary>True bila ada kondisi darurat yang perlu banner (suit habis di luar, oksigen habitat 0, kelaparan).</summary>
++    public bool HasEmergency { get; private set; }
++
++    public string EmergencyTitle { get; private set; } = "";
++    public string EmergencyHint { get; private set; } = "";
++
++    /// <summary>Sisa detik hitung mundur darurat; -1 bila darurat tanpa hitung mundur (kelaparan).</summary>
++    public float EmergencySecondsLeft { get; private set; } = -1f;
++
++    /// <summary>Dipanggil sekali saat Game Over.</summary>
++    public event Action<GameOverReason> OnGameOver;
++
++    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++    private static void RegisterAutoCreate()
++    {
++        // AfterSceneLoad hanya berjalan sekali per sesi Play; pendengar ini membuat komponen lagi setelah Coba Lagi.
++        SceneManager.sceneLoaded -= OnSceneLoaded;
++        SceneManager.sceneLoaded += OnSceneLoaded;
++        CreateIfMissing();
++    }
++
++    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
++    {
++        CreateIfMissing();
++    }
++
++    private static void CreateIfMissing()
++    {
++        if (ResourceManager.Instance == null) return;
++        if (FindFirstObjectByType<GameOverManager>() != null) return;
++
++        GameObject go = new GameObject("GameOverManager");
++        go.AddComponent<GameOverManager>();
++        go.AddComponent<CriticalScreenEffectUI>();
++        go.AddComponent<GameOverUI>();
++    }
++
++    private void Awake()
++    {
++        if (Instance != null && Instance != this)
++        {
++            Debug.LogWarning("GameOverManager: sudah ada instance lain, objek ini dihapus.", this);
++            Destroy(gameObject);
++            return;
++        }
++
++        Instance = this;
++    }
++
++    private void Start()
++    {
++        resources = ResourceManager.Instance;
++        suit = SuitSystem.Instance;
++        hunger = HungerSystem.Instance;
++        health = HealthSystem.Instance;
++
++        if (resources == null)
++            Debug.LogError("GameOverManager: ResourceManager tidak ada di scene.", this);
++        if (health != null) health.OnDied += HandleHealthDied;
++        else Debug.LogWarning("GameOverManager: HealthSystem tidak ada; Game Over kelaparan tidak aktif. Jalankan menu Mars > Setup Health and HP HUD.", this);
++    }
++
++    private void OnDestroy()
++    {
++        if (health != null) health.OnDied -= HandleHealthDied;
++        if (IsGameOver) Time.timeScale = 1f; // jangan tinggalkan game membeku bila objek ini hilang
++        if (Instance == this) Instance = null;
++    }
++
++    private void Update()
++    {
++        if (IsGameOver || resources == null) return;
++
++        TimeManager time = TimeManager.Instance;
++        bool paused = time != null && time.IsPaused;
++        float dt = Time.deltaTime;
++
++        bool suitEmpty = suit != null && suit.IsEquipped && suit.IsOutdoors &&
++                         resources.Get(ResourceType.SuitOxygen) <= 0f;
++        bool habitatEmpty = resources.Get(ResourceType.HabitatOxygen) <= 0f;
++        bool starving = hunger != null && hunger.IsStarving && health != null && !health.IsDead;
++
++        // Hitungan berhenti saat jeda, dan mulai dari awal bila kondisinya pulih (fair: pemain tidak dihukum dua kali).
++        suitTimer = suitEmpty ? (paused ? suitTimer : suitTimer + dt) : 0f;
++        habitatTimer = habitatEmpty ? (paused ? habitatTimer : habitatTimer + dt) : 0f;
++
++        if (suitEmpty && !suitEmergencyActive) AnnounceSuitEmergency();
++        if (habitatEmpty && !habitatEmergencyActive) AnnounceHabitatEmergency();
++        suitEmergencyActive = suitEmpty;
++        habitatEmergencyActive = habitatEmpty;
++
++        if (suitEmpty && suitTimer >= suitEmergencySeconds)
++        {
++            TriggerGameOver(GameOverReason.SuitOxygen);
++            return;
++        }
++
++        if (habitatEmpty && habitatTimer >= habitatOxygenEmergencySeconds)
++        {
++            TriggerGameOver(GameOverReason.HabitatOxygen);
++            return;
++        }
++
++        UpdateEmergencyState(suitEmpty, habitatEmpty, starving);
++        UpdateSeverity(starving);
++    }
++
++    private void UpdateEmergencyState(bool suitEmpty, bool habitatEmpty, bool starving)
++    {
++        float suitLeft = suitEmpty ? Mathf.Max(0f, suitEmergencySeconds - suitTimer) : float.MaxValue;
++        float habitatLeft = habitatEmpty ? Mathf.Max(0f, habitatOxygenEmergencySeconds - habitatTimer) : float.MaxValue;
++
++        HasEmergency = suitEmpty || habitatEmpty || starving;
++        EmergencySecondsLeft = -1f;
++        emergencyGrace = 0f;
++
++        if (suitEmpty && suitLeft <= habitatLeft)
++        {
++            EmergencyTitle = "OKSIGEN SUIT HABIS";
++            EmergencyHint = "Kembali ke habitat sekarang!";
++            EmergencySecondsLeft = suitLeft;
++            emergencyGrace = suitEmergencySeconds;
++        }
++        else if (habitatEmpty)
++        {
++            EmergencyTitle = "OKSIGEN HABITAT HABIS";
++            EmergencyHint = "Pulihkan Oxygen Generator: butuh Water dan Energy.";
++            EmergencySecondsLeft = habitatLeft;
++            emergencyGrace = habitatOxygenEmergencySeconds;
++        }
++        else if (starving)
++        {
++            EmergencyTitle = "KELAPARAN";
++            EmergencyHint = "HP terus berkurang. Makan kentang sekarang!";
++        }
++        else
++        {
++            EmergencyTitle = "";
++            EmergencyHint = "";
++        }
++    }
++
++    private void UpdateSeverity(bool starving)
++    {
++        float severity = 0f;
++
++        if (AnyResourceCritical()) severity = 0.45f;
++        if (health != null && !health.IsDead && health.Fraction <= healthCriticalFraction) severity = Mathf.Max(severity, 0.75f);
++        if (starving) severity = Mathf.Max(severity, 0.85f);
++
++        // Hitung mundur: makin dekat nol, makin berat dan cepat debarannya.
++        if (EmergencySecondsLeft >= 0f && emergencyGrace > 0f)
++        {
++            float urgency = 1f - Mathf.Clamp01(EmergencySecondsLeft / emergencyGrace);
++            severity = Mathf.Max(severity, 0.75f + 0.25f * urgency);
++        }
++
++        Severity = severity;
++    }
++
++    private bool AnyResourceCritical()
++    {
++        if (IsLow(ResourceType.Water) || IsLow(ResourceType.Energy) ||
++            IsLow(ResourceType.HabitatOxygen) || IsLow(ResourceType.Food)) return true;
++
++        if (suit != null && suit.IsEquipped && IsLow(ResourceType.SuitOxygen)) return true;
++
++        return hunger != null && hunger.Fraction <= hunger.DangerFraction;
++    }
++
++    private bool IsLow(ResourceType type)
++    {
++        float max = resources.GetMax(type);
++        return max > 0f && resources.Get(type) / max <= criticalFraction;
++    }
++
++    private void HandleHealthDied()
++    {
++        TriggerGameOver(GameOverReason.Starvation);
++    }
++
++    // ---------- Peringatan TARS ----------
++
++    private void AnnounceSuitEmergency()
++    {
++        TARSSystem tars = TARSSystem.Instance;
++        if (!announceByTars || tars == null) return;
++
++        tars.Announce("gameover:suit", TARSSystem.Priority.Critical,
++            () => new[]
++            {
++                "Oksigen suit habis. Kembali ke habitat dalam " +
++                Mathf.CeilToInt(Mathf.Max(0f, suitEmergencySeconds - suitTimer)) + " detik."
++            },
++            () => !IsGameOver && suitEmergencyActive);
++    }
++
++    private void AnnounceHabitatEmergency()
++    {
++        TARSSystem tars = TARSSystem.Instance;
++        if (!announceByTars || tars == null) return;
++
++        tars.Announce("gameover:habitat", TARSSystem.Priority.Critical,
++            () => new[]
++            {
++                "Oksigen habitat habis. Pulihkan Oxygen Generator dalam " +
++                Mathf.CeilToInt(Mathf.Max(0f, habitatOxygenEmergencySeconds - habitatTimer)) +
++                " detik. Mesin butuh Water dan Energy."
++            },
++            () => !IsGameOver && habitatEmergencyActive);
++    }
++
++    // ---------- Game Over ----------
++
++    /// <summary>Memicu Game Over. Tidak melakukan apa pun bila sudah Game Over.</summary>
++    public void TriggerGameOver(GameOverReason reason)
++    {
++        if (IsGameOver) return;
++
++        IsGameOver = true;
++        Reason = reason;
++        Severity = 0f;
++        HasEmergency = false;
++
++        TimeManager time = TimeManager.Instance;
++        if (time != null) time.ExternalPause = true;
++
++        PlayerMovement player = FindFirstObjectByType<PlayerMovement>();
++        if (player != null) player.MovementEnabled = false;
++
++        Time.timeScale = 0f;
++
++        Debug.LogWarning("GameOverManager: Game Over (" + reason + ").");
++        OnGameOver?.Invoke(reason);
++    }
++
++    /// <summary>Memuat ulang scene aktif. Semua stok dan status kembali ke nilai awal (SaveSystem belum ada).</summary>
++    public void Retry()
++    {
++        Time.timeScale = 1f;
++        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
++    }
++
++    [ContextMenu("Debug: Game Over kelaparan")]
++    private void DebugStarvation() => TriggerGameOver(GameOverReason.Starvation);
++
++    [ContextMenu("Debug: Game Over oksigen suit")]
++    private void DebugSuit() => TriggerGameOver(GameOverReason.SuitOxygen);
++
++    [ContextMenu("Debug: Game Over oksigen habitat")]
++    private void DebugHabitat() => TriggerGameOver(GameOverReason.HabitatOxygen);
++}
+diff --git a/Assets/Script/Survival/GameOverManager.cs.meta b/Assets/Script/Survival/GameOverManager.cs.meta
+new file mode 100644
+index 00000000..6e979f1b
+--- /dev/null
++++ b/Assets/Script/Survival/GameOverManager.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 49432eeabd034ba58249b068f4570938
+\ No newline at end of file
+diff --git a/Assets/Script/Survival/HabitatOxygenDrain.cs b/Assets/Script/Survival/HabitatOxygenDrain.cs
+index c2622868..83984477 100644
+--- a/Assets/Script/Survival/HabitatOxygenDrain.cs
++++ b/Assets/Script/Survival/HabitatOxygenDrain.cs
+@@ -1,5 +1,6 @@
+ using System;
+ using UnityEngine;
++using UnityEngine.SceneManagement;
+ 
+ /// <summary>
+ /// Konsumsi oksigen habitat (pemain "bernapas"). Stok HabitatOxygen berkurang pelan selama waktu gameplay
+@@ -8,7 +9,7 @@ using UnityEngine;
+ /// REVISI GDD (disetujui developer 2026-11-16): GDD v1.2 hanya melarang pengurangan pasif untuk Water dan Energy,
+ /// dan tidak mendefinisikan penyebab oksigen habitat berkurang. Angka laju di bawah adalah USULAN.
+ /// Berkurang per tick (bukan tiap frame) agar HUD tidak menulis ulang teks tiap frame.
+-/// Bila stok mencapai 0, event OnHabitatOxygenDepleted dipicu sekali (hanya log). Game Over (13.2.3) belum dibuat.
++/// Bila stok mencapai 0, event OnHabitatOxygenDepleted dipicu sekali. Game Over (13.2.3) dikerjakan GameOverManager (hitung mundur saat stok 0).
+ /// Hanya logika; tampilan lewat HudUI yang membaca ResourceManager.
+ /// Komponen ini dibuat otomatis saat game mulai bila belum ada di scene; boleh juga dipasang manual pada satu GameObject.
+ /// </summary>
+@@ -29,10 +30,24 @@ public class HabitatOxygenDrain : MonoBehaviour
+     /// <summary>Laju konsumsi saat ini (unit per detik).</summary>
+     public float DrainPerSecond => drainPerSecond;
+ 
+-    /// <summary>Dipanggil sekali ketika stok oksigen habitat mencapai 0 (Game Over belum dibuat).</summary>
++    /// <summary>Dipanggil sekali ketika stok oksigen habitat mencapai 0.</summary>
+     public event Action OnHabitatOxygenDepleted;
+ 
+     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++    private static void RegisterAutoCreate()
++    {
++        // AfterSceneLoad hanya berjalan sekali per sesi Play. Tanpa pendengar ini, komponen tidak dibuat lagi
++        // setelah scene dimuat ulang (tombol Coba Lagi di layar Game Over).
++        SceneManager.sceneLoaded -= OnSceneLoaded;
++        SceneManager.sceneLoaded += OnSceneLoaded;
++        CreateIfMissing();
++    }
++
++    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
++    {
++        CreateIfMissing();
++    }
++
+     private static void CreateIfMissing()
+     {
+         if (ResourceManager.Instance == null) return;
+@@ -93,7 +108,7 @@ public class HabitatOxygenDrain : MonoBehaviour
+         if (depletedReported) return;
+ 
+         depletedReported = true;
+-        Debug.LogWarning("HabitatOxygenDrain: oksigen habitat habis. (Game Over belum dibuat.)");
++        Debug.LogWarning("HabitatOxygenDrain: oksigen habitat habis. GameOverManager memulai hitung mundur.");
+         OnHabitatOxygenDepleted?.Invoke();
+     }
+ }
+diff --git a/Assets/Script/Survival/HealthSystem.cs b/Assets/Script/Survival/HealthSystem.cs
+index d2d58f83..7514484b 100644
+--- a/Assets/Script/Survival/HealthSystem.cs
++++ b/Assets/Script/Survival/HealthSystem.cs
+@@ -7,7 +7,7 @@ using UnityEngine;
+ /// Sebaliknya, selama kenyang di atas regenAboveFraction (80 persen), HP pulih bertahap: regenAmount tiap
+ /// regenInterval detik sampai penuh. HP yang sudah 0 tidak pulih lagi.
+ /// Ikut jeda TimeManager.IsPaused, seperti HungerSystem.
+-/// Game Over belum dibuat; yang ada baru event OnDied (hanya log), seperti HungerSystem.OnStarvationFailure.
++/// OnDied memicu Game Over lewat GameOverManager (HP 0 = Game Over kelaparan).
+ /// Hanya logika; tampilan ada di HudUI.
+ /// </summary>
+ public class HealthSystem : MonoBehaviour
+@@ -43,7 +43,7 @@ public class HealthSystem : MonoBehaviour
+     /// <summary>Dipanggil setiap HP berubah: (nilai baru, maksimum).</summary>
+     public event Action<float, float> OnHealthChanged;
+ 
+-    /// <summary>Dipanggil sekali ketika HP mencapai 0 (Game Over belum dibuat).</summary>
++    /// <summary>Dipanggil sekali ketika HP mencapai 0 (didengar GameOverManager).</summary>
+     public event Action OnDied;
+ 
+     private void Awake()
+@@ -131,7 +131,7 @@ public class HealthSystem : MonoBehaviour
+         if (Health <= 0f && !deathReported)
+         {
+             deathReported = true;
+-            Debug.LogWarning("HealthSystem: HP habis. (Game Over belum dibuat.)");
++            Debug.LogWarning("HealthSystem: HP habis.");
+             OnDied?.Invoke();
+         }
+         return lost;
+diff --git a/Assets/Script/UI/CriticalScreenEffectUI.cs b/Assets/Script/UI/CriticalScreenEffectUI.cs
+new file mode 100644
+index 00000000..ef9c23c2
+--- /dev/null
++++ b/Assets/Script/UI/CriticalScreenEffectUI.cs
+@@ -0,0 +1,234 @@
++using UnityEngine;
++using UnityEngine.UI;
++
++/// <summary>
++/// Efek layar saat kondisi kritis (USULAN, permintaan developer): tepi layar (terutama kiri dan kanan) berubah menjadi
++/// gradasi merah dan berdetak seperti jantung ("lub-dub") layaknya terkena damage. Makin parah kondisinya
++/// (GameOverManager.Severity), makin pekat dan makin cepat debarannya. Selain itu, saat ada kondisi darurat
++/// (oksigen suit habis di luar, oksigen habitat 0, kelaparan) muncul banner kecil di bawah timer berisi judul, saran
++/// singkat, dan angka hitung mundur sebelum Game Over.
++/// Hanya tampilan: semua keputusan ada di GameOverManager. UI dibuat lewat kode (tanpa edit scene) di dua Canvas overlay:
++/// gradasi merah di BAWAH HUD (sortingOrder negatif, agar HUD tetap terbaca) dan banner di ATAS HUD.
++/// Warna dari MarsUITheme. Gradasi adalah tekstur kecil yang dibuat saat Awake (tanpa aset gambar).
++/// Memakai Time.unscaledDeltaTime agar tetap hidup walau Time.timeScale berubah.
++/// </summary>
++public class CriticalScreenEffectUI : MonoBehaviour
++{
++    [Header("Urutan gambar (USULAN)")]
++    [Tooltip("Negatif = digambar di bawah HUD (Canvas utama berurutan 0).")]
++    [SerializeField] private int vignetteSortingOrder = -10;
++    [SerializeField] private int bannerSortingOrder = 50;
++
++    [Header("Debaran (USULAN)")]
++    [Tooltip("Detik per detak pada kondisi paling ringan dan paling berat.")]
++    [SerializeField, Min(0.2f)] private float slowestCycleSeconds = 1.3f;
++    [SerializeField, Min(0.2f)] private float fastestCycleSeconds = 0.65f;
++    [Tooltip("Kecerahan merah di antara detak (ringan, berat).")]
++    [SerializeField] private Vector2 restAlpha = new Vector2(0.18f, 0.45f);
++    [Tooltip("Tambahan kecerahan saat detak puncak (ringan, berat).")]
++    [SerializeField] private Vector2 beatAlpha = new Vector2(0.30f, 0.50f);
++
++    private const int TextureSize = 256;
++    private const float RestScale = 1.06f; // gradasi sedikit lebih lebar saat diam, menyempit saat berdetak
++    private const float BannerTop = 150f;
++
++    private GameOverManager manager;
++    private Texture2D vignetteTexture;
++    private Sprite vignetteSprite;
++    private Canvas vignetteCanvas;
++    private RectTransform vignetteRect;
++    private Image vignetteImage;
++
++    private GameObject bannerRoot;
++    private Text bannerTitle;
++    private Text bannerCount;
++    private Text bannerHint;
++    private Font font;
++
++    private float presence;   // 0..1: efek muncul/menghilang halus
++    private float severity;   // 0..1: dihaluskan agar kecepatan debar tidak melompat
++    private float phase;      // 0..1: posisi dalam satu siklus detak
++
++    private void Awake()
++    {
++        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
++        BuildVignette();
++        BuildBanner();
++        vignetteCanvas.gameObject.SetActive(false);
++        bannerRoot.SetActive(false);
++    }
++
++    private void Start()
++    {
++        manager = GameOverManager.Instance;
++        if (manager == null)
++        {
++            Debug.LogWarning("CriticalScreenEffectUI: GameOverManager tidak ditemukan; efek tidak aktif.", this);
++            enabled = false;
++        }
++    }
++
++    private void OnDestroy()
++    {
++        if (vignetteSprite != null) Destroy(vignetteSprite);
++        if (vignetteTexture != null) Destroy(vignetteTexture);
++        if (vignetteCanvas != null) Destroy(vignetteCanvas.gameObject);
++        if (bannerRoot != null && bannerRoot.transform.parent != null) Destroy(bannerRoot.transform.parent.gameObject);
++    }
++
++    private void Update()
++    {
++        float dt = Time.unscaledDeltaTime;
++        float targetSeverity = manager.IsGameOver ? 0f : manager.Severity;
++
++        presence = Mathf.MoveTowards(presence, targetSeverity > 0f ? 1f : 0f, dt * (targetSeverity > 0f ? 3f : 1.5f));
++        if (targetSeverity > 0f) severity = Mathf.MoveTowards(severity, targetSeverity, dt);
++
++        bool vignetteVisible = presence > 0.001f;
++        if (vignetteCanvas.gameObject.activeSelf != vignetteVisible) vignetteCanvas.gameObject.SetActive(vignetteVisible);
++
++        float heart = 0f;
++        if (vignetteVisible)
++        {
++            float cycle = Mathf.Lerp(slowestCycleSeconds, fastestCycleSeconds, severity);
++            phase = (phase + dt / cycle) % 1f;
++            heart = HeartBeat(phase);
++
++            float alpha = Mathf.Lerp(restAlpha.x, restAlpha.y, severity) + Mathf.Lerp(beatAlpha.x, beatAlpha.y, severity) * heart;
++            Color c = MarsUITheme.Danger;
++            vignetteImage.color = new Color(c.r, c.g, c.b, Mathf.Clamp01(alpha * presence));
++            vignetteRect.localScale = Vector3.one * Mathf.Lerp(RestScale, 1f, heart);
++        }
++
++        UpdateBanner(heart);
++    }
++
++    private void UpdateBanner(float heart)
++    {
++        bool show = !manager.IsGameOver && manager.HasEmergency;
++        if (bannerRoot.activeSelf != show) bannerRoot.SetActive(show);
++        if (!show) return;
++
++        bannerTitle.text = manager.EmergencyTitle;
++        bannerHint.text = manager.EmergencyHint;
++
++        float left = manager.EmergencySecondsLeft;
++        bannerCount.text = left >= 0f ? Mathf.CeilToInt(left).ToString() : "";
++        bannerCount.transform.localScale = Vector3.one * (1f + 0.15f * heart);
++        bannerTitle.color = Color.Lerp(MarsUITheme.Bad, MarsUITheme.TextPrimary, heart * 0.6f);
++    }
++
++    /// <summary>Bentuk detak "lub-dub": dua gundukan per siklus, yang kedua lebih kecil.</summary>
++    private static float HeartBeat(float p)
++    {
++        float lub = Bump(p, 0.15f, 0.06f);
++        float dub = 0.7f * Bump(p, 0.38f, 0.06f);
++        return Mathf.Max(lub, dub);
++    }
++
++    private static float Bump(float p, float center, float width)
++    {
++        float d = (p - center) / width;
++        return Mathf.Exp(-d * d);
++    }
++
++    // ---------- Pembuatan UI ----------
++
++    private void BuildVignette()
++    {
++        vignetteTexture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, false)
++        {
++            wrapMode = TextureWrapMode.Clamp,
++            filterMode = FilterMode.Bilinear
++        };
++
++        Color32[] pixels = new Color32[TextureSize * TextureSize];
++        for (int y = 0; y < TextureSize; y++)
++        {
++            float ny = (y + 0.5f) / TextureSize * 2f - 1f;
++            for (int x = 0; x < TextureSize; x++)
++            {
++                float nx = (x + 0.5f) / TextureSize * 2f - 1f;
++
++                // Jarak dari tengah; sumbu vertikal dilemahkan sehingga sisi kiri dan kanan paling merah.
++                float d = Mathf.Sqrt(nx * nx + 0.6f * ny * ny);
++                float t = Mathf.Clamp01(Mathf.InverseLerp(0.45f, 1.15f, d));
++                float a = t * t * (3f - 2f * t);
++
++                pixels[y * TextureSize + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
++            }
++        }
++
++        vignetteTexture.SetPixels32(pixels);
++        vignetteTexture.Apply(false, true);
++        vignetteSprite = Sprite.Create(vignetteTexture, new Rect(0f, 0f, TextureSize, TextureSize), new Vector2(0.5f, 0.5f), 100f);
++
++        vignetteCanvas = MarsUITheme.CreateOverlayCanvas("CriticalVignetteCanvas", transform, vignetteSortingOrder, false);
++
++        GameObject go = new GameObject("Vignette", typeof(RectTransform), typeof(Image));
++        go.transform.SetParent(vignetteCanvas.transform, false);
++
++        vignetteRect = go.GetComponent<RectTransform>();
++        vignetteRect.anchorMin = Vector2.zero;
++        vignetteRect.anchorMax = Vector2.one;
++        vignetteRect.offsetMin = Vector2.zero;
++        vignetteRect.offsetMax = Vector2.zero;
++
++        vignetteImage = go.GetComponent<Image>();
++        vignetteImage.sprite = vignetteSprite;
++        vignetteImage.color = new Color(1f, 1f, 1f, 0f);
++        vignetteImage.raycastTarget = false;
++    }
++
++    private void BuildBanner()
++    {
++        Canvas canvas = MarsUITheme.CreateOverlayCanvas("CriticalBannerCanvas", transform, bannerSortingOrder, false);
++
++        bannerRoot = new GameObject("EmergencyBanner", typeof(RectTransform), typeof(Image));
++        bannerRoot.transform.SetParent(canvas.transform, false);
++
++        RectTransform rect = bannerRoot.GetComponent<RectTransform>();
++        rect.anchorMin = new Vector2(0.5f, 1f);
++        rect.anchorMax = new Vector2(0.5f, 1f);
++        rect.pivot = new Vector2(0.5f, 1f);
++        rect.anchoredPosition = new Vector2(0f, -BannerTop);
++        rect.sizeDelta = new Vector2(720f, 190f);
++
++        Image background = bannerRoot.GetComponent<Image>();
++        background.color = MarsUITheme.PanelDeep;
++        background.raycastTarget = false;
++
++        Outline outline = bannerRoot.AddComponent<Outline>();
++        outline.effectColor = MarsUITheme.Danger;
++        outline.effectDistance = new Vector2(4f, -4f);
++        outline.useGraphicAlpha = false;
++
++        bannerTitle = CreateText("Title", bannerRoot.transform, 34, FontStyle.Bold, MarsUITheme.Bad, new Vector2(0f, -10f), 46f);
++        bannerCount = CreateText("Count", bannerRoot.transform, 72, FontStyle.Bold, MarsUITheme.TextPrimary, new Vector2(0f, -58f), 80f);
++        bannerHint = CreateText("Hint", bannerRoot.transform, 26, FontStyle.Normal, MarsUITheme.TextMuted, new Vector2(0f, -144f), 36f);
++    }
++
++    private Text CreateText(string name, Transform parent, int size, FontStyle style, Color color, Vector2 topOffset, float height)
++    {
++        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
++        go.transform.SetParent(parent, false);
++
++        RectTransform rect = go.GetComponent<RectTransform>();
++        rect.anchorMin = new Vector2(0f, 1f);
++        rect.anchorMax = new Vector2(1f, 1f);
++        rect.pivot = new Vector2(0.5f, 1f);
++        rect.anchoredPosition = topOffset;
++        rect.sizeDelta = new Vector2(-24f, height);
++
++        Text text = go.GetComponent<Text>();
++        text.font = font;
++        text.fontSize = size;
++        text.fontStyle = style;
++        text.color = color;
++        text.alignment = TextAnchor.MiddleCenter;
++        text.horizontalOverflow = HorizontalWrapMode.Wrap;
++        text.verticalOverflow = VerticalWrapMode.Overflow;
++        text.raycastTarget = false;
++        return text;
++    }
++}
+diff --git a/Assets/Script/UI/CriticalScreenEffectUI.cs.meta b/Assets/Script/UI/CriticalScreenEffectUI.cs.meta
+new file mode 100644
+index 00000000..76766c47
+--- /dev/null
++++ b/Assets/Script/UI/CriticalScreenEffectUI.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: a942b77518a24360bfa0589e70d8cb39
+\ No newline at end of file
+diff --git a/Assets/Script/UI/GameOverUI.cs b/Assets/Script/UI/GameOverUI.cs
+new file mode 100644
+index 00000000..9b06086c
+--- /dev/null
++++ b/Assets/Script/UI/GameOverUI.cs
+@@ -0,0 +1,254 @@
++using UnityEngine;
++using UnityEngine.EventSystems;
++using UnityEngine.UI;
++
++/// <summary>
++/// Layar Game Over (GDD 13.2) bergaya UI standar MARS: LAST HARVEST (MarsUITheme): latar gelap hangat, panel cokelat
++/// tanah berbingkai karat dengan garis merah di atas, judul merah bata, alasan dalam oranye debu, dan tombol merah bata.
++/// Isi: judul, penyebab, penjelasan singkat, "Bertahan sampai Hari X dari Y", saran, dan tombol COBA LAGI (tombol R
++/// atau Enter) serta KELUAR (tidak ditampilkan di WebGL). Belum ada Main Menu, jadi COBA LAGI memuat ulang scene.
++/// Hanya tampilan dan input: keputusan Game Over ada di GameOverManager. UI dibuat lewat kode (tanpa edit scene) di
++/// Canvas overlay sendiri (sortingOrder 1000, di atas semua UI lain). Memakai Time.unscaledDeltaTime karena
++/// Time.timeScale = 0 saat Game Over. Teks adalah USULAN, ditulis AI; perlu ditinjau developer.
++/// </summary>
++public class GameOverUI : MonoBehaviour
++{
++    [SerializeField] private int sortingOrder = 1000;
++    [SerializeField, Min(0.1f)] private float fadeSeconds = 0.9f;
++    [Tooltip("Tombol dan R/Enter diabaikan selama detik ini agar tombol yang sedang ditekan saat mati tidak langsung mengulang.")]
++    [SerializeField, Min(0f)] private float inputDelaySeconds = 1.2f;
++
++    private GameOverManager manager;
++    private Canvas canvas;
++    private CanvasGroup group;
++    private Text reasonText;
++    private Text detailText;
++    private Text statsText;
++    private Text hintText;
++    private Button retryButton;
++    private Button quitButton;
++    private Font font;
++
++    private bool showing;
++    private float shownAt;
++
++    private void Awake()
++    {
++        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
++        Build();
++        canvas.gameObject.SetActive(false);
++    }
++
++    private void Start()
++    {
++        manager = GameOverManager.Instance;
++        if (manager == null)
++        {
++            Debug.LogWarning("GameOverUI: GameOverManager tidak ditemukan; layar Game Over tidak aktif.", this);
++            enabled = false;
++            return;
++        }
++
++        manager.OnGameOver += Show;
++    }
++
++    private void OnDestroy()
++    {
++        if (manager != null) manager.OnGameOver -= Show;
++        if (canvas != null) Destroy(canvas.gameObject);
++    }
++
++    private void Update()
++    {
++        if (!showing) return;
++
++        float elapsed = Time.unscaledTime - shownAt;
++        group.alpha = Mathf.Clamp01(elapsed / fadeSeconds);
++
++        bool inputReady = elapsed >= inputDelaySeconds;
++        retryButton.interactable = inputReady;
++        if (quitButton != null) quitButton.interactable = inputReady;
++
++        if (inputReady && (Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
++            manager.Retry();
++    }
++
++    private void Show(GameOverReason reason)
++    {
++        EnsureEventSystem();
++
++        TimeManager time = TimeManager.Instance;
++        int day = time != null ? time.CurrentDay : 1;
++        int total = time != null ? time.TotalDays : 7;
++
++        switch (reason)
++        {
++            case GameOverReason.Starvation:
++                reasonText.text = "KELAPARAN";
++                detailText.text = "Persediaan makanan tidak cukup. Tubuh Anda tidak sanggup bertahan lebih lama.";
++                hintText.text = "Saran: panen kentang lebih awal dan makan sebelum kenyang habis.";
++                break;
++            case GameOverReason.SuitOxygen:
++                reasonText.text = "OKSIGEN SUIT HABIS";
++                detailText.text = "Tabung suit kosong di permukaan Mars dan Anda tidak sempat kembali ke habitat.";
++                hintText.text = "Saran: kembali ke habitat saat TARS memperingatkan sisa oksigen suit 30 persen.";
++                break;
++            default:
++                reasonText.text = "OKSIGEN HABITAT HABIS";
++                detailText.text = "Stok oksigen habitat terkuras sebelum Oxygen Generator sempat memulihkannya.";
++                hintText.text = "Saran: jaga Water dan Energy agar Oxygen Generator tetap bekerja.";
++                break;
++        }
++
++        statsText.text = "Anda bertahan sampai Hari " + day + " dari " + total + ".";
++
++        group.alpha = 0f;
++        canvas.gameObject.SetActive(true);
++        shownAt = Time.unscaledTime;
++        showing = true;
++    }
++
++    private static void EnsureEventSystem()
++    {
++        if (EventSystem.current != null || FindFirstObjectByType<EventSystem>() != null) return;
++
++        new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
++    }
++
++    // ---------- Pembuatan UI ----------
++
++    private void Build()
++    {
++        canvas = MarsUITheme.CreateOverlayCanvas("GameOverCanvas", transform, sortingOrder, true);
++        group = canvas.gameObject.AddComponent<CanvasGroup>();
++
++        // Peredup layar penuh; menahan klik ke UI di belakangnya.
++        GameObject dim = CreateBlock("Dim", canvas.transform, new Color(MarsUITheme.PanelDeep.r, MarsUITheme.PanelDeep.g, MarsUITheme.PanelDeep.b, 0.92f));
++        Stretch(dim.GetComponent<RectTransform>());
++        dim.GetComponent<Image>().raycastTarget = true;
++
++        GameObject panel = CreateBlock("Panel", canvas.transform, new Color(MarsUITheme.Panel.r, MarsUITheme.Panel.g, MarsUITheme.Panel.b, 1f));
++        RectTransform panelRect = panel.GetComponent<RectTransform>();
++        panelRect.anchorMin = panelRect.anchorMax = panelRect.pivot = new Vector2(0.5f, 0.5f);
++        panelRect.sizeDelta = new Vector2(900f, 680f);
++        MarsUITheme.AddBorder(panel, 4f);
++
++        GameObject stripe = CreateBlock("Stripe", panel.transform, MarsUITheme.Danger);
++        RectTransform stripeRect = stripe.GetComponent<RectTransform>();
++        stripeRect.anchorMin = new Vector2(0f, 1f);
++        stripeRect.anchorMax = new Vector2(1f, 1f);
++        stripeRect.pivot = new Vector2(0.5f, 1f);
++        stripeRect.anchoredPosition = Vector2.zero;
++        stripeRect.sizeDelta = new Vector2(0f, 16f);
++
++        CreateText("Title", panel.transform, "GAME OVER", 100, FontStyle.Bold, MarsUITheme.Bad, -50f, 120f);
++        reasonText = CreateText("Reason", panel.transform, "", 46, FontStyle.Bold, MarsUITheme.Accent, -180f, 60f);
++        detailText = CreateText("Detail", panel.transform, "", 32, FontStyle.Normal, MarsUITheme.TextPrimary, -260f, 120f);
++
++        GameObject divider = CreateBlock("Divider", panel.transform, MarsUITheme.Border);
++        RectTransform dividerRect = divider.GetComponent<RectTransform>();
++        dividerRect.anchorMin = dividerRect.anchorMax = dividerRect.pivot = new Vector2(0.5f, 1f);
++        dividerRect.anchoredPosition = new Vector2(0f, -405f);
++        dividerRect.sizeDelta = new Vector2(780f, 3f);
++
++        statsText = CreateText("Stats", panel.transform, "", 30, FontStyle.Normal, MarsUITheme.TextMuted, -425f, 46f);
++        hintText = CreateText("Hint", panel.transform, "", 28, FontStyle.Normal, MarsUITheme.Warn, -480f, 90f);
++
++        bool showQuit = true;
++#if UNITY_WEBGL && !UNITY_EDITOR
++        showQuit = false; // WebGL tidak bisa menutup tab dari game
++#endif
++        retryButton = CreateButton("RetryButton", panel.transform, "COBA LAGI  [R]", showQuit ? -170f : 0f, 360f);
++        retryButton.onClick.AddListener(() => { if (manager != null) manager.Retry(); });
++
++        if (showQuit)
++        {
++            quitButton = CreateButton("QuitButton", panel.transform, "KELUAR", 220f, 260f);
++            quitButton.onClick.AddListener(QuitGame);
++        }
++    }
++
++    private static void QuitGame()
++    {
++#if UNITY_EDITOR
++        UnityEditor.EditorApplication.isPlaying = false;
++#else
++        Application.Quit();
++#endif
++    }
++
++    private static GameObject CreateBlock(string name, Transform parent, Color color)
++    {
++        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
++        go.transform.SetParent(parent, false);
++        Image image = go.GetComponent<Image>();
++        image.color = color;
++        image.raycastTarget = false;
++        return go;
++    }
++
++    private static void Stretch(RectTransform rect)
++    {
++        rect.anchorMin = Vector2.zero;
++        rect.anchorMax = Vector2.one;
++        rect.offsetMin = Vector2.zero;
++        rect.offsetMax = Vector2.zero;
++    }
++
++    private Text CreateText(string name, Transform parent, string content, int size, FontStyle style, Color color, float topY, float height)
++    {
++        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
++        go.transform.SetParent(parent, false);
++
++        RectTransform rect = go.GetComponent<RectTransform>();
++        rect.anchorMin = new Vector2(0f, 1f);
++        rect.anchorMax = new Vector2(1f, 1f);
++        rect.pivot = new Vector2(0.5f, 1f);
++        rect.anchoredPosition = new Vector2(0f, topY);
++        rect.sizeDelta = new Vector2(-100f, height);
++
++        Text text = go.GetComponent<Text>();
++        text.font = font;
++        text.fontSize = size;
++        text.fontStyle = style;
++        text.color = color;
++        text.text = content;
++        text.alignment = TextAnchor.UpperCenter;
++        text.horizontalOverflow = HorizontalWrapMode.Wrap;
++        text.verticalOverflow = VerticalWrapMode.Overflow;
++        text.raycastTarget = false;
++        return text;
++    }
++
++    private Button CreateButton(string name, Transform parent, string label, float centerX, float width)
++    {
++        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
++        go.transform.SetParent(parent, false);
++
++        RectTransform rect = go.GetComponent<RectTransform>();
++        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
++        rect.pivot = new Vector2(0.5f, 0f);
++        rect.anchoredPosition = new Vector2(centerX, 50f);
++        rect.sizeDelta = new Vector2(width, 90f);
++
++        Image image = go.GetComponent<Image>();
++        Button button = go.GetComponent<Button>();
++        button.targetGraphic = image;
++        MarsUITheme.StyleButton(button, image);
++        MarsUITheme.AddBorder(go, 3f);
++
++        GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
++        labelObject.transform.SetParent(go.transform, false);
++        Stretch(labelObject.GetComponent<RectTransform>());
++
++        Text text = labelObject.GetComponent<Text>();
++        text.font = font;
++        text.fontSize = 36;
++        text.fontStyle = FontStyle.Bold;
++        text.color = MarsUITheme.TextPrimary;
++        text.text = label;
++        text.alignment = TextAnchor.MiddleCenter;
++        text.raycastTarget = false;
++        return button;
++    }
++}
+diff --git a/Assets/Script/UI/GameOverUI.cs.meta b/Assets/Script/UI/GameOverUI.cs.meta
+new file mode 100644
+index 00000000..7c619e74
+--- /dev/null
++++ b/Assets/Script/UI/GameOverUI.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 839d17d6738445feae8c57b867c03133
+\ No newline at end of file
+diff --git a/Assets/Script/UI/MarsUITheme.cs b/Assets/Script/UI/MarsUITheme.cs
+index c1a975f1..4bc88d24 100644
+--- a/Assets/Script/UI/MarsUITheme.cs
++++ b/Assets/Script/UI/MarsUITheme.cs
+@@ -33,6 +33,7 @@ public static class MarsUITheme
+     public static readonly Color Good = Hex(0x7FA650);               // hijau kentang
+     public static readonly Color Warn = Hex(0xE0B341);               // kuning mustard
+     public static readonly Color Bad = Hex(0xE0533C);                // merah bata terang
++    public static readonly Color Danger = Hex(0xB3261A);             // merah darah: gradasi layar kritis dan layar Game Over
+ 
+     // ---------- Teks melayang di dunia (di atas tanah Mars merah-oranye, jadi lebih terang) ----------
+     public static readonly Color Gain = Hex(0xA6D17A);
+@@ -57,6 +58,28 @@ public static class MarsUITheme
+         return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, alpha);
+     }
+ 
++    /// <summary>
++    /// Membuat Canvas overlay layar penuh (skala 1920x1080 seperti Canvas utama) sebagai anak parent.
++    /// sortingOrder lebih kecil digambar lebih dulu (di bawah). Dipakai efek layar kritis dan layar Game Over.
++    /// </summary>
++    public static Canvas CreateOverlayCanvas(string name, Transform parent, int sortingOrder, bool interactive)
++    {
++        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
++        go.transform.SetParent(parent, false);
++
++        Canvas canvas = go.GetComponent<Canvas>();
++        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
++        canvas.sortingOrder = sortingOrder;
++
++        CanvasScaler scaler = go.GetComponent<CanvasScaler>();
++        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
++        scaler.referenceResolution = new Vector2(1920f, 1080f);
++        scaler.matchWidthOrHeight = 0.5f;
++
++        if (interactive) go.AddComponent<GraphicRaycaster>();
++        return canvas;
++    }
++
+     /// <summary>Menambah garis tepi gaya standar pada objek yang punya Graphic (mis. Image).</summary>
+     public static void AddBorder(GameObject target, float thickness)
+     {
