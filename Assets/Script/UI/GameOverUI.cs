@@ -133,15 +133,18 @@ public class GameOverUI : MonoBehaviour
         RectTransform panelRect = panel.GetComponent<RectTransform>();
         panelRect.anchorMin = panelRect.anchorMax = panelRect.pivot = new Vector2(0.5f, 0.5f);
         panelRect.sizeDelta = new Vector2(900f, 680f);
-        MarsUITheme.AddBorder(panel, 4f);
+        bool skinned = MarsUISkin.TryStyleFrame(panel.GetComponent<Image>());
+        if (!skinned) MarsUITheme.AddBorder(panel, 4f);
 
         GameObject stripe = CreateBlock("Stripe", panel.transform, MarsUITheme.Danger);
         RectTransform stripeRect = stripe.GetComponent<RectTransform>();
         stripeRect.anchorMin = new Vector2(0f, 1f);
         stripeRect.anchorMax = new Vector2(1f, 1f);
         stripeRect.pivot = new Vector2(0.5f, 1f);
-        stripeRect.anchoredPosition = Vector2.zero;
-        stripeRect.sizeDelta = new Vector2(0f, 16f);
+        // Mode skin: garis merah dimasukkan sebesar border bingkai (4 px x skala seni) supaya tidak menimpa bingkai.
+        float stripeInset = skinned ? 4f * MarsUISkin.UiScale : 0f;
+        stripeRect.anchoredPosition = new Vector2(0f, -stripeInset);
+        stripeRect.sizeDelta = new Vector2(-stripeInset * 2f, 16f);
 
         CreateText("Title", panel.transform, "GAME OVER", 100, FontStyle.Bold, MarsUITheme.Bad, -50f, 120f);
         reasonText = CreateText("Reason", panel.transform, "", 46, FontStyle.Bold, MarsUITheme.Accent, -180f, 60f);
@@ -160,12 +163,12 @@ public class GameOverUI : MonoBehaviour
 #if UNITY_WEBGL && !UNITY_EDITOR
         showQuit = false; // WebGL tidak bisa menutup tab dari game
 #endif
-        retryButton = CreateButton("RetryButton", panel.transform, "COBA LAGI  [R]", showQuit ? -170f : 0f, 360f);
+        retryButton = CreateButton("RetryButton", panel.transform, "COBA LAGI  [R]", MarsUISkin.Play, showQuit ? -170f : 0f, 360f);
         retryButton.onClick.AddListener(() => { if (manager != null) manager.Retry(); });
 
         if (showQuit)
         {
-            quitButton = CreateButton("QuitButton", panel.transform, "KELUAR", 220f, 260f);
+            quitButton = CreateButton("QuitButton", panel.transform, "KELUAR", MarsUISkin.Close, 220f, 260f);
             quitButton.onClick.AddListener(QuitGame);
         }
     }
@@ -222,7 +225,8 @@ public class GameOverUI : MonoBehaviour
         return text;
     }
 
-    private Button CreateButton(string name, Transform parent, string label, float centerX, float width)
+    // Mode skin: bingkai sprite, ikon pixel di kiri (COBA LAGI = play, KELUAR = cross), label di kanan ikon.
+    private Button CreateButton(string name, Transform parent, string label, Sprite icon, float centerX, float width)
     {
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
         go.transform.SetParent(parent, false);
@@ -236,16 +240,24 @@ public class GameOverUI : MonoBehaviour
         Image image = go.GetComponent<Image>();
         Button button = go.GetComponent<Button>();
         button.targetGraphic = image;
-        MarsUITheme.StyleButton(button, image);
-        MarsUITheme.AddBorder(go, 3f);
+        bool skinned = MarsUISkin.StyleButton(button, image); // tanpa skin: gaya polos lama
+        if (!skinned) MarsUITheme.AddBorder(go, 3f);
 
         GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
         labelObject.transform.SetParent(go.transform, false);
-        Stretch(labelObject.GetComponent<RectTransform>());
+        RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+        Stretch(labelRect);
+
+        bool withIcon = skinned && icon != null;
+        if (withIcon)
+        {
+            labelRect.offsetMin = new Vector2(72f, 0f);
+            MarsUISkin.AddIcon(go.transform, "Icon", icon, new Vector2(-width / 2f + 52f, 0f), 44f, MarsUITheme.TextPrimary);
+        }
 
         Text text = labelObject.GetComponent<Text>();
         text.font = font;
-        text.fontSize = 36;
+        text.fontSize = withIcon ? 32 : 36;
         text.fontStyle = FontStyle.Bold;
         text.color = MarsUITheme.TextPrimary;
         text.text = label;

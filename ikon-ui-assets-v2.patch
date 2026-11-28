@@ -1,0 +1,1304 @@
+diff --git a/AI_CONTEXT/05_SCENES_ASSETS.md b/AI_CONTEXT/05_SCENES_ASSETS.md
+index f042aff5..3be550a9 100644
+--- a/AI_CONTEXT/05_SCENES_ASSETS.md
++++ b/AI_CONTEXT/05_SCENES_ASSETS.md
+@@ -77,6 +77,8 @@ Scene lain di repo (`URP2DSceneTemplate`, demo asset pack `COPY SPRIGHT`) bukan
+ | `Assets/Editor/MarsObjectsSetup.cs` | Menu Editor `Mars > Setup Interactive Objects`: membuat 7 objek interaktif placeholder + `SolarPanel` + panel Ice di HUD |
+ | `Assets/Welcome/Welcome2DScript.cs` | Bawaan template Unity; bukan bagian game |
+ | `Assets/Script/UI/FloatingPopupManager.cs` | Popup mengambang ikon + teks di dunia game (SpriteRenderer + TextMesh, pool, ikon pixel 8x8 bawaan lewat kode); API statis `ShowAmount`, `Show`, `AnchorAbove`, `CreateWorldLabel` (label tetap untuk `FarmingPlot`); enum `PopupIcon` di file yang sama. Satu instance di scene |
++| `Assets/Script/UI/MarsUISkin.cs` | Kumpulan sprite UI (bingkai 9-slice, bar, ikon item/resource/tombol) dibaca lewat `Resources.Load`; tanpa asetnya UI memakai tampilan polos lama. Hanya tampilan. |
++| `Assets/Editor/MarsUISkinSetup.cs` | Menu `Mars > Setup UI Skin (Assets Sprites)`: membuat dan mengisi `Assets/Resources/MarsUISkin.asset` (hanya slot kosong). Ikon Es opsional: `Assets/UI/MarsUI/icons/icon_ice.png`. |
+ | `Assets/Editor/MarsPopupSetup.cs` | Menu Editor `Mars > Setup Floating Popups`: membuat objek `FloatingPopupManager` (tidak menimpa yang sudah ada) |
+ | `Assets/Script/UI/MachinePanelUI.cs` | Panel kontrol mesin (Water Purifier, Oxygen Generator, Solar Panel) dengan tombol dan bar; UI dibuat lewat kode di bawah Canvas; `MachinePanelUI.IsOpen` statis |
+ | `Assets/Editor/MarsMachinePanelSetup.cs` | Menu Editor `Mars > Setup Machine Panels`: memasang `MachinePanelUI` pada Canvas dan menyambungkan `WaterPurifier`, `OxygenGenerator`, `RepairPoint` |
+diff --git a/AI_CONTEXT/06_PROJECT_STATUS.md b/AI_CONTEXT/06_PROJECT_STATUS.md
+index 6f388b85..02c96f17 100644
+--- a/AI_CONTEXT/06_PROJECT_STATUS.md
++++ b/AI_CONTEXT/06_PROJECT_STATUS.md
+@@ -1,6 +1,6 @@
+ # Project Status
+ 
+-Terakhir diperbarui: 2026-11-27 (HP pemain, HUD kenyang kiri atas, hapus ResourceDebugPanel; basis `0435d7fa`)
++Terakhir diperbarui: 2026-11-29 (ikon sprite di semua UI; basis `be643dc2`)
+ Dasar audit: repo `rifkiachmadfa/martian`, branch `main`, commit `d96d9b6f` (audit lama; patch tutorial 2026-11-17 memakai `80bc5a6d`) (dicek ulang 2026-11-16; kode tidak berubah sejak `afc2453c`). Patch objek interaktif sudah ter-commit [Repo]. Developer melaporkan tes interaksi objek interaktif lolos semua [Dev]; scene lokal belum di-commit.
+ 
+ Label sumber: **[Repo]** terverifikasi dari file di repo, **[Dev]** dilaporkan developer (belum bisa dicek AI), **[?]** belum diverifikasi.
+@@ -23,6 +23,7 @@ Fondasi pemain dan NPC. Setara sekitar hari produksi 1–2 dari jadwal 15 hari:
+ | Timer harian (TimeManager) | Ada | [Repo] `Assets/Script/Time/TimeManager.cs`. Playtest: [Dev] "sudah bagus" (butir tidak dirinci). Sejak 2026-11-15 timer tetap berjalan saat dialog (flag `pauseDuringDialogue`, default mati); `ExternalPause` untuk transisi |
+ | HUD (Day, timer, 4 resource) | Ada | [Repo] `Assets/Script/UI/HudUI.cs`, `Assets/Editor/MarsHudSetup.cs`. Playtest: [Dev] "sudah bagus" |
+ | Skin HUD (Pixel UI Sci-Fi Free) | Script + aset dibuat 2026-11-18 (belum dites) | [Repo setelah patch] `Assets/UI/PixelUISciFi/*`, `Assets/Script/UI/HudBar.cs`, `Assets/Editor/MarsHudSkinSetup.cs`, field bar opsional di `HudUI`. Belum dikompilasi/dites di Unity [?]. Scene diubah developer lewat menu `Mars > Apply HUD Skin (Pixel UI Sci-Fi)` [?]. Kredit CC BY 4.0 wajib di layar credits |
++| Ikon sprite di semua UI (hotbar, Storage, mesin, kabel, dialog, Game Over) | Dibuat 2026-11-29 (`MarsUISkin` + menu `Mars > Setup UI Skin (Assets Sprites)`); belum dikompilasi/dites di Unity [?]. Ikon Es sementara memakai ikon bawaan popup sampai ada PNG. Ukuran/warna USULAN [?] |
+ | Bed, tidur, fade, pergantian hari | Script dibuat (Milestone 3) | [Repo] `Assets/Script/Interaction/Bed.cs`, `Assets/Script/UI/FadeUI.cs`, `Assets/Editor/MarsSleepSetup.cs`. Belum dites di Unity |
+ | Ending Victory | Belum ada | [Repo] `Bed` hari terakhir hanya menampilkan pesan placeholder. |
+ | Game Over (HP 0, oksigen suit habis di luar + countdown, oksigen habitat 0 + countdown) + layar Game Over + layar kritis berdetak | Script dibuat 2026-11-28 (belum dites) | [Repo setelah patch] `Assets/Script/Survival/GameOverManager.cs`, `Assets/Script/UI/{CriticalScreenEffectUI,GameOverUI}.cs`. Dibuat otomatis saat scene dimuat. Angka 15 dtk / 30 dtk USULAN. Belum dikompilasi/dites di Unity [?] |
+diff --git a/AI_CONTEXT/07_BACKLOG.md b/AI_CONTEXT/07_BACKLOG.md
+index 6dde28c6..d1fdfeb2 100644
+--- a/AI_CONTEXT/07_BACKLOG.md
++++ b/AI_CONTEXT/07_BACKLOG.md
+@@ -38,3 +38,4 @@ Setiap task baru harus punya: tujuan, prioritas, dependensi, kriteria selesai, d
+ - 2026-11-17: Popup mengambang ikon + teks (`FloatingPopupManager`, `PHASE.md` 14.3.3) dibuat, menunggu tes di Unity. Berikutnya: developer menjalankan `Mars > Setup Floating Popups`, mengimpor ikon dan font piksel dari itch.io (14.3.4), menyetel ukuran; lalu opsional popup tambahan (Storage, Suit Station, Energy panel, tanaman matang) atas persetujuan developer.
+ - 2026-11-27: `ResourceDebugPanel` dihapus, HUD Kenyang pindah kiri atas, `HealthSystem` + panel HP dibuat (menunggu tes di Unity). Berikutnya: tes; putuskan Game Over lewat HP 0 atau batas kelaparan 60 dtk (bersama milestone Victory/Game Over); putuskan pemulihan HP; simpan HP di SaveSystem.
+ - 2026-11-28: Game Over (`GameOverManager`, `CriticalScreenEffectUI`, `GameOverUI`; PHASE 13.2.1-13.2.6) dibuat, menunggu tes di Unity. Berikutnya: tes; putuskan P-9 (hitung mundur oksigen habitat 30 dtk, timeScale 0, Coba Lagi memuat ulang scene); lalu Victory Day 7 (13.3) agar loop 7 hari lengkap; grace period akhir hari di Outdoor (4.1.4).
++- 2026-11-29: Ikon sprite di semua UI (`MarsUISkin`) dibuat, menunggu tes di Unity. Sisa: PNG ikon Es di `Assets/UI/MarsUI/icons/icon_ice.png`; opsional ganti ikon popup air/oksigen/energi ke sprite Assets; garis kabel minigame dan banner `CriticalScreenEffectUI` masih polos.
+diff --git a/AI_CONTEXT/08_DECISIONS.md b/AI_CONTEXT/08_DECISIONS.md
+index d91987d5..f2e353e4 100644
+--- a/AI_CONTEXT/08_DECISIONS.md
++++ b/AI_CONTEXT/08_DECISIONS.md
+@@ -107,3 +107,11 @@ Format keputusan baru:
+ - Keputusan (USULAN, menunggu persetujuan): kelaparan = HP 0 (b), karena HUD HP sudah ada dan batas 60 dtk tercapai hanya sekitar 7 dtk sebelum HP habis; oksigen habitat = hitung mundur 30 dtk (b) dan suit 15 dtk (GDD: "countdown darurat singkat"); Coba Lagi = muat ulang scene (a), karena belum ada SaveSystem/Main Menu. Saat Game Over `Time.timeScale` = 0, `TimeManager.ExternalPause` aktif, gerak Player dikunci. Layar berdetak: ringan (resource <= 10 persen), berat (HP <= 30 persen atau kelaparan), paling berat (hitung mundur, makin cepat mendekati nol); digambar di bawah HUD. UI dibuat lewat kode, tanpa edit scene.
+ - Alasan: perubahan kecil dan terpisah (tiga komponen baru, satu singleton otomatis seperti `HabitatOxygenDrain`); peringatan lewat indikator dan TARS sesuai GDD 6.3; hitungan dihentikan saat jeda agar adil.
+ - Dampak file/sistem: `GameOverManager`, `CriticalScreenEffectUI`, `GameOverUI` (baru); `MarsUITheme` (`Danger`, `CreateOverlayCanvas`); `HabitatOxygenDrain` (dibuat ulang setelah scene dimuat ulang; sebelumnya hanya dibuat sekali per sesi Play); komentar `HealthSystem`. Opsi yang TIDAK diambil: Victory (milestone terpisah), grace period akhir hari, SaveSystem.
++
++## UI memakai sprite dari Assets (2026-11-29)
++- Tanggal: 2026-11-29
++- Konteks/masalah: tombol hotbar 1-3, Storage, panel mesin, dsb. hanya teks dan kotak polos; developer ingin semua UI memakai sprite pixel dari Assets seperti popup.
++- Opsi: (a) skin ScriptableObject di `Resources` dibaca kode; (b) mengedit scene/prefab satu per satu (UI dibuat lewat kode, jadi tidak praktis); (c) menggambar ikon lewat kode seperti popup.
++- Keputusan (USULAN, menunggu persetujuan): (a). Tombol = ikon + label pendek. Ikon Es sementara memakai ikon pixel bawaan popup sampai PNG tersedia. Tanpa skin, UI kembali ke tampilan polos lama.
++- Alasan: tanpa edit scene, ikut ke build Windows/WebGL, aman dijalankan berulang.
++- Dampak file/sistem: lihat `10_CHANGELOG.md` 2026-11-29. Tidak mengubah logika game, GDD, atau input.
+diff --git a/AI_CONTEXT/09_TEST_CHECKLIST.md b/AI_CONTEXT/09_TEST_CHECKLIST.md
+index 7a627f7a..b2023c9c 100644
+--- a/AI_CONTEXT/09_TEST_CHECKLIST.md
++++ b/AI_CONTEXT/09_TEST_CHECKLIST.md
+@@ -387,3 +387,15 @@ Siapkan: Play dari Day 1. Tidak perlu menjalankan menu setup; objek `GameOverMan
+ - [ ] KELUAR menghentikan Play Mode di Editor (tombol tidak ada di build WebGL).
+ - [ ] Day 1 tutorial: layar berdetak tidak muncul terus-menerus pada stok awal (Water 20/30, Energy 50/100, Food 50/100); bila muncul, catat resource penyebabnya.
+ - [ ] Banner hitung mundur tidak menutupi HUD penting; bila bertumpuk dengan kartu tutorial, banner tetap terbaca (di atas).
++
++## Ikon sprite di semua UI (2026-11-29; BARU, belum dites di Unity)
++Siapkan: jalankan `Mars > Apply HUD Skin (Pixel UI Sci-Fi)` bila belum, lalu `Mars > Setup UI Skin (Assets Sprites)`, simpan.
++- [ ] Menu setup berhasil; `Assets/Resources/MarsUISkin.asset` ada dan slotnya terisi (Ice Icon boleh kosong). Console tanpa error; tanpa warning "MarsUISkin tidak ditemukan".
++- [ ] Hotbar 1-3: tiap slot menampilkan ikon item (kentang, es, bibit), nomor tombol kecil, dan jumlah `tas/maks`; slot terpilih terang, lainnya redup. Tampil tajam (tidak blur).
++- [ ] Storage: baris punya ikon item; tombol "Simpan"/"Ambil" berikon panah (Ambil menghadap kiri) + label "1"/"Semua"; Tutup berikon silang; berfungsi seperti sebelumnya.
++- [ ] Water Purifier: PROSES berikon play, OTOMATIS/terkunci berikon gembok; bar berikon dan berbingkai sprite; warna bar hijau/kuning/merah sesuai kondisi.
++- [ ] Oxygen Generator dan Solar Panel: MATIKAN (pause), NYALAKAN (play), PERBAIKI (gear) berikon; bar berikon.
++- [ ] Minigame kabel: panel dan terminal berbingkai sprite, warna kabel tetap benar, drag-and-drop tetap jalan.
++- [ ] Kartu tutorial, kotak dialog (tombol tutup berikon silang), dan prompt interaksi berbingkai sprite; teks terbaca.
++- [ ] Game Over: panel berbingkai, COBA LAGI (play) dan KELUAR (silang) berfungsi.
++- [ ] Hapus `MarsUISkin.asset` (uji saja): game tetap jalan dengan tampilan polos lama, satu warning di Console. Kembalikan asetnya setelah itu.
+diff --git a/AI_CONTEXT/10_CHANGELOG.md b/AI_CONTEXT/10_CHANGELOG.md
+index e6f26c7e..ac2348c2 100644
+--- a/AI_CONTEXT/10_CHANGELOG.md
++++ b/AI_CONTEXT/10_CHANGELOG.md
+@@ -10,6 +10,13 @@ Format:
+ - **Test:** pengujian dan hasil.
+ - **Follow-up:** pekerjaan tersisa.
+ 
++## 2026-11-29 (ikon sprite di semua UI)
++- **Changed:** Semua UI buatan kode memakai sprite dari Assets: hotbar tas 1-3 (ikon item + jumlah), Storage (ikon baris, tombol ikon + label pendek), panel Water Purifier / Oxygen Generator / Solar (ikon di tombol dan bar, bar sprite), minigame kabel, kartu dan kotak dialog, prompt interaksi, Game Over. Skin baru `MarsUISkin` (ScriptableObject di `Assets/Resources`) diisi menu `Mars > Setup UI Skin (Assets Sprites)`. Es memakai ikon pixel 8x8 bawaan popup sementara (belum ada PNG).
++- **Reason:** permintaan developer: tombol 1-3 dan UI lain hanya teks; semua UI harus memakai sprite pixel dari Assets seperti popup. [Dev]
++- **Files/systems:** `Assets/Script/UI/MarsUISkin.cs` (baru), `Assets/Editor/MarsUISkinSetup.cs` (baru), `InventoryHotbarUI`, `StorageUI`, `MachinePanelUI`, `WiringMinigameUI`, `GameOverUI`, `FloatingPopupManager` (+`GetFallbackIcon`), `TutorialDialogueSkin`, `DialogueUI`, `InteractionPromptUI`, `05`, `06`, `07`, `08`, `09`, `10`. Aset `Assets/Resources/MarsUISkin.asset` dibuat oleh menu (bukan oleh patch).
++- **Test:** `git apply --check` pada klon `be643dc2`; sintaks dicek dengan tree-sitter. Belum dikompilasi atau dijalankan di Unity.
++- **Follow-up:** jalankan menu dan tes `09`; sediakan `icon_ice.png`; ukuran dan warna ikon adalah USULAN, sesuaikan setelah dilihat di Game view.
++
+ ## 2026-11-28 (Game Over dan layar kritis berdetak)
+ - **Changed:** `GameOverManager` (hitung mundur darurat oksigen suit 15 dtk di luar dan oksigen habitat 30 dtk, Game Over saat HP 0, pesan TARS Critical, `Retry()`), `CriticalScreenEffectUI` (gradasi merah tepi layar berdetak "lub-dub" + banner hitung mundur), `GameOverUI` (layar Game Over, tombol COBA LAGI/KELUAR), `MarsUITheme.Danger` dan `CreateOverlayCanvas`. `HabitatOxygenDrain` kini dibuat lagi setelah scene dimuat ulang.
+ - **Reason:** permintaan developer: Game Over (kelaparan/HP 0, oksigen suit habis di Outdoor + countdown darurat, oksigen habitat kritis) dengan UI sesuai tema, dan layar berdetak dengan gradasi merah saat resource kritis (GDD 6.3, 8, 9; PHASE 13.2).
+diff --git a/Assets/Editor/MarsUISkinSetup.cs b/Assets/Editor/MarsUISkinSetup.cs
+new file mode 100644
+index 00000000..9d5ee4c0
+--- /dev/null
++++ b/Assets/Editor/MarsUISkinSetup.cs
+@@ -0,0 +1,126 @@
++#if UNITY_EDITOR
++using System.Text;
++using UnityEditor;
++using UnityEngine;
++
++/// <summary>
++/// Menu Mars > Setup UI Skin (Assets Sprites): membuat Assets/Resources/MarsUISkin.asset dan mengisinya dengan sprite dari
++/// Assets (bingkai, bar, ikon). Hanya mengisi slot yang MASIH KOSONG, jadi aman dijalankan berulang dan tidak menimpa
++/// sprite yang Anda ganti sendiri di Inspector. Tidak mengubah scene, prefab, atau pengaturan import sprite (hanya
++/// melaporkan bila ada yang janggal). Setelah dijalankan, tekan Play: semua UI memakai sprite.
++/// Ikon Es belum ada di Assets: taruh PNG-nya di Assets/UI/MarsUI/icons/icon_ice.png lalu jalankan menu ini lagi
++/// (atau seret sprite ke slot Ice Icon di asetnya). Selama kosong, Es memakai ikon pixel 8x8 bawaan popup.
++/// </summary>
++public static class MarsUISkinSetup
++{
++    private const string ResourcesFolder = "Assets/Resources";
++    private const string SkinPath = "Assets/Resources/MarsUISkin.asset";
++
++    private const string Frame = "Assets/UI/MarsUI/frame/";
++    private const string Bars = "Assets/UI/MarsUI/bars/";
++    private const string Icons = "Assets/UI/PixelUISciFi/icons/";
++
++    [MenuItem("Mars/Setup UI Skin (Assets Sprites)")]
++    public static void Apply()
++    {
++        StringBuilder report = new StringBuilder();
++
++        if (!AssetDatabase.IsValidFolder(ResourcesFolder)) AssetDatabase.CreateFolder("Assets", "Resources");
++
++        MarsUISkin skin = AssetDatabase.LoadAssetAtPath<MarsUISkin>(SkinPath);
++        bool created = false;
++        if (skin == null)
++        {
++            skin = ScriptableObject.CreateInstance<MarsUISkin>();
++            AssetDatabase.CreateAsset(skin, SkinPath);
++            created = true;
++        }
++
++        SerializedObject so = new SerializedObject(skin);
++        int missing = 0;
++
++        // Bingkai 9-slice dan bar isi (border dipasang oleh Mars > Apply HUD Skin; di sini hanya diperiksa).
++        missing += Fill(so, "panelFrame", Frame + "panel.png", true, report);
++        missing += Fill(so, "insetFrame", Frame + "progress_bg.png", true, report);
++        missing += Fill(so, "barGood", Bars + "bar_green.png", true, report);
++        missing += Fill(so, "barWarn", Bars + "bar_energy.png", true, report);
++        missing += Fill(so, "barBad", Bars + "bar_red.png", true, report);
++
++        // Ikon item: kentang dan bibit memakai sprite yang sama dengan popup. Es belum punya aset (opsional).
++        missing += Fill(so, "potatoIcon", "Assets/object/potato (3).png", false, report);
++        missing += Fill(so, "seedIcon", "Assets/object/bibit.png", false, report);
++        missing += Fill(so, "iceIcon", "Assets/UI/MarsUI/icons/icon_ice.png", false, report, true);
++
++        // Ikon resource dan tombol dari pack Pixel UI Sci-Fi.
++        missing += Fill(so, "waterIcon", Icons + "fuel.png", false, report);
++        missing += Fill(so, "oxygenIcon", Icons + "shield.png", false, report);
++        missing += Fill(so, "energyIcon", Icons + "energy.png", false, report);
++        missing += Fill(so, "playIcon", Icons + "play.png", false, report);
++        missing += Fill(so, "pauseIcon", Icons + "pause.png", false, report);
++        missing += Fill(so, "gearIcon", Icons + "gear.png", false, report);
++        missing += Fill(so, "lockIcon", Icons + "lock.png", false, report);
++        missing += Fill(so, "closeIcon", Icons + "cross.png", false, report);
++        missing += Fill(so, "arrowIcon", Icons + "arrow_right.png", false, report);
++
++        so.ApplyModifiedPropertiesWithoutUndo();
++        EditorUtility.SetDirty(skin);
++        AssetDatabase.SaveAssets();
++        AssetDatabase.Refresh();
++
++        EditorGUIUtility.PingObject(skin);
++
++        string header = (created ? "MarsUISkin.asset dibuat di " : "MarsUISkin.asset diperbarui di ") + SkinPath + ".\n" +
++            "Slot yang sudah terisi tidak ditimpa.\n\n";
++        string footer = missing == 0
++            ? "Semua slot terisi. Tekan Play untuk melihat hasilnya."
++            : "Ada slot yang belum terisi (lihat daftar). UI tetap jalan: slot kosong memakai pengganti atau tampilan polos.";
++
++        Debug.Log("[Mars UI Skin]\n" + header + report + footer);
++        EditorUtility.DisplayDialog("Mars UI Skin", header + report + footer, "OK");
++    }
++
++    // Mengisi satu slot bila masih kosong. Mengembalikan 1 bila slot tetap kosong (sprite tidak ditemukan), selain itu 0.
++    private static int Fill(SerializedObject so, string field, string path, bool checkBorder, StringBuilder report, bool optional = false)
++    {
++        SerializedProperty prop = so.FindProperty(field);
++        if (prop == null)
++        {
++            report.AppendLine("- KESALAHAN: field '" + field + "' tidak ada di MarsUISkin.");
++            return 1;
++        }
++
++        if (prop.objectReferenceValue != null) return 0; // jangan timpa pilihan developer
++
++        Sprite sprite = LoadSprite(path);
++        if (sprite == null)
++        {
++            report.AppendLine(optional
++                ? "- Belum ada: " + path + " (opsional; sementara memakai ikon bawaan popup)"
++                : "- PERINGATAN: sprite tidak ditemukan: " + path);
++            return 1;
++        }
++
++        prop.objectReferenceValue = sprite;
++
++        if (checkBorder && sprite.border == Vector4.zero)
++            report.AppendLine("- Catatan: " + path + " belum punya border 9-slice. Jalankan Mars > Apply HUD Skin dulu agar bingkai tidak melar.");
++
++        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
++        if (importer != null && importer.filterMode != FilterMode.Point)
++            report.AppendLine("- Catatan: " + path + " memakai filter " + importer.filterMode + " (pixel art biasanya Point agar tajam). Tidak diubah otomatis.");
++
++        return 0;
++    }
++
++    // Sprite Single maupun Multiple (potato dan bibit berupa Multiple): ambil sprite pertama dari aset.
++    private static Sprite LoadSprite(string path)
++    {
++        foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
++        {
++            Sprite sprite = asset as Sprite;
++            if (sprite != null) return sprite;
++        }
++        return null;
++    }
++}
++#endif
+diff --git a/Assets/Script/Dialogue/DialogueUI.cs b/Assets/Script/Dialogue/DialogueUI.cs
+index 9f6d341b..5a9d62f8 100644
+--- a/Assets/Script/Dialogue/DialogueUI.cs
++++ b/Assets/Script/Dialogue/DialogueUI.cs
+@@ -46,6 +46,31 @@ public class DialogueUI : MonoBehaviour
+         dialogueRoot.SetActive(false);
+ 
+         if (closeButton != null) closeButton.onClick.AddListener(CloseNow);
++
++        ApplySceneSkin();
++    }
++
++    // Kotak dialog biasa dan tombol Tutup adalah objek scene (dibuat Mars > Setup Dialogue and Prompt UI). Skin sprite
++    // dipasang saat game jalan, jadi scene tidak perlu diedit. Tanpa skin, tampilan polos di scene tidak berubah.
++    private void ApplySceneSkin()
++    {
++        if (!MarsUISkin.IsReady) return;
++
++        MarsUISkin.TryStyleFrame(dialogueRoot.GetComponent<Image>());
++
++        if (closeButton == null) return;
++
++        Image closeImage = closeButton.GetComponent<Image>();
++        if (closeImage == null) return;
++
++        MarsUISkin.StyleButton(closeButton, closeImage);
++
++        Sprite cross = MarsUISkin.Close;
++        if (cross == null) return;
++
++        Text label = closeButton.GetComponentInChildren<Text>(true);
++        if (label != null) label.text = string.Empty;
++        MarsUISkin.AddIcon(closeButton.transform, "Icon", cross, Vector2.zero, 22f, MarsUITheme.TextPrimary);
+     }
+ 
+     private void OnDestroy()
+diff --git a/Assets/Script/Dialogue/TutorialDialogueSkin.cs b/Assets/Script/Dialogue/TutorialDialogueSkin.cs
+index dcb81a96..205a1ab7 100644
+--- a/Assets/Script/Dialogue/TutorialDialogueSkin.cs
++++ b/Assets/Script/Dialogue/TutorialDialogueSkin.cs
+@@ -37,6 +37,9 @@ public class TutorialDialogueSkin : MonoBehaviour
+     // Kartu dibuat tidak tembus pandang agar teks panjang tetap terbaca di atas peta.
+     private static readonly Color CardColor = new Color(MarsUITheme.Panel.r, MarsUITheme.Panel.g, MarsUITheme.Panel.b, 1f);
+ 
++    // Kotak TUJUAN SEKARANG memakai bingkai sprite yang sama dengan kartu, dibedakan dengan semburat merah bata (USULAN).
++    private static readonly Color ObjectiveTint = new Color(1f, 0.7f, 0.6f, 1f);
++
+     private RectTransform card;
+     private CanvasGroup group;
+     private Text stepLabel;
+@@ -48,6 +51,7 @@ public class TutorialDialogueSkin : MonoBehaviour
+     private RectTransform closeRect;
+     private Canvas canvas;
+     private float shownAt;
++    private bool skinned;
+ 
+     /// <summary>Dipanggil saat tombol X pada kartu diklik.</summary>
+     public event Action OnCloseClicked;
+@@ -140,15 +144,21 @@ public class TutorialDialogueSkin : MonoBehaviour
+         card.sizeDelta = new Vector2(CardWidth, 0f);
+ 
+         Image background = cardGo.GetComponent<Image>();
+-        background.color = CardColor;
+         background.raycastTarget = false;
+-        AddBorder(cardGo.GetComponent<Outline>(), 4f);
++        skinned = MarsUISkin.TryStyleFrame(background);
++        if (!skinned)
++        {
++            background.color = CardColor;
++            AddBorder(cardGo.GetComponent<Outline>(), 4f);
++        }
+ 
+         group = cardGo.GetComponent<CanvasGroup>();
+         group.blocksRaycasts = true;
+ 
+         HorizontalLayoutGroup row = cardGo.GetComponent<HorizontalLayoutGroup>();
+-        row.padding = new RectOffset(0, 0, 0, 0);
++        // Mode skin: isi dimasukkan sebesar border bingkai (4 px x skala seni) supaya kotak portrait tidak menimpa bingkai.
++        int pad = skinned ? Mathf.RoundToInt(4f * MarsUISkin.UiScale) : 0;
++        row.padding = new RectOffset(pad, pad, pad, pad);
+         row.spacing = 0f;
+         row.childAlignment = TextAnchor.UpperLeft;
+         row.childControlWidth = true;
+@@ -179,7 +189,7 @@ public class TutorialDialogueSkin : MonoBehaviour
+         block.SetParent(card, false);
+ 
+         Image blockImage = blockGo.GetComponent<Image>();
+-        blockImage.color = MarsUITheme.PanelDeep;
++        if (!MarsUISkin.TryStyleFrame(blockImage, true)) blockImage.color = MarsUITheme.PanelDeep;
+         blockImage.raycastTarget = false;
+ 
+         LayoutElement size = blockGo.GetComponent<LayoutElement>();
+@@ -249,11 +259,22 @@ public class TutorialDialogueSkin : MonoBehaviour
+         closeImage.raycastTarget = true;
+         Button closeButton = closeGo.GetComponent<Button>();
+         closeButton.targetGraphic = closeImage;
+-        MarsUITheme.StyleButton(closeButton, closeImage);
++        MarsUISkin.StyleButton(closeButton, closeImage);
+         closeButton.onClick.AddListener(() => OnCloseClicked?.Invoke());
+         Text closeLabel = CreateText("Label", closeRect, font, 26, MarsUITheme.TextPrimary, TextAnchor.MiddleCenter, FontStyle.Bold);
+-        closeLabel.text = "X";
+         Stretch(closeLabel.rectTransform);
++
++        Sprite crossIcon = MarsUISkin.Close;
++        if (crossIcon != null)
++        {
++            // Tombol X berupa ikon pixel (cross) dari Assets, bukan huruf.
++            closeLabel.text = string.Empty;
++            MarsUISkin.AddIcon(closeRect, "Icon", crossIcon, Vector2.zero, 20f, MarsUITheme.TextPrimary);
++        }
++        else
++        {
++            closeLabel.text = "X";
++        }
+     }
+ 
+     private void BuildObjectiveStrip(RectTransform content, Font font)
+@@ -263,9 +284,16 @@ public class TutorialDialogueSkin : MonoBehaviour
+         strip.SetParent(content, false);
+ 
+         Image image = objectiveStrip.GetComponent<Image>();
+-        image.color = MarsUITheme.ButtonNormal;
+         image.raycastTarget = false;
+-        AddBorder(objectiveStrip.GetComponent<Outline>(), 2f);
++        if (MarsUISkin.TryStyleFrame(image))
++        {
++            image.color = ObjectiveTint;
++        }
++        else
++        {
++            image.color = MarsUITheme.ButtonNormal;
++            AddBorder(objectiveStrip.GetComponent<Outline>(), 2f);
++        }
+ 
+         VerticalLayoutGroup layout = objectiveStrip.GetComponent<VerticalLayoutGroup>();
+         layout.padding = new RectOffset(18, 18, 12, 14);
+@@ -296,11 +324,17 @@ public class TutorialDialogueSkin : MonoBehaviour
+         tab.sizeDelta = new Vector2(300f, 46f);
+ 
+         Image image = tabGo.GetComponent<Image>();
+-        image.color = MarsUITheme.Accent;
+         image.raycastTarget = false;
+-        AddBorder(tabGo.GetComponent<Outline>(), 3f);
++        bool framed = MarsUISkin.TryStyleFrame(image);
++        if (!framed)
++        {
++            image.color = MarsUITheme.Accent;
++            AddBorder(tabGo.GetComponent<Outline>(), 3f);
++        }
+ 
+-        Text label = CreateText("TabText", tab, font, 28, MarsUITheme.TextOnAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
++        // Tab berbingkai sprite gelap memakai teks oranye; tab polos oranye memakai teks gelap (seperti semula).
++        Text label = CreateText("TabText", tab, font, 28, framed ? MarsUITheme.Accent : MarsUITheme.TextOnAccent,
++            TextAnchor.MiddleCenter, FontStyle.Bold);
+         label.text = "TARS  |  PANDUAN";
+         Stretch(label.rectTransform);
+     }
+diff --git a/Assets/Script/Interaction/InteractionPromptUI.cs b/Assets/Script/Interaction/InteractionPromptUI.cs
+index fe89fd8f..dde2e982 100644
+--- a/Assets/Script/Interaction/InteractionPromptUI.cs
++++ b/Assets/Script/Interaction/InteractionPromptUI.cs
+@@ -21,6 +21,9 @@ public class InteractionPromptUI : MonoBehaviour
+             return;
+         }
+ 
++        // Panel prompt adalah objek scene; skin sprite dipasang saat game jalan. Tanpa skin, tampilan polos tidak berubah.
++        if (MarsUISkin.IsReady) MarsUISkin.TryStyleFrame(promptRoot.GetComponent<Image>());
++
+         promptRoot.SetActive(false);
+     }
+ 
+diff --git a/Assets/Script/UI/FloatingPopupManager.cs b/Assets/Script/UI/FloatingPopupManager.cs
+index 6d4ebc05..826e7303 100644
+--- a/Assets/Script/UI/FloatingPopupManager.cs
++++ b/Assets/Script/UI/FloatingPopupManager.cs
+@@ -402,6 +402,25 @@ public class FloatingPopupManager : MonoBehaviour
+         return generated;
+     }
+ 
++    private static readonly Dictionary<PopupIcon, Sprite> fallbackIcons = new Dictionary<PopupIcon, Sprite>();
++
++    /// <summary>
++    /// Ikon pixel 8x8 bawaan (sama dengan ikon popup saat slot Inspector kosong), dipakai MarsUISkin.ItemIcon untuk item
++    /// yang belum punya PNG di Assets (saat ini Es). Aman dipanggil tanpa manager di scene. Mengembalikan null untuk None.
++    /// </summary>
++    public static Sprite GetFallbackIcon(PopupIcon icon)
++    {
++        if (icon == PopupIcon.None) return null;
++
++        // Sprite buatan kode bisa dibuang Unity saat aset tak terpakai dibersihkan; bangun ulang bila begitu.
++        if (!fallbackIcons.TryGetValue(icon, out Sprite sprite) || sprite == null)
++        {
++            sprite = BuildDefaultIcon(icon);
++            fallbackIcons[icon] = sprite;
++        }
++        return sprite;
++    }
++
+     // Ikon 8x8 sederhana (placeholder sampai sprite final dari itch.io diimpor). '.' = transparan,
+     // 'o' = garis tepi, 'a' = warna utama, 'b' = sorotan.
+     private static readonly Dictionary<PopupIcon, string[]> Bitmaps = new Dictionary<PopupIcon, string[]>
+diff --git a/Assets/Script/UI/GameOverUI.cs b/Assets/Script/UI/GameOverUI.cs
+index 1f68ad73..80cad394 100644
+--- a/Assets/Script/UI/GameOverUI.cs
++++ b/Assets/Script/UI/GameOverUI.cs
+@@ -133,15 +133,18 @@ public class GameOverUI : MonoBehaviour
+         RectTransform panelRect = panel.GetComponent<RectTransform>();
+         panelRect.anchorMin = panelRect.anchorMax = panelRect.pivot = new Vector2(0.5f, 0.5f);
+         panelRect.sizeDelta = new Vector2(900f, 680f);
+-        MarsUITheme.AddBorder(panel, 4f);
++        bool skinned = MarsUISkin.TryStyleFrame(panel.GetComponent<Image>());
++        if (!skinned) MarsUITheme.AddBorder(panel, 4f);
+ 
+         GameObject stripe = CreateBlock("Stripe", panel.transform, MarsUITheme.Danger);
+         RectTransform stripeRect = stripe.GetComponent<RectTransform>();
+         stripeRect.anchorMin = new Vector2(0f, 1f);
+         stripeRect.anchorMax = new Vector2(1f, 1f);
+         stripeRect.pivot = new Vector2(0.5f, 1f);
+-        stripeRect.anchoredPosition = Vector2.zero;
+-        stripeRect.sizeDelta = new Vector2(0f, 16f);
++        // Mode skin: garis merah dimasukkan sebesar border bingkai (4 px x skala seni) supaya tidak menimpa bingkai.
++        float stripeInset = skinned ? 4f * MarsUISkin.UiScale : 0f;
++        stripeRect.anchoredPosition = new Vector2(0f, -stripeInset);
++        stripeRect.sizeDelta = new Vector2(-stripeInset * 2f, 16f);
+ 
+         CreateText("Title", panel.transform, "GAME OVER", 100, FontStyle.Bold, MarsUITheme.Bad, -50f, 120f);
+         reasonText = CreateText("Reason", panel.transform, "", 46, FontStyle.Bold, MarsUITheme.Accent, -180f, 60f);
+@@ -160,12 +163,12 @@ public class GameOverUI : MonoBehaviour
+ #if UNITY_WEBGL && !UNITY_EDITOR
+         showQuit = false; // WebGL tidak bisa menutup tab dari game
+ #endif
+-        retryButton = CreateButton("RetryButton", panel.transform, "COBA LAGI  [R]", showQuit ? -170f : 0f, 360f);
++        retryButton = CreateButton("RetryButton", panel.transform, "COBA LAGI  [R]", MarsUISkin.Play, showQuit ? -170f : 0f, 360f);
+         retryButton.onClick.AddListener(() => { if (manager != null) manager.Retry(); });
+ 
+         if (showQuit)
+         {
+-            quitButton = CreateButton("QuitButton", panel.transform, "KELUAR", 220f, 260f);
++            quitButton = CreateButton("QuitButton", panel.transform, "KELUAR", MarsUISkin.Close, 220f, 260f);
+             quitButton.onClick.AddListener(QuitGame);
+         }
+     }
+@@ -222,7 +225,8 @@ public class GameOverUI : MonoBehaviour
+         return text;
+     }
+ 
+-    private Button CreateButton(string name, Transform parent, string label, float centerX, float width)
++    // Mode skin: bingkai sprite, ikon pixel di kiri (COBA LAGI = play, KELUAR = cross), label di kanan ikon.
++    private Button CreateButton(string name, Transform parent, string label, Sprite icon, float centerX, float width)
+     {
+         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+         go.transform.SetParent(parent, false);
+@@ -236,16 +240,24 @@ public class GameOverUI : MonoBehaviour
+         Image image = go.GetComponent<Image>();
+         Button button = go.GetComponent<Button>();
+         button.targetGraphic = image;
+-        MarsUITheme.StyleButton(button, image);
+-        MarsUITheme.AddBorder(go, 3f);
++        bool skinned = MarsUISkin.StyleButton(button, image); // tanpa skin: gaya polos lama
++        if (!skinned) MarsUITheme.AddBorder(go, 3f);
+ 
+         GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
+         labelObject.transform.SetParent(go.transform, false);
+-        Stretch(labelObject.GetComponent<RectTransform>());
++        RectTransform labelRect = labelObject.GetComponent<RectTransform>();
++        Stretch(labelRect);
++
++        bool withIcon = skinned && icon != null;
++        if (withIcon)
++        {
++            labelRect.offsetMin = new Vector2(72f, 0f);
++            MarsUISkin.AddIcon(go.transform, "Icon", icon, new Vector2(-width / 2f + 52f, 0f), 44f, MarsUITheme.TextPrimary);
++        }
+ 
+         Text text = labelObject.GetComponent<Text>();
+         text.font = font;
+-        text.fontSize = 36;
++        text.fontSize = withIcon ? 32 : 36;
+         text.fontStyle = FontStyle.Bold;
+         text.color = MarsUITheme.TextPrimary;
+         text.text = label;
+diff --git a/Assets/Script/UI/InventoryHotbarUI.cs b/Assets/Script/UI/InventoryHotbarUI.cs
+index 0b063b78..fa3ca5c5 100644
+--- a/Assets/Script/UI/InventoryHotbarUI.cs
++++ b/Assets/Script/UI/InventoryHotbarUI.cs
+@@ -14,8 +14,13 @@ public class InventoryHotbarUI : MonoBehaviour
+     private static readonly Color NormalColor = MarsUITheme.Panel;
+     private static readonly Color SelectedColor = MarsUITheme.Accent;
+ 
++    // Slot yang tidak dipilih diredupkan saat memakai skin sprite (USULAN).
++    private static readonly Color UnselectedTint = new Color(0.6f, 0.6f, 0.6f, 1f);
++
+     private readonly Image[] slotImages = new Image[3];
++    private readonly Image[] slotIcons = new Image[3];
+     private readonly Text[] slotTexts = new Text[3];
++    private bool useIcons;
+     private InventorySystem inventory;
+ 
+     private void Awake()
+@@ -57,6 +62,17 @@ public class InventoryHotbarUI : MonoBehaviour
+             ItemType item = Items[i];
+             bool selected = inventory.HasSelection && inventory.Selected == item;
+ 
++            if (useIcons)
++            {
++                // Mode sprite: slot terpilih terang penuh, slot lain redup. Isi slot = ikon dan jumlah di tas.
++                Color tint = selected ? Color.white : UnselectedTint;
++                slotImages[i].color = tint;
++                slotIcons[i].color = tint;
++                slotTexts[i].color = selected ? MarsUITheme.Accent : MarsUITheme.TextMuted;
++                slotTexts[i].text = inventory.GetBag(item) + "/" + inventory.GetBagMax(item);
++                continue;
++            }
++
+             slotImages[i].color = selected ? SelectedColor : NormalColor;
+             slotTexts[i].color = selected ? MarsUITheme.TextOnAccent : MarsUITheme.TextPrimary;
+             slotTexts[i].text = (i + 1) + "  " + InventorySystem.NameOf(item) + "\n" +
+@@ -66,6 +82,8 @@ public class InventoryHotbarUI : MonoBehaviour
+ 
+     private void BuildUI()
+     {
++        useIcons = MarsUISkin.IsReady;
++
+         GameObject root = new GameObject("InventoryHotbar", typeof(RectTransform));
+         root.transform.SetParent(canvas.transform, false);
+         root.transform.SetAsFirstSibling(); // di belakang dialog dan fade
+@@ -91,9 +109,34 @@ public class InventoryHotbarUI : MonoBehaviour
+ 
+             Image image = slot.GetComponent<Image>();
+             image.raycastTarget = false;
+-            MarsUITheme.AddBorder(slot, 3f);
++            if (useIcons) MarsUISkin.TryStyleFrame(image);
++            else MarsUITheme.AddBorder(slot, 3f);
+             slotImages[i] = image;
+ 
++            if (useIcons)
++            {
++                // Ikon item dari Assets (kentang, es, bibit) di kiri, nomor tombol kecil di pojok kiri atas.
++                slotIcons[i] = MarsUISkin.AddIcon(slot.transform, "Icon", MarsUISkin.ItemIcon(Items[i]),
++                    new Vector2(-42f, -4f), 44f, Color.white);
++
++                GameObject keyGO = new GameObject("Key", typeof(RectTransform), typeof(Text));
++                keyGO.transform.SetParent(slot.transform, false);
++                Text keyText = keyGO.GetComponent<Text>();
++                keyText.font = font;
++                keyText.fontSize = 18;
++                keyText.fontStyle = FontStyle.Bold;
++                keyText.alignment = TextAnchor.UpperLeft;
++                keyText.color = MarsUITheme.TextMuted;
++                keyText.text = (i + 1).ToString();
++                keyText.raycastTarget = false;
++                RectTransform kr = keyText.rectTransform;
++                kr.anchorMin = new Vector2(0f, 1f);
++                kr.anchorMax = new Vector2(0f, 1f);
++                kr.pivot = new Vector2(0f, 1f);
++                kr.anchoredPosition = new Vector2(12f, -8f);
++                kr.sizeDelta = new Vector2(20f, 18f);
++            }
++
+             GameObject textGO = new GameObject("Text", typeof(RectTransform), typeof(Text));
+             textGO.transform.SetParent(slot.transform, false);
+             Text text = textGO.GetComponent<Text>();
+@@ -104,10 +147,22 @@ public class InventoryHotbarUI : MonoBehaviour
+             text.verticalOverflow = VerticalWrapMode.Overflow;
+             text.raycastTarget = false;
+             RectTransform tr = text.rectTransform;
+-            tr.anchorMin = Vector2.zero;
+-            tr.anchorMax = Vector2.one;
+-            tr.offsetMin = new Vector2(5f, 5f);
+-            tr.offsetMax = new Vector2(-5f, -5f);
++            if (useIcons)
++            {
++                // Jumlah di sisi kanan, ikon di sisi kiri.
++                text.fontSize = 22;
++                tr.anchorMin = new Vector2(0.38f, 0f);
++                tr.anchorMax = new Vector2(1f, 1f);
++                tr.offsetMin = new Vector2(0f, 8f);
++                tr.offsetMax = new Vector2(-8f, -8f);
++            }
++            else
++            {
++                tr.anchorMin = Vector2.zero;
++                tr.anchorMax = Vector2.one;
++                tr.offsetMin = new Vector2(5f, 5f);
++                tr.offsetMax = new Vector2(-5f, -5f);
++            }
+             slotTexts[i] = text;
+         }
+     }
+diff --git a/Assets/Script/UI/MachinePanelUI.cs b/Assets/Script/UI/MachinePanelUI.cs
+index c3db211a..a759938d 100644
+--- a/Assets/Script/UI/MachinePanelUI.cs
++++ b/Assets/Script/UI/MachinePanelUI.cs
+@@ -29,6 +29,7 @@ public class MachinePanelUI : MonoBehaviour
+ 
+     private sealed class Gauge
+     {
++        public Image icon;
+         public Text label;
+         public RectTransform fill;
+         public Image fillImage;
+@@ -39,7 +40,12 @@ public class MachinePanelUI : MonoBehaviour
+     private static readonly Color WarnColor = MarsUITheme.Warn;
+     private static readonly Color BadColor = MarsUITheme.Bad;
+ 
++    // Isi bar tidak boleh menimpa tepi bingkai latar bar: border 3 px dikali skala seni.
++    private const float GaugeInset = 3f * MarsUISkin.UiScale;
++
+     private readonly Gauge[] gauges = new Gauge[3];
++    private bool useSkin;
++    private Image primaryIcon;
+     private GameObject root;
+     private Text titleText;
+     private Text statusText;
+@@ -263,19 +269,20 @@ public class MachinePanelUI : MonoBehaviour
+         else
+             SetStatus("SIAP", GoodColor, string.Empty);
+ 
+-        SetGauge(0, "Proses", purifier.Progress01, processing ? Mathf.CeilToInt(purifier.RemainingSeconds) + " dtk" : "-", WarnColor);
++        SetGauge(0, "Proses", purifier.Progress01, processing ? Mathf.CeilToInt(purifier.RemainingSeconds) + " dtk" : "-", WarnColor, MarsUISkin.Play);
+ 
+         if (resources != null)
+         {
+             float energy = resources.Get(ResourceType.Energy);
+             SetGauge(1, "Energy", Fraction(energy, resources.GetMax(ResourceType.Energy)),
+                 Mathf.FloorToInt(energy) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Energy)) +
+-                "   (butuh " + purifier.EnergyCost.ToString("0.#") + ")", energy >= purifier.EnergyCost ? GoodColor : BadColor);
++                "   (butuh " + purifier.EnergyCost.ToString("0.#") + ")", energy >= purifier.EnergyCost ? GoodColor : BadColor,
++                MarsUISkin.Energy);
+ 
+             float water = resources.Get(ResourceType.Water);
+             SetGauge(2, "Water tangki", Fraction(water, resources.GetMax(ResourceType.Water)),
+                 Mathf.FloorToInt(water) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Water)) +
+-                "   (+" + Mathf.CeilToInt(purifier.WaterOutput) + "/proses)", GoodColor);
++                "   (+" + Mathf.CeilToInt(purifier.WaterOutput) + "/proses)", GoodColor, MarsUISkin.Water);
+         }
+ 
+         int ice = inventory != null ? inventory.GetBag(ItemType.Ice) : 0;
+@@ -283,7 +290,7 @@ public class MachinePanelUI : MonoBehaviour
+             purifier.IceCost + " Es + " + purifier.EnergyCost.ToString("0.#") + " Energy  \u2192  " +
+             Mathf.CeilToInt(purifier.WaterOutput) + " Water   |   Durasi " + Mathf.CeilToInt(purifier.ProcessSeconds) + " dtk";
+ 
+-        primaryLabel.text = "PROSES";
++        SetPrimary("PROSES", MarsUISkin.Play);
+         primaryButton.interactable = blocker == null;
+         hintText.text = blocker ?? string.Empty;
+     }
+@@ -307,19 +314,19 @@ public class MachinePanelUI : MonoBehaviour
+             float oxygen = resources.Get(ResourceType.HabitatOxygen);
+             float oxygenMax = resources.GetMax(ResourceType.HabitatOxygen);
+             SetGauge(0, "Oxygen habitat", Fraction(oxygen, oxygenMax),
+-                Mathf.FloorToInt(oxygen) + " / " + Mathf.RoundToInt(oxygenMax), GoodColor);
++                Mathf.FloorToInt(oxygen) + " / " + Mathf.RoundToInt(oxygenMax), GoodColor, MarsUISkin.Oxygen);
+ 
+             float water = resources.Get(ResourceType.Water);
+             SetGauge(1, "Water", Fraction(water, resources.GetMax(ResourceType.Water)),
+                 Mathf.FloorToInt(water) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Water)) +
+                 "   (-" + generator.WaterCostPerCycle.ToString("0.#") + "/siklus)",
+-                water >= generator.WaterCostPerCycle ? GoodColor : BadColor);
++                water >= generator.WaterCostPerCycle ? GoodColor : BadColor, MarsUISkin.Water);
+ 
+             float energy = resources.Get(ResourceType.Energy);
+             SetGauge(2, "Energy", Fraction(energy, resources.GetMax(ResourceType.Energy)),
+                 Mathf.FloorToInt(energy) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Energy)) +
+                 "   (-" + generator.EnergyCostPerCycle.ToString("0.#") + "/siklus)",
+-                energy >= generator.EnergyCostPerCycle ? GoodColor : BadColor);
++                energy >= generator.EnergyCostPerCycle ? GoodColor : BadColor, MarsUISkin.Energy);
+         }
+ 
+         infoText.text = "Tiap " + generator.CycleSeconds.ToString("0.#") + " dtk: " +
+@@ -328,7 +335,9 @@ public class MachinePanelUI : MonoBehaviour
+             "Mulai mengisi di bawah " + Mathf.RoundToInt(generator.RestartBelowFraction * 100f) +
+             " persen oksigen habitat, berhenti saat penuh.";
+ 
+-        primaryLabel.text = !generator.AllowManualToggle ? "OTOMATIS" : (generator.IsOn ? "MATIKAN" : "NYALAKAN");
++        if (!generator.AllowManualToggle) SetPrimary("OTOMATIS", MarsUISkin.Lock);
++        else if (generator.IsOn) SetPrimary("MATIKAN", MarsUISkin.Pause);
++        else SetPrimary("NYALAKAN", MarsUISkin.Play);
+         primaryButton.interactable = generator.AllowManualToggle;
+         hintText.text = generator.AllowManualToggle
+             ? "Matikan mesin untuk menghemat Water bagi tanaman."
+@@ -357,23 +366,25 @@ public class MachinePanelUI : MonoBehaviour
+             panelCount++;
+         }
+         SetGauge(0, "Output total", Fraction(totalNow, totalMax),
+-            totalNow.ToString("0.0#") + " / " + totalMax.ToString("0.0#") + "/dtk", damaged ? BadColor : GoodColor);
++            totalNow.ToString("0.0#") + " / " + totalMax.ToString("0.0#") + "/dtk", damaged ? BadColor : GoodColor,
++            MarsUISkin.Energy);
+ 
+         int activeCount = damaged ? 0 : panelCount;
+         SetGauge(1, "Panel aktif", Fraction(activeCount, panelCount),
+-            activeCount + " / " + panelCount, damaged ? BadColor : GoodColor);
++            activeCount + " / " + panelCount, damaged ? BadColor : GoodColor, MarsUISkin.Gear);
+ 
+         if (resources != null)
+         {
+             float energy = resources.Get(ResourceType.Energy);
+             SetGauge(2, "Energy habitat", Fraction(energy, resources.GetMax(ResourceType.Energy)),
+-                Mathf.FloorToInt(energy) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Energy)), GoodColor);
++                Mathf.FloorToInt(energy) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Energy)), GoodColor,
++                MarsUISkin.Energy);
+         }
+ 
+         infoText.text = "Solar Panel rusak menghentikan seluruh produksi Energy.\n" +
+             "Perbaiki lewat minigame kabel.";
+ 
+-        primaryLabel.text = "PERBAIKI";
++        SetPrimary("PERBAIKI", MarsUISkin.Gear);
+         primaryButton.interactable = damaged;
+         hintText.text = damaged
+             ? "Sambungkan kabel dengan warna yang sama untuk memperbaiki Solar Panel."
+@@ -387,24 +398,56 @@ public class MachinePanelUI : MonoBehaviour
+         statusText.text = "<color=#" + ColorUtility.ToHtmlStringRGB(color) + ">" + label + "</color>" + suffix;
+     }
+ 
+-    private void SetGauge(int index, string label, float fraction, string value, Color color)
++    private void SetPrimary(string label, Sprite icon)
++    {
++        primaryLabel.text = label;
++        if (primaryIcon != null)
++        {
++            primaryIcon.sprite = icon;
++            primaryIcon.enabled = icon != null;
++        }
++    }
++
++    private void SetGauge(int index, string label, float fraction, string value, Color color, Sprite icon = null)
+     {
+         Gauge g = gauges[index];
+         g.label.text = label;
+         g.value.text = value;
+         g.fill.anchorMax = new Vector2(Mathf.Clamp01(fraction), 1f);
+-        g.fillImage.color = color;
++
++        if (g.icon != null)
++        {
++            g.icon.sprite = icon;
++            g.icon.enabled = icon != null;
++        }
++
++        // Mode skin: isi bar memakai sprite bar menurut tingkat (hijau baik, kuning waspada, merah bahaya), bukan warna polos.
++        Sprite bar = useSkin ? MarsUISkin.BarSprite(color == BadColor ? 2 : (color == WarnColor ? 1 : 0)) : null;
++        if (bar != null)
++        {
++            g.fillImage.sprite = bar;
++            g.fillImage.color = Color.white;
++        }
++        else
++        {
++            g.fillImage.color = color;
++        }
+     }
+ 
+     // ---------- Pembuatan tampilan ----------
+ 
+     private void BuildUI()
+     {
++        useSkin = MarsUISkin.IsReady;
++
+         root = new GameObject("MachinePanelRoot", typeof(RectTransform), typeof(Image));
+         root.transform.SetParent(canvas.transform, false);
+         Place((RectTransform)root.transform, Vector2.zero, new Vector2(820f, 560f));
+-        root.GetComponent<Image>().color = MarsUITheme.Panel;
+-        MarsUITheme.AddBorder(root, 4f);
++        if (!MarsUISkin.TryStyleFrame(root.GetComponent<Image>()))
++        {
++            root.GetComponent<Image>().color = MarsUITheme.Panel;
++            MarsUITheme.AddBorder(root, 4f);
++        }
+ 
+         titleText = MakeText(root.transform, "Title", string.Empty, 32, TextAnchor.MiddleCenter);
+         titleText.color = MarsUITheme.Accent;
+@@ -424,12 +467,14 @@ public class MachinePanelUI : MonoBehaviour
+         hintText.color = WarnColor;
+         Place(hintText.rectTransform, new Vector2(0f, -165f), new Vector2(760f, 40f));
+ 
+-        GameObject primary = MakeButton("Primary", new Vector2(-120f, -228f), OnPrimaryClicked);
++        GameObject primary = MakeButton("Primary", null, new Vector2(-120f, -228f), OnPrimaryClicked);
+         primaryButton = primary.GetComponent<Button>();
+         primaryLabel = primary.GetComponentInChildren<Text>();
+         primaryLabel.fontSize = 24;
++        Transform primaryIconTransform = primary.transform.Find("Icon"); // ada hanya di mode skin; diisi SetPrimary
++        primaryIcon = primaryIconTransform != null ? primaryIconTransform.GetComponent<Image>() : null;
+ 
+-        MakeButton("Tutup", new Vector2(120f, -228f), Close);
++        MakeButton("Tutup", MarsUISkin.Close, new Vector2(120f, -228f), Close);
+     }
+ 
+     private Gauge BuildGauge(float y)
+@@ -438,14 +483,35 @@ public class MachinePanelUI : MonoBehaviour
+ 
+         g.label = MakeText(root.transform, "GaugeLabel", string.Empty, 22, TextAnchor.MiddleLeft);
+         Place(g.label.rectTransform, new Vector2(-290f, y), new Vector2(200f, 30f));
++        if (useSkin)
++        {
++            // Ikon di kiri bar; label digeser ke kanan ikon. Sprite ikon diisi per tampilan lewat SetGauge.
++            g.icon = MarsUISkin.AddIcon(root.transform, "GaugeIcon", null, new Vector2(-385f, y), 28f, MarsUITheme.TextPrimary);
++            Place(g.label.rectTransform, new Vector2(-270f, y), new Vector2(170f, 30f));
++        }
+ 
+         GameObject back = new GameObject("GaugeBack", typeof(RectTransform), typeof(Image));
+         back.transform.SetParent(root.transform, false);
+-        Place((RectTransform)back.transform, new Vector2(-30f, y), new Vector2(300f, 24f));
+-        back.GetComponent<Image>().color = MarsUITheme.PanelDeep;
++        Place((RectTransform)back.transform, new Vector2(-30f, y), new Vector2(300f, useSkin ? 28f : 24f));
++        Image backImage = back.GetComponent<Image>();
++        if (!MarsUISkin.TryStyleFrame(backImage, true)) backImage.color = MarsUITheme.PanelDeep;
++
++        // Mode skin: area isi dimasukkan sebesar border bingkai latar supaya isi bar tidak menimpa tepinya.
++        Transform fillParent = back.transform;
++        if (useSkin)
++        {
++            GameObject area = new GameObject("FillArea", typeof(RectTransform));
++            area.transform.SetParent(back.transform, false);
++            RectTransform areaRect = (RectTransform)area.transform;
++            areaRect.anchorMin = Vector2.zero;
++            areaRect.anchorMax = Vector2.one;
++            areaRect.offsetMin = new Vector2(GaugeInset, GaugeInset);
++            areaRect.offsetMax = new Vector2(-GaugeInset, -GaugeInset);
++            fillParent = area.transform;
++        }
+ 
+         GameObject fill = new GameObject("GaugeFill", typeof(RectTransform), typeof(Image));
+-        fill.transform.SetParent(back.transform, false);
++        fill.transform.SetParent(fillParent, false);
+         g.fill = (RectTransform)fill.transform;
+         g.fill.anchorMin = Vector2.zero;
+         g.fill.anchorMax = new Vector2(0f, 1f);
+@@ -454,13 +520,20 @@ public class MachinePanelUI : MonoBehaviour
+         g.fillImage = fill.GetComponent<Image>();
+         g.fillImage.color = GoodColor;
+         g.fillImage.raycastTarget = false;
++        if (useSkin)
++        {
++            // Sprite bar 10x8 diulang (tiled) seperti bar HUD, sehingga isi tampak bersegmen. Sprite dipilih di SetGauge.
++            g.fillImage.type = Image.Type.Tiled;
++            g.fillImage.pixelsPerUnitMultiplier = 1f / MarsUISkin.UiScale;
++        }
+ 
+         g.value = MakeText(root.transform, "GaugeValue", string.Empty, 18, TextAnchor.MiddleLeft);
+         Place(g.value.rectTransform, new Vector2(265f, y), new Vector2(270f, 30f));
+         return g;
+     }
+ 
+-    private GameObject MakeButton(string label, Vector2 position, UnityAction onClick)
++    // Mode skin: bingkai sprite, ikon di kiri (anak "Icon"), label di kanan ikon. Tanpa skin: tombol polos dengan label saja.
++    private GameObject MakeButton(string label, Sprite icon, Vector2 position, UnityAction onClick)
+     {
+         GameObject go = new GameObject(label + "Button", typeof(RectTransform), typeof(Image), typeof(Button));
+         go.transform.SetParent(root.transform, false);
+@@ -469,7 +542,7 @@ public class MachinePanelUI : MonoBehaviour
+         Image image = go.GetComponent<Image>();
+         Button button = go.GetComponent<Button>();
+         button.targetGraphic = image;
+-        MarsUITheme.StyleButton(button, image);
++        MarsUISkin.StyleButton(button, image);
+         button.onClick.AddListener(onClick);
+ 
+         Text text = MakeText(go.transform, "Label", label, 22, TextAnchor.MiddleCenter);
+@@ -478,6 +551,12 @@ public class MachinePanelUI : MonoBehaviour
+         r.anchorMax = Vector2.one;
+         r.offsetMin = Vector2.zero;
+         r.offsetMax = Vector2.zero;
++
++        if (useSkin)
++        {
++            r.offsetMin = new Vector2(56f, 0f);
++            MarsUISkin.AddIcon(go.transform, "Icon", icon, new Vector2(-74f, 0f), 32f, MarsUITheme.TextPrimary);
++        }
+         return go;
+     }
+ 
+diff --git a/Assets/Script/UI/MarsUISkin.cs b/Assets/Script/UI/MarsUISkin.cs
+new file mode 100644
+index 00000000..5337e066
+--- /dev/null
++++ b/Assets/Script/UI/MarsUISkin.cs
+@@ -0,0 +1,212 @@
++using UnityEngine;
++using UnityEngine.UI;
++
++/// <summary>
++/// Kumpulan sprite UI yang dipakai semua UI buatan kode (hotbar, storage, panel mesin, minigame kabel, kartu tutorial,
++/// kotak dialog, prompt): bingkai 9-slice, bar isi, ikon item, ikon resource, dan ikon tombol. Semuanya diambil dari Assets
++/// (Assets/UI/MarsUI, Assets/UI/PixelUISciFi, Assets/object), bukan digambar lewat kode.
++/// Aset dibuat dan diisi sekali oleh menu Mars > Setup UI Skin (Assets Sprites) di Assets/Resources/MarsUISkin.asset,
++/// lalu dibaca saat game jalan lewat Resources.Load (jadi ikut ke build Windows dan WebGL, dan tidak perlu mengedit scene).
++/// Bila asetnya belum ada, setiap UI memakai tampilan polos lama (warna MarsUITheme) dan satu peringatan dicatat di Console.
++/// Hanya data dan fungsi tampilan: tidak berisi logika game. Semua ukuran di sini adalah USULAN.
++/// </summary>
++public class MarsUISkin : ScriptableObject
++{
++    public const string ResourceName = "MarsUISkin";
++
++    /// <summary>Seni 16 px digambar UiScale kali di Canvas 1920x1080 (sama dengan MarsHudSkinSetup.UiScale).</summary>
++    public const float UiScale = 2f;
++
++    [Header("Bingkai 9-slice (Assets/UI/MarsUI/frame)")]
++    [SerializeField] private Sprite panelFrame;
++    [SerializeField] private Sprite insetFrame;
++
++    [Header("Bar isi (Assets/UI/MarsUI/bars): hijau = baik, kuning = waspada, merah = bahaya")]
++    [SerializeField] private Sprite barGood;
++    [SerializeField] private Sprite barWarn;
++    [SerializeField] private Sprite barBad;
++
++    [Header("Ikon item (kentang dan bibit dari Assets/object; es belum punya aset)")]
++    [SerializeField] private Sprite potatoIcon;
++    [SerializeField] private Sprite iceIcon;
++    [SerializeField] private Sprite seedIcon;
++
++    [Header("Ikon resource (Assets/UI/PixelUISciFi/icons)")]
++    [SerializeField] private Sprite waterIcon;
++    [SerializeField] private Sprite oxygenIcon;
++    [SerializeField] private Sprite energyIcon;
++
++    [Header("Ikon tombol (Assets/UI/PixelUISciFi/icons)")]
++    [SerializeField] private Sprite playIcon;
++    [SerializeField] private Sprite pauseIcon;
++    [SerializeField] private Sprite gearIcon;
++    [SerializeField] private Sprite lockIcon;
++    [SerializeField] private Sprite closeIcon;
++    [SerializeField] private Sprite arrowIcon;
++
++    private static MarsUISkin cached;
++    private static bool resolved;
++    private static bool warned;
++
++    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
++    private static void ResetStatics()
++    {
++        cached = null;
++        resolved = false;
++        warned = false;
++    }
++
++    /// <summary>Skin yang aktif, atau null bila Assets/Resources/MarsUISkin.asset belum dibuat.</summary>
++    public static MarsUISkin Current
++    {
++        get
++        {
++            if (!resolved)
++            {
++                resolved = true;
++                cached = Resources.Load<MarsUISkin>(ResourceName);
++                if (cached == null && !warned)
++                {
++                    warned = true;
++                    Debug.LogWarning("MarsUISkin tidak ditemukan di Assets/Resources. UI memakai tampilan polos. " +
++                        "Jalankan menu Mars > Setup UI Skin (Assets Sprites).");
++                }
++            }
++            return cached;
++        }
++    }
++
++    /// <summary>True bila skin ada dan bingkai panelnya terisi (syarat untuk gaya sprite).</summary>
++    public static bool IsReady
++    {
++        get
++        {
++            MarsUISkin skin = Current;
++            return skin != null && skin.panelFrame != null;
++        }
++    }
++
++    // ---------- Ikon (null bila skin atau slotnya kosong) ----------
++
++    public static Sprite Water => Current != null ? Current.waterIcon : null;
++    public static Sprite Oxygen => Current != null ? Current.oxygenIcon : null;
++    public static Sprite Energy => Current != null ? Current.energyIcon : null;
++    public static Sprite Play => Current != null ? Current.playIcon : null;
++    public static Sprite Pause => Current != null ? Current.pauseIcon : null;
++    public static Sprite Gear => Current != null ? Current.gearIcon : null;
++    public static Sprite Lock => Current != null ? Current.lockIcon : null;
++    public static Sprite Close => Current != null ? Current.closeIcon : null;
++    public static Sprite Arrow => Current != null ? Current.arrowIcon : null;
++
++    /// <summary>
++    /// Ikon satu item tas. Slot kosong di skin (saat ini Es, belum ada PNG-nya di Assets) memakai ikon pixel 8x8 bawaan
++    /// popup (FloatingPopupManager) sebagai pengganti sementara; isi slot iceIcon di skin untuk menggantinya.
++    /// </summary>
++    public static Sprite ItemIcon(ItemType item)
++    {
++        MarsUISkin skin = Current;
++        Sprite sprite = null;
++        PopupIcon fallback = PopupIcon.None;
++
++        switch (item)
++        {
++            case ItemType.Potato: sprite = skin != null ? skin.potatoIcon : null; fallback = PopupIcon.Potato; break;
++            case ItemType.Ice: sprite = skin != null ? skin.iceIcon : null; fallback = PopupIcon.Ice; break;
++            case ItemType.Seed: sprite = skin != null ? skin.seedIcon : null; fallback = PopupIcon.Seed; break;
++        }
++
++        return sprite != null ? sprite : FloatingPopupManager.GetFallbackIcon(fallback);
++    }
++
++    /// <summary>Sprite isi bar menurut tingkat: 0 = baik (hijau), 1 = waspada (kuning), 2 = bahaya (merah). Null bila kosong.</summary>
++    public static Sprite BarSprite(int level)
++    {
++        MarsUISkin skin = Current;
++        if (skin == null) return null;
++
++        switch (level)
++        {
++            case 2: return skin.barBad;
++            case 1: return skin.barWarn;
++            default: return skin.barGood;
++        }
++    }
++
++    // ---------- Fungsi bantu tampilan ----------
++
++    /// <summary>
++    /// Memberi Image gaya bingkai 9-slice dari sprite (panelFrame, atau insetFrame bila inset = true) dan mematikan garis tepi
++    /// buatan (Outline) bila ada. Mengembalikan false tanpa mengubah apa pun bila skin atau sprite-nya belum ada,
++    /// sehingga pemanggil bisa memakai gaya polos lama.
++    /// </summary>
++    public static bool TryStyleFrame(Image image, bool inset = false, float scale = UiScale)
++    {
++        MarsUISkin skin = Current;
++        if (skin == null || image == null) return false;
++
++        Sprite sprite = inset ? skin.insetFrame : skin.panelFrame;
++        if (sprite == null) return false;
++
++        image.sprite = sprite;
++        image.type = Image.Type.Sliced;
++        image.fillCenter = true;
++        image.pixelsPerUnitMultiplier = 1f / scale;
++        image.color = Color.white;
++
++        Outline outline = image.GetComponent<Outline>();
++        if (outline != null) outline.enabled = false;
++        return true;
++    }
++
++    /// <summary>
++    /// Gaya tombol: bingkai sprite, dan keadaan normal/sorot/tekan/nonaktif lewat warna pengali ColorBlock (sprite tidak
++    /// boleh lebih terang dari putih, jadi keadaan normal sedikit lebih redup daripada saat disorot).
++    /// Tanpa skin: gaya polos lama (MarsUITheme.StyleButton). Mengembalikan true bila gaya sprite dipakai.
++    /// </summary>
++    public static bool StyleButton(Button button, Image image)
++    {
++        if (!TryStyleFrame(image))
++        {
++            MarsUITheme.StyleButton(button, image);
++            return false;
++        }
++
++        ColorBlock block = button.colors;
++        block.normalColor = new Color(0.82f, 0.82f, 0.82f, 1f);
++        block.highlightedColor = Color.white;
++        block.pressedColor = new Color(0.55f, 0.45f, 0.4f, 1f);
++        block.selectedColor = block.normalColor;
++        block.disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.55f);
++        block.colorMultiplier = 1f;
++        block.fadeDuration = 0.08f;
++        button.colors = block;
++        return true;
++    }
++
++    /// <summary>
++    /// Menambah Image ikon sebagai anak parent (anchor dan pivot di tengah, posisi relatif ke tengah parent).
++    /// Ikon dibuat tidak menangkap klik. Bila sprite null, Image dimatikan (tidak tampil).
++    /// tint: putih untuk sprite berwarna (kentang, bibit); krem (MarsUITheme.TextPrimary) untuk ikon putih PixelUISciFi.
++    /// </summary>
++    public static Image AddIcon(Transform parent, string objectName, Sprite sprite, Vector2 position, float size, Color tint)
++    {
++        GameObject go = new GameObject(objectName, typeof(RectTransform), typeof(Image));
++        go.transform.SetParent(parent, false);
++
++        RectTransform rect = (RectTransform)go.transform;
++        rect.anchorMin = new Vector2(0.5f, 0.5f);
++        rect.anchorMax = new Vector2(0.5f, 0.5f);
++        rect.pivot = new Vector2(0.5f, 0.5f);
++        rect.anchoredPosition = position;
++        rect.sizeDelta = new Vector2(size, size);
++
++        Image image = go.GetComponent<Image>();
++        image.sprite = sprite;
++        image.type = Image.Type.Simple;
++        image.preserveAspect = true;
++        image.color = tint;
++        image.raycastTarget = false;
++        image.enabled = sprite != null;
++        return image;
++    }
++}
+diff --git a/Assets/Script/UI/StorageUI.cs b/Assets/Script/UI/StorageUI.cs
+index d4e487ec..1ef65254 100644
+--- a/Assets/Script/UI/StorageUI.cs
++++ b/Assets/Script/UI/StorageUI.cs
+@@ -22,6 +22,7 @@ public class StorageUI : MonoBehaviour
+     private static readonly ItemType[] Items = { ItemType.Potato, ItemType.Ice, ItemType.Seed };
+ 
+     private readonly Text[] rowTexts = new Text[3];
++    private bool useIcons;
+     private GameObject root;
+     private Font font;
+     private InventorySystem inventory;
+@@ -127,38 +128,68 @@ public class StorageUI : MonoBehaviour
+ 
+     private void BuildUI()
+     {
++        useIcons = MarsUISkin.IsReady;
++
+         root = new GameObject("StorageRoot", typeof(RectTransform), typeof(Image));
+         root.transform.SetParent(canvas.transform, false);
+         RectTransform rootRect = (RectTransform)root.transform;
+         Place(rootRect, Vector2.zero, new Vector2(960f, 440f));
+-        root.GetComponent<Image>().color = MarsUITheme.Panel;
+-        MarsUITheme.AddBorder(root, 4f);
++        if (!MarsUISkin.TryStyleFrame(root.GetComponent<Image>()))
++        {
++            root.GetComponent<Image>().color = MarsUITheme.Panel;
++            MarsUITheme.AddBorder(root, 4f);
++        }
+ 
+         Text title = MakeText(root.transform, "Title", "Storage (Esc untuk menutup)", 30, TextAnchor.MiddleCenter);
+         title.color = MarsUITheme.Accent;
+         title.fontStyle = FontStyle.Bold;
+         Place((RectTransform)title.transform, new Vector2(0f, 175f), new Vector2(900f, 50f));
+ 
++        if (useIcons)
++        {
++            // Label kolom: tombol berikon di bawahnya hanya memuat jumlah (1 atau Semua).
++            Text storeHeader = MakeText(root.transform, "StoreHeader", "SIMPAN KE STORAGE", 16, TextAnchor.MiddleCenter);
++            storeHeader.color = MarsUITheme.TextMuted;
++            Place((RectTransform)storeHeader.transform, new Vector2(20f, 128f), new Vector2(260f, 24f));
++
++            Text takeHeader = MakeText(root.transform, "TakeHeader", "AMBIL KE TAS", 16, TextAnchor.MiddleCenter);
++            takeHeader.color = MarsUITheme.TextMuted;
++            Place((RectTransform)takeHeader.transform, new Vector2(280f, 128f), new Vector2(260f, 24f));
++        }
++
++        Sprite arrow = MarsUISkin.Arrow;
++
+         for (int i = 0; i < Items.Length; i++)
+         {
+             ItemType item = Items[i];
+             float y = 80f - i * 85f;
+ 
+             Text label = MakeText(root.transform, "Row" + i, string.Empty, 22, TextAnchor.MiddleLeft);
+-            Place((RectTransform)label.transform, new Vector2(-290f, y), new Vector2(340f, 70f));
++            if (useIcons)
++            {
++                MarsUISkin.AddIcon(root.transform, "Icon" + i, MarsUISkin.ItemIcon(item), new Vector2(-448f, y), 36f, Color.white);
++                label.fontSize = 20;
++                Place((RectTransform)label.transform, new Vector2(-267f, y), new Vector2(322f, 70f));
++            }
++            else
++            {
++                Place((RectTransform)label.transform, new Vector2(-290f, y), new Vector2(340f, 70f));
++            }
+             rowTexts[i] = label;
+ 
+-            MakeButton("Simpan 1", new Vector2(-45f, y), () => inventory.Store(item, 1));
+-            MakeButton("Simpan Semua", new Vector2(85f, y), () => inventory.Store(item, int.MaxValue));
+-            MakeButton("Ambil 1", new Vector2(215f, y), () => inventory.Take(item, 1));
+-            MakeButton("Ambil Semua", new Vector2(345f, y), () => inventory.Take(item, int.MaxValue));
++            // Simpan = panah ke kanan (tas ke storage), Ambil = panah yang sama dibalik (storage ke tas).
++            MakeButton("Simpan 1", "1", arrow, false, new Vector2(-45f, y), () => inventory.Store(item, 1));
++            MakeButton("Simpan Semua", "Semua", arrow, false, new Vector2(85f, y), () => inventory.Store(item, int.MaxValue));
++            MakeButton("Ambil 1", "1", arrow, true, new Vector2(215f, y), () => inventory.Take(item, 1));
++            MakeButton("Ambil Semua", "Semua", arrow, true, new Vector2(345f, y), () => inventory.Take(item, int.MaxValue));
+         }
+ 
+-        GameObject closeButton = MakeButton("Tutup", new Vector2(0f, -185f), Close);
++        GameObject closeButton = MakeButton("Tutup", "Tutup", MarsUISkin.Close, false, new Vector2(0f, -185f), Close);
+         ((RectTransform)closeButton.transform).sizeDelta = new Vector2(200f, 50f);
+     }
+ 
+-    private GameObject MakeButton(string label, Vector2 position, UnityAction onClick)
++    // label = teks lengkap (dipakai tanpa skin). shortLabel + icon = tampilan skin: ikon di kiri, label pendek di kanan.
++    private GameObject MakeButton(string label, string shortLabel, Sprite icon, bool flipIcon, Vector2 position, UnityAction onClick)
+     {
+         GameObject go = new GameObject(label + "Button", typeof(RectTransform), typeof(Image), typeof(Button));
+         go.transform.SetParent(root.transform, false);
+@@ -167,14 +198,21 @@ public class StorageUI : MonoBehaviour
+         Image image = go.GetComponent<Image>();
+         go.GetComponent<Button>().targetGraphic = image;
+         go.GetComponent<Button>().onClick.AddListener(onClick);
+-        MarsUITheme.StyleButton(go.GetComponent<Button>(), image);
++        MarsUISkin.StyleButton(go.GetComponent<Button>(), image); // tanpa skin: gaya polos lama
+ 
+-        Text text = MakeText(go.transform, "Label", label, 18, TextAnchor.MiddleCenter);
++        bool withIcon = useIcons && icon != null;
++        Text text = MakeText(go.transform, "Label", withIcon ? shortLabel : label, 18, TextAnchor.MiddleCenter);
+         RectTransform r = text.rectTransform;
+         r.anchorMin = Vector2.zero;
+         r.anchorMax = Vector2.one;
+-        r.offsetMin = Vector2.zero;
++        r.offsetMin = new Vector2(withIcon ? 44f : 0f, 0f);
+         r.offsetMax = Vector2.zero;
++
++        if (withIcon)
++        {
++            Image iconImage = MarsUISkin.AddIcon(go.transform, "Icon", icon, new Vector2(-38f, 0f), 26f, MarsUITheme.TextPrimary);
++            if (flipIcon) iconImage.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
++        }
+         return go;
+     }
+ 
+diff --git a/Assets/Script/UI/WiringMinigameUI.cs b/Assets/Script/UI/WiringMinigameUI.cs
+index 92907ff9..d06386b4 100644
+--- a/Assets/Script/UI/WiringMinigameUI.cs
++++ b/Assets/Script/UI/WiringMinigameUI.cs
+@@ -33,6 +33,8 @@ public class WiringMinigameUI : MonoBehaviour
+     private const float SlotSpacing = 110f;
+     private const float TerminalX = 330f;
+     private const float LineThickness = 14f;
++    // Kotak warna di dalam bingkai terminal tidak boleh menimpa tepi bingkai: border 4 px dikali skala seni.
++    private const float TerminalInset = 4f * MarsUISkin.UiScale;
+ 
+     private GameObject root;
+     private Text titleText;
+@@ -312,8 +314,11 @@ public class WiringMinigameUI : MonoBehaviour
+         root.GetComponent<Image>().color = MarsUITheme.Overlay; // meredupkan layar dan menahan klik ke UI di belakang
+ 
+         GameObject panel = NewRect("Panel", root.transform, Vector2.zero, new Vector2(900f, 560f), typeof(Image));
+-        panel.GetComponent<Image>().color = MarsUITheme.Panel;
+-        MarsUITheme.AddBorder(panel, 4f);
++        if (!MarsUISkin.TryStyleFrame(panel.GetComponent<Image>()))
++        {
++            panel.GetComponent<Image>().color = MarsUITheme.Panel;
++            MarsUITheme.AddBorder(panel, 4f);
++        }
+ 
+         titleText = NewText("TitleText", panel.transform, "Perbaiki Solar Panel", 38, TextAnchor.MiddleCenter,
+             new Vector2(0f, 235f), new Vector2(860f, 60f), MarsUITheme.Accent);
+@@ -330,20 +335,39 @@ public class WiringMinigameUI : MonoBehaviour
+ 
+         for (int i = 0; i < MaxWires; i++)
+         {
+-            GameObject left = NewRect("LeftTerminal" + i, panel.transform, Vector2.zero, new Vector2(150f, 70f), typeof(Image));
+-            left.GetComponent<Image>().color = WireColors[i];
++            Image leftColor;
++            GameObject left = MakeTerminal("LeftTerminal" + i, panel.transform, out leftColor);
++            leftColor.color = WireColors[i];
+             leftTerminals[i] = (RectTransform)left.transform;
+             NewText("Label", left.transform, WireNames[i], 26, TextAnchor.MiddleCenter,
+                 Vector2.zero, new Vector2(150f, 70f), MarsUITheme.TextOnAccent);
+ 
+-            GameObject right = NewRect("RightTerminal" + i, panel.transform, Vector2.zero, new Vector2(150f, 70f), typeof(Image));
+-            rightImages[i] = right.GetComponent<Image>();
++            GameObject right = MakeTerminal("RightTerminal" + i, panel.transform, out rightImages[i]);
+             rightTerminals[i] = (RectTransform)right.transform;
+             rightLabels[i] = NewText("Label", right.transform, string.Empty, 26, TextAnchor.MiddleCenter,
+                 Vector2.zero, new Vector2(150f, 70f), MarsUITheme.TextOnAccent);
+         }
+     }
+ 
++    // Terminal kabel. Mode skin: bingkai sprite dengan kotak warna di dalamnya (warna kabel ada di kotak, bukan di bingkai).
++    // Tanpa skin: satu kotak polos berwarna seperti semula. colorImage = Image yang diberi warna kabel.
++    private static GameObject MakeTerminal(string objectName, Transform parent, out Image colorImage)
++    {
++        GameObject terminal = NewRect(objectName, parent, Vector2.zero, new Vector2(150f, 70f), typeof(Image));
++        Image frame = terminal.GetComponent<Image>();
++        if (!MarsUISkin.TryStyleFrame(frame))
++        {
++            colorImage = frame;
++            return terminal;
++        }
++
++        GameObject inner = NewRect("Color", terminal.transform, Vector2.zero,
++            new Vector2(150f - TerminalInset * 2f, 70f - TerminalInset * 2f), typeof(Image));
++        colorImage = inner.GetComponent<Image>();
++        colorImage.raycastTarget = false;
++        return terminal;
++    }
++
+     private RectTransform NewLine(string objectName, Transform parent)
+     {
+         GameObject go = NewRect(objectName, parent, Vector2.zero, new Vector2(10f, LineThickness), typeof(Image));

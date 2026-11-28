@@ -14,8 +14,13 @@ public class InventoryHotbarUI : MonoBehaviour
     private static readonly Color NormalColor = MarsUITheme.Panel;
     private static readonly Color SelectedColor = MarsUITheme.Accent;
 
+    // Slot yang tidak dipilih diredupkan saat memakai skin sprite (USULAN).
+    private static readonly Color UnselectedTint = new Color(0.6f, 0.6f, 0.6f, 1f);
+
     private readonly Image[] slotImages = new Image[3];
+    private readonly Image[] slotIcons = new Image[3];
     private readonly Text[] slotTexts = new Text[3];
+    private bool useIcons;
     private InventorySystem inventory;
 
     private void Awake()
@@ -57,6 +62,17 @@ public class InventoryHotbarUI : MonoBehaviour
             ItemType item = Items[i];
             bool selected = inventory.HasSelection && inventory.Selected == item;
 
+            if (useIcons)
+            {
+                // Mode sprite: slot terpilih terang penuh, slot lain redup. Isi slot = ikon dan jumlah di tas.
+                Color tint = selected ? Color.white : UnselectedTint;
+                slotImages[i].color = tint;
+                slotIcons[i].color = tint;
+                slotTexts[i].color = selected ? MarsUITheme.Accent : MarsUITheme.TextMuted;
+                slotTexts[i].text = inventory.GetBag(item) + "/" + inventory.GetBagMax(item);
+                continue;
+            }
+
             slotImages[i].color = selected ? SelectedColor : NormalColor;
             slotTexts[i].color = selected ? MarsUITheme.TextOnAccent : MarsUITheme.TextPrimary;
             slotTexts[i].text = (i + 1) + "  " + InventorySystem.NameOf(item) + "\n" +
@@ -66,6 +82,8 @@ public class InventoryHotbarUI : MonoBehaviour
 
     private void BuildUI()
     {
+        useIcons = MarsUISkin.IsReady;
+
         GameObject root = new GameObject("InventoryHotbar", typeof(RectTransform));
         root.transform.SetParent(canvas.transform, false);
         root.transform.SetAsFirstSibling(); // di belakang dialog dan fade
@@ -91,8 +109,33 @@ public class InventoryHotbarUI : MonoBehaviour
 
             Image image = slot.GetComponent<Image>();
             image.raycastTarget = false;
-            MarsUITheme.AddBorder(slot, 3f);
+            if (useIcons) MarsUISkin.TryStyleFrame(image);
+            else MarsUITheme.AddBorder(slot, 3f);
             slotImages[i] = image;
+
+            if (useIcons)
+            {
+                // Ikon item dari Assets (kentang, es, bibit) di kiri, nomor tombol kecil di pojok kiri atas.
+                slotIcons[i] = MarsUISkin.AddIcon(slot.transform, "Icon", MarsUISkin.ItemIcon(Items[i]),
+                    new Vector2(-42f, -4f), 44f, Color.white);
+
+                GameObject keyGO = new GameObject("Key", typeof(RectTransform), typeof(Text));
+                keyGO.transform.SetParent(slot.transform, false);
+                Text keyText = keyGO.GetComponent<Text>();
+                keyText.font = font;
+                keyText.fontSize = 18;
+                keyText.fontStyle = FontStyle.Bold;
+                keyText.alignment = TextAnchor.UpperLeft;
+                keyText.color = MarsUITheme.TextMuted;
+                keyText.text = (i + 1).ToString();
+                keyText.raycastTarget = false;
+                RectTransform kr = keyText.rectTransform;
+                kr.anchorMin = new Vector2(0f, 1f);
+                kr.anchorMax = new Vector2(0f, 1f);
+                kr.pivot = new Vector2(0f, 1f);
+                kr.anchoredPosition = new Vector2(12f, -8f);
+                kr.sizeDelta = new Vector2(20f, 18f);
+            }
 
             GameObject textGO = new GameObject("Text", typeof(RectTransform), typeof(Text));
             textGO.transform.SetParent(slot.transform, false);
@@ -104,10 +147,22 @@ public class InventoryHotbarUI : MonoBehaviour
             text.verticalOverflow = VerticalWrapMode.Overflow;
             text.raycastTarget = false;
             RectTransform tr = text.rectTransform;
-            tr.anchorMin = Vector2.zero;
-            tr.anchorMax = Vector2.one;
-            tr.offsetMin = new Vector2(5f, 5f);
-            tr.offsetMax = new Vector2(-5f, -5f);
+            if (useIcons)
+            {
+                // Jumlah di sisi kanan, ikon di sisi kiri.
+                text.fontSize = 22;
+                tr.anchorMin = new Vector2(0.38f, 0f);
+                tr.anchorMax = new Vector2(1f, 1f);
+                tr.offsetMin = new Vector2(0f, 8f);
+                tr.offsetMax = new Vector2(-8f, -8f);
+            }
+            else
+            {
+                tr.anchorMin = Vector2.zero;
+                tr.anchorMax = Vector2.one;
+                tr.offsetMin = new Vector2(5f, 5f);
+                tr.offsetMax = new Vector2(-5f, -5f);
+            }
             slotTexts[i] = text;
         }
     }

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 296d899642703ec40a582bf8e7e1157a, type: 3}
+  m_Name: MarsUISkin
+  m_EditorClassIdentifier: Assembly-CSharp::MarsUISkin
+  panelFrame: {fileID: 21300000, guid: 305a5684d66911c4ebfbf7173ac7c1d2, type: 3}
+  insetFrame: {fileID: 21300000, guid: 2fc6d26eac6c20e4ea68dc07c6dff69e, type: 3}
+  barGood: {fileID: 21300000, guid: e00d073178049c0488ce554780d797ab, type: 3}
+  barWarn: {fileID: 21300000, guid: 891b55ba3077d964b83d2698c4d660cc, type: 3}
+  barBad: {fileID: 21300000, guid: 7c5afd8588a679846b49267435e3963e, type: 3}
+  potatoIcon: {fileID: -6542021539258480485, guid: c33b8e3d29410644fae79b6f706a2a5a, type: 3}
+  iceIcon: {fileID: 0}
+  seedIcon: {fileID: 7576615048007236365, guid: ea039ca95bc663b4aafe93f147ef5e79, type: 3}
+  waterIcon: {fileID: 21300000, guid: 17c001b8939cd3a5dfb3480991c9205c, type: 3}
+  oxygenIcon: {fileID: 21300000, guid: 11dd9913a8cb5a1d6203f3a7365da5f4, type: 3}
+  energyIcon: {fileID: 21300000, guid: 3d54e47c1cb5c7ec4e771f9ab2fc21f0, type: 3}
+  playIcon: {fileID: 21300000, guid: a372b6de0bbc7daa778627574fa9abd1, type: 3}
+  pauseIcon: {fileID: 21300000, guid: 8822cb56c9fef22a647c974411e0074d, type: 3}
+  gearIcon: {fileID: 21300000, guid: d8b82c423b3908ec8a4f1761bdd0c877, type: 3}
+  lockIcon: {fileID: 21300000, guid: a661ea14e1d36d6e0e54daea842c99a0, type: 3}
+  closeIcon: {fileID: 21300000, guid: 7423f7f6d4a707c8b9e877df62e41305, type: 3}
+  arrowIcon: {fileID: 21300000, guid: e7983a97bbf473b0df0c3c5e9f360905, type: 3}

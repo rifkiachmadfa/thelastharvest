@@ -77,6 +77,8 @@ Scene lain di repo (`URP2DSceneTemplate`, demo asset pack `COPY SPRIGHT`) bukan 
 | `Assets/Editor/MarsObjectsSetup.cs` | Menu Editor `Mars > Setup Interactive Objects`: membuat 7 objek interaktif placeholder + `SolarPanel` + panel Ice di HUD |
 | `Assets/Welcome/Welcome2DScript.cs` | Bawaan template Unity; bukan bagian game |
 | `Assets/Script/UI/FloatingPopupManager.cs` | Popup mengambang ikon + teks di dunia game (SpriteRenderer + TextMesh, pool, ikon pixel 8x8 bawaan lewat kode); API statis `ShowAmount`, `Show`, `AnchorAbove`, `CreateWorldLabel` (label tetap untuk `FarmingPlot`); enum `PopupIcon` di file yang sama. Satu instance di scene |
+| `Assets/Script/UI/MarsUISkin.cs` | Kumpulan sprite UI (bingkai 9-slice, bar, ikon item/resource/tombol) dibaca lewat `Resources.Load`; tanpa asetnya UI memakai tampilan polos lama. Hanya tampilan. |
+| `Assets/Editor/MarsUISkinSetup.cs` | Menu `Mars > Setup UI Skin (Assets Sprites)`: membuat dan mengisi `Assets/Resources/MarsUISkin.asset` (hanya slot kosong). Ikon Es opsional: `Assets/UI/MarsUI/icons/icon_ice.png`. |
 | `Assets/Editor/MarsPopupSetup.cs` | Menu Editor `Mars > Setup Floating Popups`: membuat objek `FloatingPopupManager` (tidak menimpa yang sudah ada) |
 | `Assets/Script/UI/MachinePanelUI.cs` | Panel kontrol mesin (Water Purifier, Oxygen Generator, Solar Panel) dengan tombol dan bar; UI dibuat lewat kode di bawah Canvas; `MachinePanelUI.IsOpen` statis |
 | `Assets/Editor/MarsMachinePanelSetup.cs` | Menu Editor `Mars > Setup Machine Panels`: memasang `MachinePanelUI` pada Canvas dan menyambungkan `WaterPurifier`, `OxygenGenerator`, `RepairPoint` |

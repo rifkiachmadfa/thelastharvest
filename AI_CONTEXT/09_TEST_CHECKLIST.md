@@ -387,3 +387,15 @@ Siapkan: Play dari Day 1. Tidak perlu menjalankan menu setup; objek `GameOverMan
 - [ ] KELUAR menghentikan Play Mode di Editor (tombol tidak ada di build WebGL).
 - [ ] Day 1 tutorial: layar berdetak tidak muncul terus-menerus pada stok awal (Water 20/30, Energy 50/100, Food 50/100); bila muncul, catat resource penyebabnya.
 - [ ] Banner hitung mundur tidak menutupi HUD penting; bila bertumpuk dengan kartu tutorial, banner tetap terbaca (di atas).
+
+## Ikon sprite di semua UI (2026-11-29; BARU, belum dites di Unity)
+Siapkan: jalankan `Mars > Apply HUD Skin (Pixel UI Sci-Fi)` bila belum, lalu `Mars > Setup UI Skin (Assets Sprites)`, simpan.
+- [ ] Menu setup berhasil; `Assets/Resources/MarsUISkin.asset` ada dan slotnya terisi (Ice Icon boleh kosong). Console tanpa error; tanpa warning "MarsUISkin tidak ditemukan".
+- [ ] Hotbar 1-3: tiap slot menampilkan ikon item (kentang, es, bibit), nomor tombol kecil, dan jumlah `tas/maks`; slot terpilih terang, lainnya redup. Tampil tajam (tidak blur).
+- [ ] Storage: baris punya ikon item; tombol "Simpan"/"Ambil" berikon panah (Ambil menghadap kiri) + label "1"/"Semua"; Tutup berikon silang; berfungsi seperti sebelumnya.
+- [ ] Water Purifier: PROSES berikon play, OTOMATIS/terkunci berikon gembok; bar berikon dan berbingkai sprite; warna bar hijau/kuning/merah sesuai kondisi.
+- [ ] Oxygen Generator dan Solar Panel: MATIKAN (pause), NYALAKAN (play), PERBAIKI (gear) berikon; bar berikon.
+- [ ] Minigame kabel: panel dan terminal berbingkai sprite, warna kabel tetap benar, drag-and-drop tetap jalan.
+- [ ] Kartu tutorial, kotak dialog (tombol tutup berikon silang), dan prompt interaksi berbingkai sprite; teks terbaca.
+- [ ] Game Over: panel berbingkai, COBA LAGI (play) dan KELUAR (silang) berfungsi.
+- [ ] Hapus `MarsUISkin.asset` (uji saja): game tetap jalan dengan tampilan polos lama, satu warning di Console. Kembalikan asetnya setelah itu.

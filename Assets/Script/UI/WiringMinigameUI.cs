@@ -33,6 +33,8 @@ public class WiringMinigameUI : MonoBehaviour
     private const float SlotSpacing = 110f;
     private const float TerminalX = 330f;
     private const float LineThickness = 14f;
+    // Kotak warna di dalam bingkai terminal tidak boleh menimpa tepi bingkai: border 4 px dikali skala seni.
+    private const float TerminalInset = 4f * MarsUISkin.UiScale;
 
     private GameObject root;
     private Text titleText;
@@ -312,8 +314,11 @@ public class WiringMinigameUI : MonoBehaviour
         root.GetComponent<Image>().color = MarsUITheme.Overlay; // meredupkan layar dan menahan klik ke UI di belakang
 
         GameObject panel = NewRect("Panel", root.transform, Vector2.zero, new Vector2(900f, 560f), typeof(Image));
-        panel.GetComponent<Image>().color = MarsUITheme.Panel;
-        MarsUITheme.AddBorder(panel, 4f);
+        if (!MarsUISkin.TryStyleFrame(panel.GetComponent<Image>()))
+        {
+            panel.GetComponent<Image>().color = MarsUITheme.Panel;
+            MarsUITheme.AddBorder(panel, 4f);
+        }
 
         titleText = NewText("TitleText", panel.transform, "Perbaiki Solar Panel", 38, TextAnchor.MiddleCenter,
             new Vector2(0f, 235f), new Vector2(860f, 60f), MarsUITheme.Accent);
@@ -330,18 +335,37 @@ public class WiringMinigameUI : MonoBehaviour
 
         for (int i = 0; i < MaxWires; i++)
         {
-            GameObject left = NewRect("LeftTerminal" + i, panel.transform, Vector2.zero, new Vector2(150f, 70f), typeof(Image));
-            left.GetComponent<Image>().color = WireColors[i];
+            Image leftColor;
+            GameObject left = MakeTerminal("LeftTerminal" + i, panel.transform, out leftColor);
+            leftColor.color = WireColors[i];
             leftTerminals[i] = (RectTransform)left.transform;
             NewText("Label", left.transform, WireNames[i], 26, TextAnchor.MiddleCenter,
                 Vector2.zero, new Vector2(150f, 70f), MarsUITheme.TextOnAccent);
 
-            GameObject right = NewRect("RightTerminal" + i, panel.transform, Vector2.zero, new Vector2(150f, 70f), typeof(Image));
-            rightImages[i] = right.GetComponent<Image>();
+            GameObject right = MakeTerminal("RightTerminal" + i, panel.transform, out rightImages[i]);
             rightTerminals[i] = (RectTransform)right.transform;
             rightLabels[i] = NewText("Label", right.transform, string.Empty, 26, TextAnchor.MiddleCenter,
                 Vector2.zero, new Vector2(150f, 70f), MarsUITheme.TextOnAccent);
         }
+    }
+
+    // Terminal kabel. Mode skin: bingkai sprite dengan kotak warna di dalamnya (warna kabel ada di kotak, bukan di bingkai).
+    // Tanpa skin: satu kotak polos berwarna seperti semula. colorImage = Image yang diberi warna kabel.
+    private static GameObject MakeTerminal(string objectName, Transform parent, out Image colorImage)
+    {
+        GameObject terminal = NewRect(objectName, parent, Vector2.zero, new Vector2(150f, 70f), typeof(Image));
+        Image frame = terminal.GetComponent<Image>();
+        if (!MarsUISkin.TryStyleFrame(frame))
+        {
+            colorImage = frame;
+            return terminal;
+        }
+
+        GameObject inner = NewRect("Color", terminal.transform, Vector2.zero,
+            new Vector2(150f - TerminalInset * 2f, 70f - TerminalInset * 2f), typeof(Image));
+        colorImage = inner.GetComponent<Image>();
+        colorImage.raycastTarget = false;
+        return terminal;
     }
 
     private RectTransform NewLine(string objectName, Transform parent)

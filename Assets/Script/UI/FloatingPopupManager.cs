@@ -402,6 +402,25 @@ public class FloatingPopupManager : MonoBehaviour
         return generated;
     }
 
+    private static readonly Dictionary<PopupIcon, Sprite> fallbackIcons = new Dictionary<PopupIcon, Sprite>();
+
+    /// <summary>
+    /// Ikon pixel 8x8 bawaan (sama dengan ikon popup saat slot Inspector kosong), dipakai MarsUISkin.ItemIcon untuk item
+    /// yang belum punya PNG di Assets (saat ini Es). Aman dipanggil tanpa manager di scene. Mengembalikan null untuk None.
+    /// </summary>
+    public static Sprite GetFallbackIcon(PopupIcon icon)
+    {
+        if (icon == PopupIcon.None) return null;
+
+        // Sprite buatan kode bisa dibuang Unity saat aset tak terpakai dibersihkan; bangun ulang bila begitu.
+        if (!fallbackIcons.TryGetValue(icon, out Sprite sprite) || sprite == null)
+        {
+            sprite = BuildDefaultIcon(icon);
+            fallbackIcons[icon] = sprite;
+        }
+        return sprite;
+    }
+
     // Ikon 8x8 sederhana (placeholder sampai sprite final dari itch.io diimpor). '.' = transparan,
     // 'o' = garis tepi, 'a' = warna utama, 'b' = sorotan.
     private static readonly Dictionary<PopupIcon, string[]> Bitmaps = new Dictionary<PopupIcon, string[]>

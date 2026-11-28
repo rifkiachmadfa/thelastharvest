@@ -31,7 +31,7 @@ MonoBehaviour:
       startAmount: 100
       maxAmount: 100
     energy:
-      startAmount: 50
+      startAmount: 70
       maxAmount: 100
     food:
       startAmount: 10

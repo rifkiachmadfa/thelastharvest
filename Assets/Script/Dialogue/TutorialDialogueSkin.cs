@@ -37,6 +37,9 @@ public class TutorialDialogueSkin : MonoBehaviour
     // Kartu dibuat tidak tembus pandang agar teks panjang tetap terbaca di atas peta.
     private static readonly Color CardColor = new Color(MarsUITheme.Panel.r, MarsUITheme.Panel.g, MarsUITheme.Panel.b, 1f);
 
+    // Kotak TUJUAN SEKARANG memakai bingkai sprite yang sama dengan kartu, dibedakan dengan semburat merah bata (USULAN).
+    private static readonly Color ObjectiveTint = new Color(1f, 0.7f, 0.6f, 1f);
+
     private RectTransform card;
     private CanvasGroup group;
     private Text stepLabel;
@@ -48,6 +51,7 @@ public class TutorialDialogueSkin : MonoBehaviour
     private RectTransform closeRect;
     private Canvas canvas;
     private float shownAt;
+    private bool skinned;
 
     /// <summary>Dipanggil saat tombol X pada kartu diklik.</summary>
     public event Action OnCloseClicked;
@@ -140,15 +144,21 @@ public class TutorialDialogueSkin : MonoBehaviour
         card.sizeDelta = new Vector2(CardWidth, 0f);
 
         Image background = cardGo.GetComponent<Image>();
-        background.color = CardColor;
         background.raycastTarget = false;
-        AddBorder(cardGo.GetComponent<Outline>(), 4f);
+        skinned = MarsUISkin.TryStyleFrame(background);
+        if (!skinned)
+        {
+            background.color = CardColor;
+            AddBorder(cardGo.GetComponent<Outline>(), 4f);
+        }
 
         group = cardGo.GetComponent<CanvasGroup>();
         group.blocksRaycasts = true;
 
         HorizontalLayoutGroup row = cardGo.GetComponent<HorizontalLayoutGroup>();
-        row.padding = new RectOffset(0, 0, 0, 0);
+        // Mode skin: isi dimasukkan sebesar border bingkai (4 px x skala seni) supaya kotak portrait tidak menimpa bingkai.
+        int pad = skinned ? Mathf.RoundToInt(4f * MarsUISkin.UiScale) : 0;
+        row.padding = new RectOffset(pad, pad, pad, pad);
         row.spacing = 0f;
         row.childAlignment = TextAnchor.UpperLeft;
         row.childControlWidth = true;
@@ -179,7 +189,7 @@ public class TutorialDialogueSkin : MonoBehaviour
         block.SetParent(card, false);
 
         Image blockImage = blockGo.GetComponent<Image>();
-        blockImage.color = MarsUITheme.PanelDeep;
+        if (!MarsUISkin.TryStyleFrame(blockImage, true)) blockImage.color = MarsUITheme.PanelDeep;
         blockImage.raycastTarget = false;
 
         LayoutElement size = blockGo.GetComponent<LayoutElement>();
@@ -249,11 +259,22 @@ public class TutorialDialogueSkin : MonoBehaviour
         closeImage.raycastTarget = true;
         Button closeButton = closeGo.GetComponent<Button>();
         closeButton.targetGraphic = closeImage;
-        MarsUITheme.StyleButton(closeButton, closeImage);
+        MarsUISkin.StyleButton(closeButton, closeImage);
         closeButton.onClick.AddListener(() => OnCloseClicked?.Invoke());
         Text closeLabel = CreateText("Label", closeRect, font, 26, MarsUITheme.TextPrimary, TextAnchor.MiddleCenter, FontStyle.Bold);
-        closeLabel.text = "X";
         Stretch(closeLabel.rectTransform);
+
+        Sprite crossIcon = MarsUISkin.Close;
+        if (crossIcon != null)
+        {
+            // Tombol X berupa ikon pixel (cross) dari Assets, bukan huruf.
+            closeLabel.text = string.Empty;
+            MarsUISkin.AddIcon(closeRect, "Icon", crossIcon, Vector2.zero, 20f, MarsUITheme.TextPrimary);
+        }
+        else
+        {
+            closeLabel.text = "X";
+        }
     }
 
     private void BuildObjectiveStrip(RectTransform content, Font font)
@@ -263,9 +284,16 @@ public class TutorialDialogueSkin : MonoBehaviour
         strip.SetParent(content, false);
 
         Image image = objectiveStrip.GetComponent<Image>();
-        image.color = MarsUITheme.ButtonNormal;
         image.raycastTarget = false;
-        AddBorder(objectiveStrip.GetComponent<Outline>(), 2f);
+        if (MarsUISkin.TryStyleFrame(image))
+        {
+            image.color = ObjectiveTint;
+        }
+        else
+        {
+            image.color = MarsUITheme.ButtonNormal;
+            AddBorder(objectiveStrip.GetComponent<Outline>(), 2f);
+        }
 
         VerticalLayoutGroup layout = objectiveStrip.GetComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(18, 18, 12, 14);
@@ -296,11 +324,17 @@ public class TutorialDialogueSkin : MonoBehaviour
         tab.sizeDelta = new Vector2(300f, 46f);
 
         Image image = tabGo.GetComponent<Image>();
-        image.color = MarsUITheme.Accent;
         image.raycastTarget = false;
-        AddBorder(tabGo.GetComponent<Outline>(), 3f);
+        bool framed = MarsUISkin.TryStyleFrame(image);
+        if (!framed)
+        {
+            image.color = MarsUITheme.Accent;
+            AddBorder(tabGo.GetComponent<Outline>(), 3f);
+        }
 
-        Text label = CreateText("TabText", tab, font, 28, MarsUITheme.TextOnAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+        // Tab berbingkai sprite gelap memakai teks oranye; tab polos oranye memakai teks gelap (seperti semula).
+        Text label = CreateText("TabText", tab, font, 28, framed ? MarsUITheme.Accent : MarsUITheme.TextOnAccent,
+            TextAnchor.MiddleCenter, FontStyle.Bold);
         label.text = "TARS  |  PANDUAN";
         Stretch(label.rectTransform);
     }

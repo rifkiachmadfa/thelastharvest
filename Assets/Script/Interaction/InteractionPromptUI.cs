@@ -21,6 +21,9 @@ public class InteractionPromptUI : MonoBehaviour
             return;
         }
 
+        // Panel prompt adalah objek scene; skin sprite dipasang saat game jalan. Tanpa skin, tampilan polos tidak berubah.
+        if (MarsUISkin.IsReady) MarsUISkin.TryStyleFrame(promptRoot.GetComponent<Image>());
+
         promptRoot.SetActive(false);
     }
 

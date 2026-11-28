@@ -10,6 +10,13 @@ Format:
 - **Test:** pengujian dan hasil.
 - **Follow-up:** pekerjaan tersisa.
 
+## 2026-11-29 (ikon sprite di semua UI)
+- **Changed:** Semua UI buatan kode memakai sprite dari Assets: hotbar tas 1-3 (ikon item + jumlah), Storage (ikon baris, tombol ikon + label pendek), panel Water Purifier / Oxygen Generator / Solar (ikon di tombol dan bar, bar sprite), minigame kabel, kartu dan kotak dialog, prompt interaksi, Game Over. Skin baru `MarsUISkin` (ScriptableObject di `Assets/Resources`) diisi menu `Mars > Setup UI Skin (Assets Sprites)`. Es memakai ikon pixel 8x8 bawaan popup sementara (belum ada PNG).
+- **Reason:** permintaan developer: tombol 1-3 dan UI lain hanya teks; semua UI harus memakai sprite pixel dari Assets seperti popup. [Dev]
+- **Files/systems:** `Assets/Script/UI/MarsUISkin.cs` (baru), `Assets/Editor/MarsUISkinSetup.cs` (baru), `InventoryHotbarUI`, `StorageUI`, `MachinePanelUI`, `WiringMinigameUI`, `GameOverUI`, `FloatingPopupManager` (+`GetFallbackIcon`), `TutorialDialogueSkin`, `DialogueUI`, `InteractionPromptUI`, `05`, `06`, `07`, `08`, `09`, `10`. Aset `Assets/Resources/MarsUISkin.asset` dibuat oleh menu (bukan oleh patch).
+- **Test:** `git apply --check` pada klon `be643dc2`; sintaks dicek dengan tree-sitter. Belum dikompilasi atau dijalankan di Unity.
+- **Follow-up:** jalankan menu dan tes `09`; sediakan `icon_ice.png`; ukuran dan warna ikon adalah USULAN, sesuaikan setelah dilihat di Game view.
+
 ## 2026-11-28 (Game Over dan layar kritis berdetak)
 - **Changed:** `GameOverManager` (hitung mundur darurat oksigen suit 15 dtk di luar dan oksigen habitat 30 dtk, Game Over saat HP 0, pesan TARS Critical, `Retry()`), `CriticalScreenEffectUI` (gradasi merah tepi layar berdetak "lub-dub" + banner hitung mundur), `GameOverUI` (layar Game Over, tombol COBA LAGI/KELUAR), `MarsUITheme.Danger` dan `CreateOverlayCanvas`. `HabitatOxygenDrain` kini dibuat lagi setelah scene dimuat ulang.
 - **Reason:** permintaan developer: Game Over (kelaparan/HP 0, oksigen suit habis di Outdoor + countdown darurat, oksigen habitat kritis) dengan UI sesuai tema, dan layar berdetak dengan gradasi merah saat resource kritis (GDD 6.3, 8, 9; PHASE 13.2).

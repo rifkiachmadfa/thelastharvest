@@ -46,6 +46,31 @@ public class DialogueUI : MonoBehaviour
         dialogueRoot.SetActive(false);
 
         if (closeButton != null) closeButton.onClick.AddListener(CloseNow);
+
+        ApplySceneSkin();
+    }
+
+    // Kotak dialog biasa dan tombol Tutup adalah objek scene (dibuat Mars > Setup Dialogue and Prompt UI). Skin sprite
+    // dipasang saat game jalan, jadi scene tidak perlu diedit. Tanpa skin, tampilan polos di scene tidak berubah.
+    private void ApplySceneSkin()
+    {
+        if (!MarsUISkin.IsReady) return;
+
+        MarsUISkin.TryStyleFrame(dialogueRoot.GetComponent<Image>());
+
+        if (closeButton == null) return;
+
+        Image closeImage = closeButton.GetComponent<Image>();
+        if (closeImage == null) return;
+
+        MarsUISkin.StyleButton(closeButton, closeImage);
+
+        Sprite cross = MarsUISkin.Close;
+        if (cross == null) return;
+
+        Text label = closeButton.GetComponentInChildren<Text>(true);
+        if (label != null) label.text = string.Empty;
+        MarsUISkin.AddIcon(closeButton.transform, "Icon", cross, Vector2.zero, 22f, MarsUITheme.TextPrimary);
     }
 
     private void OnDestroy()

@@ -1,0 +1,1255 @@
+diff --git a/Assets/Editor/MarsMainMenuSetup.cs b/Assets/Editor/MarsMainMenuSetup.cs
+new file mode 100644
+index 00000000..81104eb6
+--- /dev/null
++++ b/Assets/Editor/MarsMainMenuSetup.cs
+@@ -0,0 +1,86 @@
++#if UNITY_EDITOR
++using System.Collections.Generic;
++using System.Text;
++using UnityEditor;
++using UnityEditor.SceneManagement;
++using UnityEngine;
++
++/// <summary>
++/// Menu Editor: membuat scene Assets/Scenes/MainMenu.unity (berisi satu GameObject dengan MainMenuUI) dan mengatur
++/// Build Settings agar MainMenu menjadi scene pertama (index 0) dan SampleScene (scene game) tetap ada di build.
++/// Mars > Setup Main Menu
++/// Aman dijalankan berulang kali: scene MainMenu yang sudah ada tidak ditimpa, hanya dilengkapi bila MainMenuUI hilang.
++/// Seluruh tampilan menu dibuat oleh MainMenuUI saat Play, jadi scene-nya sengaja hampir kosong.
++/// </summary>
++public static class MarsMainMenuSetup
++{
++    private const string MenuScenePath = "Assets/Scenes/MainMenu.unity";
++    private const string GameScenePath = "Assets/Scenes/SampleScene.unity";
++
++    [MenuItem("Mars/Setup Main Menu")]
++    public static void Setup()
++    {
++        if (EditorApplication.isPlayingOrWillChangePlaymode)
++        {
++            EditorUtility.DisplayDialog("Mars Setup", "Hentikan Play Mode dulu, lalu jalankan menu ini lagi.", "OK");
++            return;
++        }
++
++        // Pindah scene akan menutup scene yang sedang dibuka; beri kesempatan menyimpan perubahannya.
++        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
++
++        StringBuilder report = new StringBuilder();
++
++        // 1. Scene MainMenu
++        UnityEngine.SceneManagement.Scene scene;
++        if (System.IO.File.Exists(MenuScenePath))
++        {
++            scene = EditorSceneManager.OpenScene(MenuScenePath, OpenSceneMode.Single);
++            report.AppendLine("- Scene MainMenu sudah ada, dibuka.");
++        }
++        else
++        {
++            scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
++            report.AppendLine("- Scene MainMenu dibuat.");
++        }
++
++        // 2. Komponen MainMenuUI
++        if (Object.FindFirstObjectByType<MainMenuUI>() == null)
++        {
++            GameObject go = new GameObject("MainMenu");
++            go.AddComponent<MainMenuUI>();
++            report.AppendLine("- GameObject MainMenu (MainMenuUI) dibuat.");
++        }
++        else
++        {
++            report.AppendLine("- MainMenuUI sudah ada di scene.");
++        }
++
++        EditorSceneManager.MarkSceneDirty(scene);
++        if (!EditorSceneManager.SaveScene(scene, MenuScenePath))
++        {
++            EditorUtility.DisplayDialog("Mars Setup", "Gagal menyimpan " + MenuScenePath + ".", "OK");
++            return;
++        }
++
++        // 3. Build Settings: MainMenu di index 0, scene game tetap ada. Scene lain dipertahankan urutannya.
++        List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
++        scenes.RemoveAll(s => s.path == MenuScenePath);
++        scenes.Insert(0, new EditorBuildSettingsScene(MenuScenePath, true));
++
++        if (!scenes.Exists(s => s.path == GameScenePath))
++        {
++            scenes.Add(new EditorBuildSettingsScene(GameScenePath, true));
++            report.AppendLine("- SampleScene ditambahkan ke Build Settings.");
++        }
++
++        EditorBuildSettings.scenes = scenes.ToArray();
++        report.AppendLine("- Build Settings: MainMenu di index 0.");
++
++        report.AppendLine();
++        report.Append("Buka Assets/Scenes/MainMenu lalu tekan Play untuk mencoba.");
++        Debug.Log("MarsMainMenuSetup:\n" + report);
++        EditorUtility.DisplayDialog("Mars Setup", report.ToString(), "OK");
++    }
++}
++#endif
+diff --git a/Assets/Script/Settings/GameSettings.cs b/Assets/Script/Settings/GameSettings.cs
+new file mode 100644
+index 00000000..3dbb1ebc
+--- /dev/null
++++ b/Assets/Script/Settings/GameSettings.cs
+@@ -0,0 +1,363 @@
++using System;
++using System.Collections.Generic;
++using UnityEngine;
++
++/// <summary>
++/// Pengaturan audio dan grafik game (USULAN, permintaan developer). Hanya logika dan penyimpanan (PlayerPrefs);
++/// tampilannya ada di SettingsPanelUI. Pengaturan dimuat dan diterapkan otomatis sebelum scene pertama dimuat,
++/// jadi nilai yang tersimpan berlaku juga di scene game, bukan hanya di Main Menu.
++///
++/// Audio: Master (diterapkan lewat AudioListener.volume, sudah termasuk Mute), Music dan SFX.
++/// Repo belum punya AudioSource/AudioMixer, jadi Music dan SFX hanya disimpan di sini. Saat audio ditambahkan,
++/// kalikan volume AudioSource musik dengan GameSettings.MusicVolume dan efek suara dengan GameSettings.SfxVolume
++/// (jangan kalikan Master lagi, itu sudah dikerjakan AudioListener).
++///
++/// Grafik: Resolution, Display Mode, Quality, VSync, dan Frame Rate Limit. Di WebGL hanya Display Mode
++/// (fullscreen atau jendela) dan Quality yang berlaku; resolusi, VSync, dan batas FPS tidak dapat diatur dari game.
++/// Pada peluncuran pertama (belum ada nilai tersimpan) pengaturan grafik TIDAK diubah: game memakai bawaan
++/// Unity/Player Settings sampai pemain mengubahnya.
++/// Semua angka bawaan di bawah adalah USULAN.
++/// </summary>
++public static class GameSettings
++{
++    // ---------- Bawaan audio (USULAN) ----------
++    public const float DefaultMasterVolume = 1f;
++    public const float DefaultMusicVolume = 0.8f;
++    public const float DefaultSfxVolume = 0.8f;
++
++    // Pilihan batas FPS; -1 = tanpa batas.
++    public static readonly int[] FrameRateOptions = { 30, 60, 90, 120, 144, 240, -1 };
++
++    private const string KeyMaster = "mars.audio.master";
++    private const string KeyMusic = "mars.audio.music";
++    private const string KeySfx = "mars.audio.sfx";
++    private const string KeyMute = "mars.audio.mute";
++    private const string KeyWidth = "mars.gfx.width";
++    private const string KeyHeight = "mars.gfx.height";
++    private const string KeyMode = "mars.gfx.mode";
++    private const string KeyQuality = "mars.gfx.quality";
++    private const string KeyVSync = "mars.gfx.vsync";
++    private const string KeyFps = "mars.gfx.fps";
++
++    private static bool initialized;
++    private static List<Vector2Int> resolutions = new List<Vector2Int>();
++    private static List<FullScreenMode> displayModes = new List<FullScreenMode>();
++
++    // Nilai awal proyek (diambil sebelum pengaturan tersimpan diterapkan), dipakai tombol Reset.
++    private static int defaultQuality;
++    private static bool defaultVSync;
++    private static int defaultFrameRateIndex;
++
++    /// <summary>Dipanggil setiap ada pengaturan yang berubah.</summary>
++    public static event Action Changed;
++
++    // ---------- Audio ----------
++    public static float MasterVolume { get; private set; } = DefaultMasterVolume;
++    public static float MusicVolume { get; private set; } = DefaultMusicVolume;
++    public static float SfxVolume { get; private set; } = DefaultSfxVolume;
++    public static bool Muted { get; private set; }
++
++    // ---------- Grafik ----------
++    public static IReadOnlyList<Vector2Int> Resolutions { get { EnsureInitialized(); return resolutions; } }
++    public static IReadOnlyList<FullScreenMode> DisplayModes { get { EnsureInitialized(); return displayModes; } }
++    public static int ResolutionIndex { get; private set; }
++    public static int DisplayModeIndex { get; private set; }
++    public static int QualityIndex { get; private set; }
++    public static bool VSync { get; private set; }
++    public static int FrameRateIndex { get; private set; }
++
++    /// <summary>Nama level kualitas dari Project Settings > Quality.</summary>
++    public static string[] QualityNames { get { return QualitySettings.names; } }
++
++    /// <summary>False di WebGL: resolusi, VSync, dan batas FPS tidak dapat diatur dari game.</summary>
++    public static bool SupportsDesktopGraphics { get { return Application.platform != RuntimePlatform.WebGLPlayer; } }
++
++    // ---------- Inisialisasi ----------
++
++    // Mengatur ulang status statis saat Play Mode dimulai (aman bila Enter Play Mode tanpa domain reload).
++    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
++    private static void ResetStatics()
++    {
++        initialized = false;
++        Changed = null;
++    }
++
++    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
++    private static void AutoInitialize()
++    {
++        EnsureInitialized();
++    }
++
++    /// <summary>Memuat dan menerapkan pengaturan tersimpan. Aman dipanggil berulang kali.</summary>
++    public static void EnsureInitialized()
++    {
++        if (initialized) return;
++        initialized = true;
++
++        defaultQuality = QualitySettings.GetQualityLevel();
++        defaultVSync = QualitySettings.vSyncCount > 0;
++        defaultFrameRateIndex = FindFrameRateIndex(Application.targetFrameRate);
++
++        BuildResolutionList();
++        BuildDisplayModeList();
++
++        MasterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMaster, DefaultMasterVolume));
++        MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMusic, DefaultMusicVolume));
++        SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeySfx, DefaultSfxVolume));
++        Muted = PlayerPrefs.GetInt(KeyMute, 0) == 1;
++        ApplyAudio();
++
++        // Nilai awal grafik = keadaan saat ini; bila ada nilai tersimpan, timpa lalu terapkan.
++        QualityIndex = Mathf.Clamp(defaultQuality, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
++        VSync = defaultVSync;
++        FrameRateIndex = defaultFrameRateIndex;
++        ResolutionIndex = FindResolutionIndex(new Vector2Int(Screen.width, Screen.height));
++        DisplayModeIndex = FindDisplayModeIndex(Screen.fullScreenMode);
++
++        if (PlayerPrefs.HasKey(KeyMode))
++        {
++            Vector2Int saved = new Vector2Int(
++                PlayerPrefs.GetInt(KeyWidth, Screen.width),
++                PlayerPrefs.GetInt(KeyHeight, Screen.height));
++            ResolutionIndex = FindResolutionIndex(saved);
++            DisplayModeIndex = FindDisplayModeIndex((FullScreenMode)PlayerPrefs.GetInt(KeyMode, (int)Screen.fullScreenMode));
++            QualityIndex = Mathf.Clamp(PlayerPrefs.GetInt(KeyQuality, QualityIndex), 0, Mathf.Max(0, QualitySettings.names.Length - 1));
++            VSync = PlayerPrefs.GetInt(KeyVSync, VSync ? 1 : 0) == 1;
++            FrameRateIndex = Mathf.Clamp(PlayerPrefs.GetInt(KeyFps, FrameRateIndex), 0, FrameRateOptions.Length - 1);
++            ApplyGraphics();
++        }
++    }
++
++    // ---------- Setter audio ----------
++
++    public static void SetMasterVolume(float value) { EnsureInitialized(); MasterVolume = Mathf.Clamp01(value); ApplyAudio(); PersistAudio(); }
++    public static void SetMusicVolume(float value) { EnsureInitialized(); MusicVolume = Mathf.Clamp01(value); PersistAudio(); }
++    public static void SetSfxVolume(float value) { EnsureInitialized(); SfxVolume = Mathf.Clamp01(value); PersistAudio(); }
++    public static void SetMuted(bool muted) { EnsureInitialized(); Muted = muted; ApplyAudio(); PersistAudio(); }
++
++    public static void ResetAudio()
++    {
++        EnsureInitialized();
++        MasterVolume = DefaultMasterVolume;
++        MusicVolume = DefaultMusicVolume;
++        SfxVolume = DefaultSfxVolume;
++        Muted = false;
++        ApplyAudio();
++        PersistAudio();
++    }
++
++    // ---------- Setter grafik ----------
++
++    public static void SetResolutionIndex(int index)
++    {
++        EnsureInitialized();
++        ResolutionIndex = Mathf.Clamp(index, 0, resolutions.Count - 1);
++        ApplyDisplay();
++        PersistGraphics();
++    }
++
++    public static void SetDisplayModeIndex(int index)
++    {
++        EnsureInitialized();
++        DisplayModeIndex = Mathf.Clamp(index, 0, displayModes.Count - 1);
++        ApplyDisplay();
++        PersistGraphics();
++    }
++
++    public static void SetQualityIndex(int index)
++    {
++        EnsureInitialized();
++        QualityIndex = Mathf.Clamp(index, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
++        ApplyQuality();
++        PersistGraphics();
++    }
++
++    public static void SetVSync(bool on)
++    {
++        EnsureInitialized();
++        VSync = on;
++        ApplyVSync();
++        PersistGraphics();
++    }
++
++    public static void SetFrameRateIndex(int index)
++    {
++        EnsureInitialized();
++        FrameRateIndex = Mathf.Clamp(index, 0, FrameRateOptions.Length - 1);
++        ApplyFrameRate();
++        PersistGraphics();
++    }
++
++    public static void ResetGraphics()
++    {
++        EnsureInitialized();
++        QualityIndex = defaultQuality;
++        VSync = defaultVSync;
++        FrameRateIndex = defaultFrameRateIndex;
++        ResolutionIndex = resolutions.Count - 1;                     // resolusi terbesar yang tersedia
++        DisplayModeIndex = FindDisplayModeIndex(FullScreenMode.FullScreenWindow);
++        ApplyGraphics();
++        PersistGraphics();
++    }
++
++    /// <summary>Menulis semua pengaturan ke disk. Dipanggil saat pemain menutup menu pengaturan.</summary>
++    public static void Save()
++    {
++        PlayerPrefs.Save();
++    }
++
++    // ---------- Label untuk tampilan ----------
++
++    public static string ResolutionLabel(int index)
++    {
++        Vector2Int r = Resolutions[Mathf.Clamp(index, 0, resolutions.Count - 1)];
++        return r.x + " x " + r.y;
++    }
++
++    public static string DisplayModeLabel(int index)
++    {
++        switch (DisplayModes[Mathf.Clamp(index, 0, displayModes.Count - 1)])
++        {
++            case FullScreenMode.ExclusiveFullScreen: return "Exclusive Fullscreen";
++            case FullScreenMode.Windowed: return "Windowed";
++            default: return SupportsDesktopGraphics ? "Borderless Fullscreen" : "Fullscreen";
++        }
++    }
++
++    public static string FrameRateLabel(int index)
++    {
++        int fps = FrameRateOptions[Mathf.Clamp(index, 0, FrameRateOptions.Length - 1)];
++        return fps < 0 ? "Unlimited" : fps + " FPS";
++    }
++
++    // ---------- Penerapan ----------
++
++    private static void ApplyAudio()
++    {
++        AudioListener.volume = Muted ? 0f : MasterVolume;
++    }
++
++    private static void ApplyGraphics()
++    {
++        ApplyQuality();
++        ApplyDisplay();
++        ApplyFrameRate();
++    }
++
++    // SetQualityLevel mengembalikan VSync ke nilai level itu, jadi VSync pilihan pemain diterapkan ulang sesudahnya.
++    private static void ApplyQuality()
++    {
++        QualitySettings.SetQualityLevel(QualityIndex, true);
++        if (SupportsDesktopGraphics) ApplyVSync();
++    }
++
++    private static void ApplyVSync()
++    {
++        if (!SupportsDesktopGraphics) return;
++        QualitySettings.vSyncCount = VSync ? 1 : 0;
++    }
++
++    private static void ApplyFrameRate()
++    {
++        if (!SupportsDesktopGraphics) return;
++        Application.targetFrameRate = FrameRateOptions[FrameRateIndex];
++    }
++
++    private static void ApplyDisplay()
++    {
++        FullScreenMode mode = displayModes[DisplayModeIndex];
++
++        if (!SupportsDesktopGraphics)
++        {
++            Screen.fullScreen = mode != FullScreenMode.Windowed;
++            return;
++        }
++
++        Vector2Int r = resolutions[ResolutionIndex];
++        Screen.SetResolution(r.x, r.y, mode);
++    }
++
++    // ---------- Penyimpanan ----------
++
++    private static void PersistAudio()
++    {
++        PlayerPrefs.SetFloat(KeyMaster, MasterVolume);
++        PlayerPrefs.SetFloat(KeyMusic, MusicVolume);
++        PlayerPrefs.SetFloat(KeySfx, SfxVolume);
++        PlayerPrefs.SetInt(KeyMute, Muted ? 1 : 0);
++        Changed?.Invoke();
++    }
++
++    private static void PersistGraphics()
++    {
++        Vector2Int r = resolutions[ResolutionIndex];
++        PlayerPrefs.SetInt(KeyWidth, r.x);
++        PlayerPrefs.SetInt(KeyHeight, r.y);
++        PlayerPrefs.SetInt(KeyMode, (int)displayModes[DisplayModeIndex]);
++        PlayerPrefs.SetInt(KeyQuality, QualityIndex);
++        PlayerPrefs.SetInt(KeyVSync, VSync ? 1 : 0);
++        PlayerPrefs.SetInt(KeyFps, FrameRateIndex);
++        Changed?.Invoke();
++    }
++
++    // ---------- Daftar pilihan ----------
++
++    private static void BuildResolutionList()
++    {
++        resolutions = new List<Vector2Int>();
++
++        foreach (Resolution r in Screen.resolutions)
++        {
++            Vector2Int v = new Vector2Int(r.width, r.height);
++            if (!resolutions.Contains(v)) resolutions.Add(v);
++        }
++
++        // Ukuran jendela saat ini selalu menjadi pilihan agar tidak ada nilai yang "hilang".
++        Vector2Int current = new Vector2Int(Screen.width, Screen.height);
++        if (!resolutions.Contains(current)) resolutions.Add(current);
++
++        resolutions.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y));
++    }
++
++    private static void BuildDisplayModeList()
++    {
++        displayModes = new List<FullScreenMode> { FullScreenMode.FullScreenWindow };
++
++        bool windows = Application.platform == RuntimePlatform.WindowsPlayer
++                       || Application.platform == RuntimePlatform.WindowsEditor;
++        if (windows) displayModes.Add(FullScreenMode.ExclusiveFullScreen);
++
++        displayModes.Add(FullScreenMode.Windowed);
++    }
++
++    private static int FindResolutionIndex(Vector2Int target)
++    {
++        int best = 0;
++        long bestDistance = long.MaxValue;
++        for (int i = 0; i < resolutions.Count; i++)
++        {
++            long dx = resolutions[i].x - target.x;
++            long dy = resolutions[i].y - target.y;
++            long distance = dx * dx + dy * dy;
++            if (distance < bestDistance)
++            {
++                bestDistance = distance;
++                best = i;
++            }
++        }
++        return best;
++    }
++
++    private static int FindDisplayModeIndex(FullScreenMode mode)
++    {
++        int index = displayModes.IndexOf(mode);
++        return index >= 0 ? index : 0;
++    }
++
++    private static int FindFrameRateIndex(int fps)
++    {
++        for (int i = 0; i < FrameRateOptions.Length; i++)
++            if (FrameRateOptions[i] == fps) return i;
++        return FrameRateOptions.Length - 1; // tidak cocok: anggap tanpa batas
++    }
++}
+diff --git a/Assets/Script/UI/MainMenuUI.cs b/Assets/Script/UI/MainMenuUI.cs
+new file mode 100644
+index 00000000..a93c5572
+--- /dev/null
++++ b/Assets/Script/UI/MainMenuUI.cs
+@@ -0,0 +1,316 @@
++using UnityEngine;
++using UnityEngine.EventSystems;
++using UnityEngine.SceneManagement;
++using UnityEngine.UI;
++
++/// <summary>
++/// Main Menu sederhana (USULAN, permintaan developer): tombol Play, Settings, dan Credits. Play memuat scene game;
++/// Settings membuka SettingsPanelUI (audio dan grafik, tersimpan di PlayerPrefs lewat GameSettings); Credits menampilkan
++/// daftar kredit. Esc kembali dari Settings atau Credits ke menu utama.
++/// Seluruh UI dibuat lewat kode (tanpa edit scene) dengan warna MarsUITheme, di satu Canvas overlay.
++/// Letakkan komponen ini pada satu GameObject di scene MainMenu (menu Mars > Setup Main Menu membuatnya).
++/// Kamera dan EventSystem dibuat otomatis bila belum ada. Scene game harus ada di Build Settings.
++/// Catatan: GDD v1.2 menyebut tombol Quit di Main Menu; sesuai permintaan developer menu ini hanya
++/// Play, Settings, dan Credits.
++/// </summary>
++public class MainMenuUI : MonoBehaviour
++{
++    [Header("Scene")]
++    [Tooltip("Nama scene game. Harus ada di File > Build Profiles (Build Settings).")]
++    [SerializeField] private string gameSceneName = "SampleScene";
++
++    [Header("Judul")]
++    [SerializeField] private string titleMain = "MARS";
++    [SerializeField] private string titleSub = "LAST HARVEST";
++    [SerializeField] private string tagline = "Pulang dan Melestarikan";
++
++    // Isi layar Credits. UBAH sesuai tim: nama dan peran di bawah adalah placeholder dari riwayat Git.
++    // Kredit aset CC BY 4.0 wajib tetap ada (lihat Assets/UI/PixelUISciFi/CREDITS.txt).
++    private static readonly string[][] CreditSections =
++    {
++        new[] { "GAME DEVELOPMENT", "Rifki Achmad Fachrezy", "andrianto14" },
++        new[] { "UI ASSETS", "Pixel UI Sci-Fi Free by heyheythere (CC BY 4.0)", "heyheythere.itch.io/pixel-ui-scifi-free" },
++        new[] { "ENGINE", "Unity" },
++    };
++
++    private enum Page { Main, Settings, Credits }
++
++    private const float MenuButtonWidth = 440f;
++    private const float MenuButtonHeight = 84f;
++
++    private Page page = Page.Main;
++    private bool loading;
++
++    private GameObject mainPage;
++    private GameObject creditsPage;
++    private SettingsPanelUI settings;
++    private Button playButton;
++
++    private AudioSource audioSource;
++    private AudioClip blip;
++
++    private void Awake()
++    {
++        Time.timeScale = 1f; // jaga-jaga bila menu dibuka setelah Game Over
++        Cursor.visible = true;
++        Cursor.lockState = CursorLockMode.None;
++
++        GameSettings.EnsureInitialized();
++        EnsureCamera();
++        EnsureEventSystem();
++
++        audioSource = gameObject.AddComponent<AudioSource>();
++        audioSource.playOnAwake = false;
++        audioSource.spatialBlend = 0f;
++        blip = BuildBlip();
++
++        BuildUI();
++        ShowPage(Page.Main);
++    }
++
++    private void OnDestroy()
++    {
++        if (blip != null) Destroy(blip);
++    }
++
++    private void Update()
++    {
++        if (page != Page.Main && Input.GetKeyDown(KeyCode.Escape)) GoBack();
++    }
++
++    // ---------- Navigasi ----------
++
++    private void ShowPage(Page target)
++    {
++        page = target;
++        mainPage.SetActive(target == Page.Main);
++        settings.Root.SetActive(target == Page.Settings);
++        creditsPage.SetActive(target == Page.Credits);
++
++        if (target == Page.Settings) settings.RefreshAll();
++    }
++
++    private void GoBack()
++    {
++        if (page == Page.Settings) GameSettings.Save();
++        ShowPage(Page.Main);
++    }
++
++    private void Play()
++    {
++        if (loading) return;
++
++        if (!Application.CanStreamedLevelBeLoaded(gameSceneName))
++        {
++            Debug.LogError("MainMenuUI: scene '" + gameSceneName + "' tidak ada di Build Settings. Jalankan menu Mars > Setup Main Menu.", this);
++            return;
++        }
++
++        loading = true;
++        playButton.interactable = false;
++        Time.timeScale = 1f;
++        SceneManager.LoadScene(gameSceneName);
++    }
++
++    private void PlayBlip()
++    {
++        if (audioSource != null && blip != null) audioSource.PlayOneShot(blip, GameSettings.SfxVolume);
++    }
++
++    // ---------- Pembuatan UI ----------
++
++    private void BuildUI()
++    {
++        Canvas canvas = MarsUITheme.CreateOverlayCanvas("MainMenuCanvas", transform, 0, true);
++        RectTransform canvasRect = canvas.GetComponent<RectTransform>();
++
++        BuildBackground(canvasRect);
++
++        mainPage = BuildMainPage(canvasRect);
++        settings = new SettingsPanelUI(canvasRect, GoBack, PlayBlip);
++        creditsPage = BuildCreditsPage(canvasRect);
++    }
++
++    // Latar: langit gelap, bintang kecil (acak tetap), dan tanah Mars di bawah.
++    private static void BuildBackground(RectTransform parent)
++    {
++        Image sky = MarsMenuUi.CreateImage("Sky", parent, MarsUITheme.PanelDeep);
++        MarsMenuUi.Stretch(sky.rectTransform);
++
++        System.Random random = new System.Random(7);
++        Color starColor = MarsUITheme.TextMuted;
++        for (int i = 0; i < 70; i++)
++        {
++            float x = (float)random.NextDouble();
++            float y = 0.3f + 0.7f * (float)random.NextDouble();
++            float size = 3f + random.Next(0, 3) * 2f;
++            float alpha = 0.25f + 0.5f * (float)random.NextDouble();
++
++            Image star = MarsMenuUi.CreateImage("Star", sky.transform, new Color(starColor.r, starColor.g, starColor.b, alpha));
++            RectTransform r = star.rectTransform;
++            r.anchorMin = new Vector2(x, y);
++            r.anchorMax = new Vector2(x, y);
++            r.sizeDelta = new Vector2(size, size);
++        }
++
++        Image ground = MarsMenuUi.CreateImage("Ground", parent, Color.Lerp(MarsUITheme.PanelDeep, MarsUITheme.Border, 0.5f));
++        RectTransform g = ground.rectTransform;
++        g.anchorMin = Vector2.zero;
++        g.anchorMax = new Vector2(1f, 0.26f);
++        g.offsetMin = Vector2.zero;
++        g.offsetMax = Vector2.zero;
++
++        Image horizon = MarsMenuUi.CreateImage("Horizon", ground.transform, MarsUITheme.Border);
++        RectTransform h = horizon.rectTransform;
++        h.anchorMin = new Vector2(0f, 1f);
++        h.anchorMax = new Vector2(1f, 1f);
++        h.pivot = new Vector2(0.5f, 1f);
++        h.sizeDelta = new Vector2(0f, 6f);
++    }
++
++    private GameObject BuildMainPage(RectTransform parent)
++    {
++        RectTransform root = MarsMenuUi.CreateRect("MainPage", parent);
++        MarsMenuUi.Stretch(root);
++
++        // Judul di atas tengah
++        RectTransform titleBlock = MarsMenuUi.CreateRect("TitleBlock", root);
++        titleBlock.anchorMin = new Vector2(0.5f, 0.5f);
++        titleBlock.anchorMax = new Vector2(0.5f, 0.5f);
++        titleBlock.pivot = new Vector2(0.5f, 0f);
++        titleBlock.anchoredPosition = new Vector2(0f, 90f);
++        titleBlock.sizeDelta = new Vector2(1200f, 330f);
++        MarsMenuUi.AddVertical(titleBlock.gameObject, 0f, 0, TextAnchor.LowerCenter);
++
++        Text main = MarsMenuUi.CreateText("TitleMain", titleBlock, titleMain, 170, FontStyle.Bold, MarsUITheme.TextPrimary, TextAnchor.MiddleCenter);
++        MarsMenuUi.SetSize(main.gameObject, -1f, 190f);
++        Text sub = MarsMenuUi.CreateText("TitleSub", titleBlock, titleSub, 76, FontStyle.Bold, MarsUITheme.Accent, TextAnchor.MiddleCenter);
++        MarsMenuUi.SetSize(sub.gameObject, -1f, 90f);
++        Text tagText = MarsMenuUi.CreateText("Tagline", titleBlock, tagline, 28, FontStyle.Italic, MarsUITheme.TextMuted, TextAnchor.MiddleCenter);
++        MarsMenuUi.SetSize(tagText.gameObject, -1f, 44f);
++
++        // Tombol di bawah judul
++        RectTransform buttons = MarsMenuUi.CreateRect("Buttons", root);
++        buttons.anchorMin = new Vector2(0.5f, 0.5f);
++        buttons.anchorMax = new Vector2(0.5f, 0.5f);
++        buttons.pivot = new Vector2(0.5f, 1f);
++        buttons.anchoredPosition = new Vector2(0f, 60f);
++        buttons.sizeDelta = new Vector2(MenuButtonWidth, 3f * MenuButtonHeight + 2f * 18f);
++        MarsMenuUi.AddVertical(buttons.gameObject, 18f, 0, TextAnchor.UpperCenter);
++
++        playButton = AddMenuButton(buttons, "PLAY", Play);
++        AddMenuButton(buttons, "SETTINGS", () => ShowPage(Page.Settings));
++        AddMenuButton(buttons, "CREDITS", () => ShowPage(Page.Credits));
++
++        // Versi di pojok kanan bawah
++        Text version = MarsMenuUi.CreateText("Version", root, "v" + Application.version, 22, FontStyle.Normal, MarsUITheme.TextMuted, TextAnchor.LowerRight);
++        RectTransform v = version.rectTransform;
++        v.anchorMin = new Vector2(1f, 0f);
++        v.anchorMax = new Vector2(1f, 0f);
++        v.pivot = new Vector2(1f, 0f);
++        v.anchoredPosition = new Vector2(-20f, 16f);
++        v.sizeDelta = new Vector2(300f, 32f);
++
++        return root.gameObject;
++    }
++
++    private static Button AddMenuButton(Transform parent, string label, UnityEngine.Events.UnityAction onClick)
++    {
++        Button button = MarsMenuUi.CreateButton(label + "Button", parent, label, 40, onClick);
++        MarsMenuUi.SetSize(button.gameObject, MenuButtonWidth, MenuButtonHeight);
++        return button;
++    }
++
++    private GameObject BuildCreditsPage(RectTransform parent)
++    {
++        RectTransform root = MarsMenuUi.CreateRect("CreditsPage", parent);
++        MarsMenuUi.Stretch(root);
++
++        Image dim = MarsMenuUi.CreateImage("Dim", root, MarsUITheme.Overlay);
++        MarsMenuUi.Stretch(dim.rectTransform);
++        dim.raycastTarget = true;
++
++        Image panel = MarsMenuUi.CreateImage("Panel", root, MarsUITheme.Panel);
++        panel.raycastTarget = true;
++        MarsUITheme.AddBorder(panel.gameObject, 3f);
++        RectTransform p = panel.rectTransform;
++        p.anchorMin = new Vector2(0.5f, 0.5f);
++        p.anchorMax = new Vector2(0.5f, 0.5f);
++        p.pivot = new Vector2(0.5f, 0.5f);
++        p.sizeDelta = new Vector2(1000f, 760f);
++        MarsMenuUi.AddVertical(panel.gameObject, 10f, 30, TextAnchor.UpperCenter);
++
++        Text title = MarsMenuUi.CreateText("Title", panel.transform, "CREDITS", 54, FontStyle.Bold, MarsUITheme.Accent, TextAnchor.MiddleCenter);
++        MarsMenuUi.SetSize(title.gameObject, -1f, 72f);
++
++        // Daftar kredit (mengisi sisa tinggi panel)
++        RectTransform list = MarsMenuUi.CreateRect("List", panel.transform);
++        MarsMenuUi.AddVertical(list.gameObject, 4f, 0, TextAnchor.UpperCenter);
++        MarsMenuUi.SetSize(list.gameObject, -1f, 0f, 0f, 1f);
++
++        for (int s = 0; s < CreditSections.Length; s++)
++        {
++            string[] section = CreditSections[s];
++
++            Text heading = MarsMenuUi.CreateText("Heading", list, section[0], 26, FontStyle.Bold, MarsUITheme.Accent, TextAnchor.MiddleCenter);
++            MarsMenuUi.SetSize(heading.gameObject, -1f, s == 0 ? 36f : 54f); // jarak lebih longgar antar bagian
++
++            for (int i = 1; i < section.Length; i++)
++            {
++                Text line = MarsMenuUi.CreateText("Line", list, section[i], 28, FontStyle.Normal, MarsUITheme.TextPrimary, TextAnchor.MiddleCenter);
++                MarsMenuUi.SetSize(line.gameObject, -1f, 38f);
++            }
++        }
++
++        // Dibungkus baris horizontal agar lebar tombol (300) dihormati; grup vertikal induk melebarkan anaknya penuh.
++        RectTransform backRow = MarsMenuUi.CreateRect("BackRow", panel.transform);
++        MarsMenuUi.AddHorizontal(backRow.gameObject, 0f, TextAnchor.MiddleCenter);
++        MarsMenuUi.SetSize(backRow.gameObject, -1f, 64f);
++        Button back = MarsMenuUi.CreateButton("BackButton", backRow, "BACK", 28, GoBack);
++        MarsMenuUi.SetSize(back.gameObject, 300f, -1f);
++
++        return root.gameObject;
++    }
++
++    // ---------- Perlengkapan scene ----------
++
++    private static void EnsureCamera()
++    {
++        Camera cam = Camera.main;
++        if (cam == null)
++        {
++            GameObject go = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
++            go.tag = "MainCamera";
++            cam = go.GetComponent<Camera>();
++        }
++
++        cam.clearFlags = CameraClearFlags.SolidColor;
++        cam.backgroundColor = MarsUITheme.PanelDeep;
++        if (FindFirstObjectByType<AudioListener>() == null) cam.gameObject.AddComponent<AudioListener>();
++    }
++
++    private static void EnsureEventSystem()
++    {
++        if (EventSystem.current != null || FindFirstObjectByType<EventSystem>() != null) return;
++
++        new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
++    }
++
++    // Bunyi uji singkat (nada sinus 0,12 detik dengan pelemahan), dibuat lewat kode tanpa aset audio.
++    private static AudioClip BuildBlip()
++    {
++        const int sampleRate = 44100;
++        int count = (int)(sampleRate * 0.12f);
++        float[] data = new float[count];
++        for (int i = 0; i < count; i++)
++        {
++            float t = i / (float)sampleRate;
++            float envelope = 1f - i / (float)count;
++            data[i] = Mathf.Sin(2f * Mathf.PI * 660f * t) * envelope * 0.5f;
++        }
++
++        AudioClip clip = AudioClip.Create("MenuBlip", count, 1, sampleRate, false);
++        clip.SetData(data, 0);
++        return clip;
++    }
++}
+diff --git a/Assets/Script/UI/MarsMenuUi.cs b/Assets/Script/UI/MarsMenuUi.cs
+new file mode 100644
+index 00000000..ad973d45
+--- /dev/null
++++ b/Assets/Script/UI/MarsMenuUi.cs
+@@ -0,0 +1,237 @@
++using UnityEngine;
++using UnityEngine.Events;
++using UnityEngine.UI;
++
++/// <summary>
++/// Pembantu pembuat widget uGUI lewat kode (teks, tombol, slider, pemilih "&lt; nilai &gt;", baris pengaturan) untuk
++/// Main Menu dan Settings. Semua warna dari MarsUITheme, font bawaan Unity (sama dengan UI lain di repo).
++/// Tata letak memakai LayoutGroup + LayoutElement agar tidak perlu menghitung posisi manual.
++/// Hanya tampilan: tidak berisi logika game.
++/// </summary>
++public static class MarsMenuUi
++{
++    public const float RowHeight = 64f;
++
++    private static Font font;
++
++    public static Font Font
++    {
++        get
++        {
++            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
++            return font;
++        }
++    }
++
++    // ---------- Dasar ----------
++
++    public static RectTransform CreateRect(string name, Transform parent)
++    {
++        GameObject go = new GameObject(name, typeof(RectTransform));
++        go.transform.SetParent(parent, false);
++        return go.GetComponent<RectTransform>();
++    }
++
++    public static void Stretch(RectTransform rect)
++    {
++        rect.anchorMin = Vector2.zero;
++        rect.anchorMax = Vector2.one;
++        rect.offsetMin = Vector2.zero;
++        rect.offsetMax = Vector2.zero;
++    }
++
++    public static Image CreateImage(string name, Transform parent, Color color)
++    {
++        RectTransform rect = CreateRect(name, parent);
++        Image image = rect.gameObject.AddComponent<Image>();
++        image.color = color;
++        image.raycastTarget = false;
++        return image;
++    }
++
++    public static Text CreateText(string name, Transform parent, string content, int size, FontStyle style, Color color, TextAnchor alignment)
++    {
++        RectTransform rect = CreateRect(name, parent);
++        Text text = rect.gameObject.AddComponent<Text>();
++        text.font = Font;
++        text.text = content;
++        text.fontSize = size;
++        text.fontStyle = style;
++        text.color = color;
++        text.alignment = alignment;
++        text.horizontalOverflow = HorizontalWrapMode.Wrap;
++        text.verticalOverflow = VerticalWrapMode.Overflow;
++        text.raycastTarget = false;
++        return text;
++    }
++
++    // ---------- Tata letak ----------
++
++    /// <summary>Ukuran pilihan untuk LayoutGroup induk. Nilai negatif = tidak diatur.</summary>
++    public static void SetSize(GameObject go, float width, float height, float flexibleWidth = 0f, float flexibleHeight = 0f)
++    {
++        LayoutElement element = go.GetComponent<LayoutElement>();
++        if (element == null) element = go.AddComponent<LayoutElement>();
++
++        if (width >= 0f) element.preferredWidth = width;
++        if (height >= 0f) element.preferredHeight = height;
++        element.flexibleWidth = flexibleWidth;
++        element.flexibleHeight = flexibleHeight;
++    }
++
++    /// <summary>Susunan vertikal. Anak melebar penuh; tinggi anak diatur LayoutElement.</summary>
++    public static VerticalLayoutGroup AddVertical(GameObject go, float spacing, int padding, TextAnchor alignment)
++    {
++        VerticalLayoutGroup group = go.AddComponent<VerticalLayoutGroup>();
++        group.spacing = spacing;
++        group.padding = new RectOffset(padding, padding, padding, padding);
++        group.childAlignment = alignment;
++        group.childControlWidth = true;
++        group.childControlHeight = true;
++        group.childForceExpandWidth = true;
++        group.childForceExpandHeight = false;
++        return group;
++    }
++
++    /// <summary>Susunan horizontal. Anak setinggi baris; lebar anak diatur LayoutElement.</summary>
++    public static HorizontalLayoutGroup AddHorizontal(GameObject go, float spacing, TextAnchor alignment)
++    {
++        HorizontalLayoutGroup group = go.AddComponent<HorizontalLayoutGroup>();
++        group.spacing = spacing;
++        group.childAlignment = alignment;
++        group.childControlWidth = true;
++        group.childControlHeight = true;
++        group.childForceExpandWidth = false;
++        group.childForceExpandHeight = true;
++        return group;
++    }
++
++    // ---------- Tombol ----------
++
++    public static Button CreateButton(string name, Transform parent, string label, int fontSize, UnityAction onClick)
++    {
++        RectTransform rect = CreateRect(name, parent);
++        Image image = rect.gameObject.AddComponent<Image>();
++        Button button = rect.gameObject.AddComponent<Button>();
++        button.targetGraphic = image;
++        MarsUITheme.StyleButton(button, image);
++        MarsUITheme.AddBorder(rect.gameObject, 2f);
++
++        Text text = CreateText("Label", rect, label, fontSize, FontStyle.Bold, MarsUITheme.TextPrimary, TextAnchor.MiddleCenter);
++        text.horizontalOverflow = HorizontalWrapMode.Overflow;
++        Stretch(text.rectTransform);
++
++        if (onClick != null) button.onClick.AddListener(onClick);
++        return button;
++    }
++
++    /// <summary>Menandai tombol tab sebagai terpilih (warna aksen) atau biasa.</summary>
++    public static void SetTabSelected(Button button, bool selected)
++    {
++        ColorBlock colors = button.colors;
++        colors.normalColor = selected ? MarsUITheme.Accent : MarsUITheme.ButtonNormal;
++        colors.selectedColor = colors.normalColor;
++        colors.highlightedColor = selected ? MarsUITheme.Accent : MarsUITheme.ButtonHover;
++        button.colors = colors;
++
++        Text label = button.GetComponentInChildren<Text>();
++        if (label != null) label.color = selected ? MarsUITheme.TextOnAccent : MarsUITheme.TextPrimary;
++    }
++
++    // ---------- Baris pengaturan ----------
++
++    /// <summary>Baris setinggi RowHeight: label di kiri (lebar tetap), kontrol ditaruh pemanggil di kanan.</summary>
++    public static RectTransform CreateRow(Transform parent, string label)
++    {
++        RectTransform row = CreateRect(label + " Row", parent);
++        AddHorizontal(row.gameObject, 16f, TextAnchor.MiddleLeft);
++        SetSize(row.gameObject, -1f, RowHeight);
++
++        Text text = CreateText("Label", row, label, 28, FontStyle.Normal, MarsUITheme.TextPrimary, TextAnchor.MiddleLeft);
++        SetSize(text.gameObject, 330f, -1f);
++        return row;
++    }
++
++    public static Text CreateHint(Transform parent, string content)
++    {
++        Text hint = CreateText("Hint", parent, content, 20, FontStyle.Normal, MarsUITheme.TextMuted, TextAnchor.MiddleLeft);
++        SetSize(hint.gameObject, -1f, 30f);
++        return hint;
++    }
++
++    /// <summary>Slider 0..1 bergaya Mars (latar gelap, isi oranye, gagang krem). Dapat diklik di sepanjang jalurnya.</summary>
++    public static Slider CreateSlider(string name, Transform parent)
++    {
++        RectTransform root = CreateRect(name, parent);
++        Slider slider = root.gameObject.AddComponent<Slider>();
++
++        Image background = CreateImage("Background", root, MarsUITheme.PanelDeep);
++        background.raycastTarget = true; // jalur slider menerima klik
++        RectTransform bgRect = background.rectTransform;
++        bgRect.anchorMin = new Vector2(0f, 0.3f);
++        bgRect.anchorMax = new Vector2(1f, 0.7f);
++        bgRect.offsetMin = Vector2.zero;
++        bgRect.offsetMax = Vector2.zero;
++        MarsUITheme.AddBorder(background.gameObject, 2f);
++
++        RectTransform fillArea = CreateRect("Fill Area", root);
++        fillArea.anchorMin = new Vector2(0f, 0.3f);
++        fillArea.anchorMax = new Vector2(1f, 0.7f);
++        fillArea.offsetMin = new Vector2(4f, 4f);
++        fillArea.offsetMax = new Vector2(-4f, -4f);
++
++        Image fill = CreateImage("Fill", fillArea, MarsUITheme.Accent);
++        fill.rectTransform.anchorMin = Vector2.zero;
++        fill.rectTransform.anchorMax = new Vector2(0f, 1f);
++        fill.rectTransform.offsetMin = Vector2.zero;
++        fill.rectTransform.offsetMax = Vector2.zero;
++
++        RectTransform handleArea = CreateRect("Handle Slide Area", root);
++        Stretch(handleArea);
++        handleArea.offsetMin = new Vector2(10f, 0f);
++        handleArea.offsetMax = new Vector2(-10f, 0f);
++
++        Image handle = CreateImage("Handle", handleArea, MarsUITheme.TextPrimary);
++        handle.raycastTarget = true;
++        handle.rectTransform.anchorMin = Vector2.zero;
++        handle.rectTransform.anchorMax = new Vector2(0f, 1f);
++        handle.rectTransform.sizeDelta = new Vector2(20f, 0f);
++        MarsUITheme.AddBorder(handle.gameObject, 2f);
++
++        slider.fillRect = fill.rectTransform;
++        slider.handleRect = handle.rectTransform;
++        slider.targetGraphic = handle;
++        slider.direction = Slider.Direction.LeftToRight;
++        slider.minValue = 0f;
++        slider.maxValue = 1f;
++        slider.wholeNumbers = false;
++        slider.transition = Selectable.Transition.None;
++        return slider;
++    }
++
++    /// <summary>Pemilih "&lt;  nilai  &gt;" untuk daftar pilihan. Pemanggil mengisi teks nilai lewat Value.</summary>
++    public sealed class Selector
++    {
++        public Text Value;
++        public Button Previous;
++        public Button Next;
++    }
++
++    public static Selector CreateSelector(Transform parent, UnityAction onPrevious, UnityAction onNext)
++    {
++        RectTransform root = CreateRect("Selector", parent);
++        AddHorizontal(root.gameObject, 8f, TextAnchor.MiddleCenter);
++        SetSize(root.gameObject, -1f, -1f, 1f);
++
++        Selector selector = new Selector();
++        selector.Previous = CreateButton("Previous", root, "<", 30, onPrevious);
++        SetSize(selector.Previous.gameObject, 56f, -1f);
++
++        selector.Value = CreateText("Value", root, "", 28, FontStyle.Normal, MarsUITheme.TextPrimary, TextAnchor.MiddleCenter);
++        SetSize(selector.Value.gameObject, 0f, -1f, 1f);
++
++        selector.Next = CreateButton("Next", root, ">", 30, onNext);
++        SetSize(selector.Next.gameObject, 56f, -1f);
++        return selector;
++    }
++}
+diff --git a/Assets/Script/UI/SettingsPanelUI.cs b/Assets/Script/UI/SettingsPanelUI.cs
+new file mode 100644
+index 00000000..f8ab97dd
+--- /dev/null
++++ b/Assets/Script/UI/SettingsPanelUI.cs
+@@ -0,0 +1,223 @@
++using System;
++using System.Collections.Generic;
++using UnityEngine;
++using UnityEngine.EventSystems;
++using UnityEngine.UI;
++
++/// <summary>
++/// Panel Settings (tab Audio dan Graphics) untuk Main Menu. Hanya tampilan: semua nilai dibaca dan ditulis lewat
++/// GameSettings, yang menerapkan dan menyimpannya. Perubahan berlaku seketika (tanpa tombol Apply).
++/// Baris yang tidak berlaku di platform saat ini (resolusi, VSync, batas FPS di WebGL) disembunyikan.
++/// Dibuat lewat kode (tanpa edit scene) dan warnanya dari MarsUITheme.
++/// </summary>
++public sealed class SettingsPanelUI
++{
++    private readonly Action onBack;
++    private readonly Action onSliderReleased;
++    private readonly List<Action> refreshers = new List<Action>();
++
++    private GameObject audioPage;
++    private GameObject graphicsPage;
++    private Button audioTab;
++    private Button graphicsTab;
++
++    /// <summary>Akar panel (layar penuh). Aktif/nonaktifkan untuk menampilkan atau menyembunyikan.</summary>
++    public GameObject Root { get; private set; }
++
++    /// <param name="onBack">Dipanggil saat tombol Back ditekan.</param>
++    /// <param name="onSliderReleased">Dipanggil saat slider volume dilepas (untuk bunyi uji).</param>
++    public SettingsPanelUI(Transform parent, Action onBack, Action onSliderReleased)
++    {
++        this.onBack = onBack;
++        this.onSliderReleased = onSliderReleased;
++        GameSettings.EnsureInitialized();
++        Build(parent);
++        ShowTab(true);
++        RefreshAll();
++    }
++
++    /// <summary>Membaca ulang semua nilai dari GameSettings (dipanggil saat panel dibuka).</summary>
++    public void RefreshAll()
++    {
++        for (int i = 0; i < refreshers.Count; i++) refreshers[i]();
++    }
++
++    // ---------- Pembuatan ----------
++
++    private void Build(Transform parent)
++    {
++        RectTransform page = MarsMenuUi.CreateRect("SettingsPage", parent);
++        Root = page.gameObject;
++        MarsMenuUi.Stretch(page);
++
++        // Peredup latar di belakang panel.
++        Image dim = MarsMenuUi.CreateImage("Dim", page, MarsUITheme.Overlay);
++        MarsMenuUi.Stretch(dim.rectTransform);
++        dim.raycastTarget = true; // klik di luar panel tidak tembus ke tombol di belakang
++
++        Image panel = MarsMenuUi.CreateImage("Panel", page, MarsUITheme.Panel);
++        panel.raycastTarget = true;
++        MarsUITheme.AddBorder(panel.gameObject, 3f);
++        RectTransform panelRect = panel.rectTransform;
++        panelRect.anchorMin = new Vector2(0.5f, 0.5f);
++        panelRect.anchorMax = new Vector2(0.5f, 0.5f);
++        panelRect.pivot = new Vector2(0.5f, 0.5f);
++        panelRect.sizeDelta = new Vector2(1000f, 780f);
++        MarsMenuUi.AddVertical(panel.gameObject, 14f, 30, TextAnchor.UpperCenter);
++
++        Text title = MarsMenuUi.CreateText("Title", panel.transform, "SETTINGS", 54, FontStyle.Bold, MarsUITheme.Accent, TextAnchor.MiddleCenter);
++        MarsMenuUi.SetSize(title.gameObject, -1f, 72f);
++
++        // Tab
++        RectTransform tabs = MarsMenuUi.CreateRect("Tabs", panel.transform);
++        MarsMenuUi.AddHorizontal(tabs.gameObject, 12f, TextAnchor.MiddleCenter);
++        MarsMenuUi.SetSize(tabs.gameObject, -1f, 60f);
++        audioTab = MarsMenuUi.CreateButton("AudioTab", tabs, "AUDIO", 28, () => ShowTab(true));
++        MarsMenuUi.SetSize(audioTab.gameObject, 0f, -1f, 1f);
++        graphicsTab = MarsMenuUi.CreateButton("GraphicsTab", tabs, "GRAPHICS", 28, () => ShowTab(false));
++        MarsMenuUi.SetSize(graphicsTab.gameObject, 0f, -1f, 1f);
++
++        // Isi tab (mengisi sisa tinggi panel)
++        RectTransform content = MarsMenuUi.CreateRect("Content", panel.transform);
++        MarsMenuUi.SetSize(content.gameObject, -1f, 0f, 0f, 1f);
++
++        audioPage = BuildPage(content, "AudioPage");
++        BuildAudioRows(audioPage.transform);
++        graphicsPage = BuildPage(content, "GraphicsPage");
++        BuildGraphicsRows(graphicsPage.transform);
++
++        // Footer
++        RectTransform footer = MarsMenuUi.CreateRect("Footer", panel.transform);
++        MarsMenuUi.AddHorizontal(footer.gameObject, 16f, TextAnchor.MiddleCenter);
++        MarsMenuUi.SetSize(footer.gameObject, -1f, 64f);
++        Button reset = MarsMenuUi.CreateButton("ResetButton", footer, "RESET DEFAULT", 26, ResetCurrentTab);
++        MarsMenuUi.SetSize(reset.gameObject, 0f, -1f, 1f);
++        Button back = MarsMenuUi.CreateButton("BackButton", footer, "BACK", 26, () => onBack());
++        MarsMenuUi.SetSize(back.gameObject, 0f, -1f, 1f);
++    }
++
++    private static GameObject BuildPage(Transform parent, string name)
++    {
++        RectTransform page = MarsMenuUi.CreateRect(name, parent);
++        MarsMenuUi.Stretch(page);
++        MarsMenuUi.AddVertical(page.gameObject, 12f, 0, TextAnchor.UpperCenter);
++        return page.gameObject;
++    }
++
++    private void BuildAudioRows(Transform page)
++    {
++        AddSliderRow(page, "Master Volume", () => GameSettings.MasterVolume, GameSettings.SetMasterVolume);
++        AddSliderRow(page, "Music Volume", () => GameSettings.MusicVolume, GameSettings.SetMusicVolume);
++        AddSliderRow(page, "SFX Volume", () => GameSettings.SfxVolume, GameSettings.SetSfxVolume);
++        AddSelectorRow(page, "Mute All", () => 2, () => GameSettings.Muted ? 1 : 0,
++            i => GameSettings.SetMuted(i == 1), i => i == 1 ? "ON" : "OFF");
++    }
++
++    private void BuildGraphicsRows(Transform page)
++    {
++        bool desktop = GameSettings.SupportsDesktopGraphics;
++
++        GameObject resolution = AddSelectorRow(page, "Resolution",
++            () => GameSettings.Resolutions.Count, () => GameSettings.ResolutionIndex,
++            GameSettings.SetResolutionIndex, GameSettings.ResolutionLabel);
++        resolution.SetActive(desktop);
++
++        AddSelectorRow(page, "Display Mode",
++            () => GameSettings.DisplayModes.Count, () => GameSettings.DisplayModeIndex,
++            GameSettings.SetDisplayModeIndex, GameSettings.DisplayModeLabel);
++
++        AddSelectorRow(page, "Quality",
++            () => GameSettings.QualityNames.Length, () => GameSettings.QualityIndex,
++            GameSettings.SetQualityIndex, i => GameSettings.QualityNames[i]);
++
++        GameObject vsync = AddSelectorRow(page, "VSync", () => 2, () => GameSettings.VSync ? 1 : 0,
++            i => GameSettings.SetVSync(i == 1), i => i == 1 ? "ON" : "OFF");
++        vsync.SetActive(desktop);
++
++        GameObject fps = AddSelectorRow(page, "Frame Rate Limit",
++            () => GameSettings.FrameRateOptions.Length, () => GameSettings.FrameRateIndex,
++            GameSettings.SetFrameRateIndex, GameSettings.FrameRateLabel);
++        fps.SetActive(desktop);
++
++        Text hint = MarsMenuUi.CreateHint(page, "Frame Rate Limit tidak berlaku saat VSync aktif.");
++        hint.gameObject.SetActive(desktop);
++    }
++
++    // ---------- Baris ----------
++
++    private void AddSliderRow(Transform parent, string label, Func<float> get, Action<float> set)
++    {
++        RectTransform row = MarsMenuUi.CreateRow(parent, label);
++
++        Slider slider = MarsMenuUi.CreateSlider("Slider", row);
++        MarsMenuUi.SetSize(slider.gameObject, 0f, -1f, 1f);
++
++        Text value = MarsMenuUi.CreateText("Value", row, "100%", 26, FontStyle.Normal, MarsUITheme.TextMuted, TextAnchor.MiddleRight);
++        MarsMenuUi.SetSize(value.gameObject, 90f, -1f);
++
++        slider.onValueChanged.AddListener(v =>
++        {
++            set(v);
++            value.text = Mathf.RoundToInt(v * 100f) + "%";
++        });
++
++        // Bunyi uji saat slider dilepas, agar perubahan Master/SFX bisa langsung didengar.
++        EventTrigger trigger = slider.gameObject.AddComponent<EventTrigger>();
++        EventTrigger.Entry entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
++        entry.callback.AddListener(data => { if (onSliderReleased != null) onSliderReleased(); });
++        trigger.triggers.Add(entry);
++
++        refreshers.Add(() =>
++        {
++            float v = get();
++            slider.SetValueWithoutNotify(v);
++            value.text = Mathf.RoundToInt(v * 100f) + "%";
++        });
++    }
++
++    // Mengembalikan baris agar pemanggil bisa menyembunyikannya (mis. di WebGL).
++    private GameObject AddSelectorRow(Transform parent, string label, Func<int> count, Func<int> get,
++        Action<int> set, Func<int, string> labelOf)
++    {
++        RectTransform row = MarsMenuUi.CreateRow(parent, label);
++
++        MarsMenuUi.Selector selector = MarsMenuUi.CreateSelector(row,
++            () => Step(count, get, set, -1),
++            () => Step(count, get, set, 1));
++
++        refreshers.Add(() =>
++        {
++            int n = count();
++            int i = Mathf.Clamp(get(), 0, Mathf.Max(0, n - 1));
++            selector.Value.text = n > 0 ? labelOf(i) : "-";
++        });
++        return row.gameObject;
++    }
++
++    // Pilihan berputar: dari yang terakhir kembali ke yang pertama dan sebaliknya.
++    private void Step(Func<int> count, Func<int> get, Action<int> set, int direction)
++    {
++        int n = count();
++        if (n <= 0) return;
++
++        set((get() + direction + n) % n);
++        RefreshAll(); // nilai lain bisa ikut berubah (mis. resolusi disesuaikan)
++    }
++
++    // ---------- Tab dan reset ----------
++
++    private void ShowTab(bool audio)
++    {
++        audioPage.SetActive(audio);
++        graphicsPage.SetActive(!audio);
++        MarsMenuUi.SetTabSelected(audioTab, audio);
++        MarsMenuUi.SetTabSelected(graphicsTab, !audio);
++    }
++
++    private void ResetCurrentTab()
++    {
++        if (audioPage.activeSelf) GameSettings.ResetAudio();
++        else GameSettings.ResetGraphics();
++        RefreshAll();
++    }
++}

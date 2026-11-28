@@ -107,3 +107,11 @@ Format keputusan baru:
 - Keputusan (USULAN, menunggu persetujuan): kelaparan = HP 0 (b), karena HUD HP sudah ada dan batas 60 dtk tercapai hanya sekitar 7 dtk sebelum HP habis; oksigen habitat = hitung mundur 30 dtk (b) dan suit 15 dtk (GDD: "countdown darurat singkat"); Coba Lagi = muat ulang scene (a), karena belum ada SaveSystem/Main Menu. Saat Game Over `Time.timeScale` = 0, `TimeManager.ExternalPause` aktif, gerak Player dikunci. Layar berdetak: ringan (resource <= 10 persen), berat (HP <= 30 persen atau kelaparan), paling berat (hitung mundur, makin cepat mendekati nol); digambar di bawah HUD. UI dibuat lewat kode, tanpa edit scene.
 - Alasan: perubahan kecil dan terpisah (tiga komponen baru, satu singleton otomatis seperti `HabitatOxygenDrain`); peringatan lewat indikator dan TARS sesuai GDD 6.3; hitungan dihentikan saat jeda agar adil.
 - Dampak file/sistem: `GameOverManager`, `CriticalScreenEffectUI`, `GameOverUI` (baru); `MarsUITheme` (`Danger`, `CreateOverlayCanvas`); `HabitatOxygenDrain` (dibuat ulang setelah scene dimuat ulang; sebelumnya hanya dibuat sekali per sesi Play); komentar `HealthSystem`. Opsi yang TIDAK diambil: Victory (milestone terpisah), grace period akhir hari, SaveSystem.
+
+## UI memakai sprite dari Assets (2026-11-29)
+- Tanggal: 2026-11-29
+- Konteks/masalah: tombol hotbar 1-3, Storage, panel mesin, dsb. hanya teks dan kotak polos; developer ingin semua UI memakai sprite pixel dari Assets seperti popup.
+- Opsi: (a) skin ScriptableObject di `Resources` dibaca kode; (b) mengedit scene/prefab satu per satu (UI dibuat lewat kode, jadi tidak praktis); (c) menggambar ikon lewat kode seperti popup.
+- Keputusan (USULAN, menunggu persetujuan): (a). Tombol = ikon + label pendek. Ikon Es sementara memakai ikon pixel bawaan popup sampai PNG tersedia. Tanpa skin, UI kembali ke tampilan polos lama.
+- Alasan: tanpa edit scene, ikut ke build Windows/WebGL, aman dijalankan berulang.
+- Dampak file/sistem: lihat `10_CHANGELOG.md` 2026-11-29. Tidak mengubah logika game, GDD, atau input.
