@@ -62,6 +62,9 @@ public static class MarsUISkinSetup
         missing += Fill(so, "closeIcon", Icons + "cross.png", false, report);
         missing += Fill(so, "arrowIcon", Icons + "arrow_right.png", false, report);
 
+        // Latar Main Menu (percikan api digambar lewat kode, jadi hanya satu gambar).
+        missing += Fill(so, "menuBackground1", "Assets/object/mainmenu1.png", false, report);
+
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(skin);
         AssetDatabase.SaveAssets();

@@ -229,7 +229,7 @@ public class PauseMenuUI : MonoBehaviour
         MarsMenuUi.Stretch(blocker.rectTransform);
         blocker.raycastTarget = true;
 
-        MainMenuUI.BuildBackground(canvasRect);
+        MainMenuUI.BuildMenuBackground(canvasRect);
 
         Button resume;
         mainPage = MainMenuUI.BuildMainPage(canvasRect, MainMenuUI.TitleMain, MainMenuUI.TitleSub, MainMenuUI.Tagline,

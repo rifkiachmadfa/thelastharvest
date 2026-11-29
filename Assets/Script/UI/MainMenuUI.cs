@@ -144,12 +144,45 @@ public class MainMenuUI : MonoBehaviour
         Canvas canvas = MarsUITheme.CreateOverlayCanvas("MainMenuCanvas", transform, 0, true);
         RectTransform canvasRect = canvas.GetComponent<RectTransform>();
 
-        BuildBackground(canvasRect);
+        BuildMenuBackground(canvasRect);
 
         mainPage = BuildMainPage(canvasRect, titleMain, titleSub, tagline, "PLAY", Play,
             () => ShowPage(Page.Settings), () => ShowPage(Page.Credits), out playButton);
         settings = new SettingsPanelUI(canvasRect, GoBack, PlayBlip);
         creditsPage = BuildCreditsPage(canvasRect, GoBack);
+    }
+
+    // Latar Main Menu: mainmenu1 dari MarsUISkin sebagai dasar, dengan percikan api yang digambar lewat kode di atasnya
+    // (MenuEmberEffect, tanpa gambar tambahan). Gambar 16:9 diisikan penuh (aspect fill, dipotong bila rasio layar
+    // berbeda). Tanpa sprite di skin: latar lama. Dipakai Main Menu dan Pause Menu.
+    internal static void BuildMenuBackground(RectTransform parent)
+    {
+        Sprite frame1 = MarsUISkin.MenuBackground1;
+        if (frame1 == null)
+        {
+            BuildBackground(parent);
+            return;
+        }
+
+        RectTransform root = MarsMenuUi.CreateRect("MenuBackground", parent);
+        MarsMenuUi.Stretch(root);
+
+        CreateFillImage("Frame1", root, frame1, Color.white);
+
+        RectTransform embers = MarsMenuUi.CreateRect("Embers", root);
+        MarsMenuUi.Stretch(embers);
+        embers.gameObject.AddComponent<MenuEmberEffect>().Initialize(embers);
+    }
+
+    private static Image CreateFillImage(string name, Transform parent, Sprite sprite, Color color)
+    {
+        Image image = MarsMenuUi.CreateImage(name, parent, color);
+        image.sprite = sprite;
+
+        AspectRatioFitter fitter = image.gameObject.AddComponent<AspectRatioFitter>();
+        fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        fitter.aspectRatio = sprite.rect.width / sprite.rect.height;
+        return image;
     }
 
     // Latar: langit gelap, bintang kecil (acak tetap), dan tanah Mars di bawah.

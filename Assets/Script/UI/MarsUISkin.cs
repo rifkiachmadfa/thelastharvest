@@ -48,6 +48,10 @@ public class MarsUISkin : ScriptableObject
     [Tooltip("Ikon di samping timer. Kosong = ikon jam pixel 16x16 yang digambar lewat kode.")]
     [SerializeField] private Sprite timerIcon;
 
+    [Header("Latar Main Menu (Assets/object/mainmenu1.png)")]
+    [Tooltip("Gambar dasar (gradasi gelap). Kosong = latar lama buatan kode (langit, bintang, tanah).")]
+    [SerializeField] private Sprite menuBackground1;
+
     private static MarsUISkin cached;
     private static Sprite clockFallback;
     private static bool resolved;
@@ -103,6 +107,8 @@ public class MarsUISkin : ScriptableObject
     public static Sprite Lock => Current != null ? Current.lockIcon : null;
     public static Sprite Close => Current != null ? Current.closeIcon : null;
     public static Sprite Arrow => Current != null ? Current.arrowIcon : null;
+
+    public static Sprite MenuBackground1 => Current != null ? Current.menuBackground1 : null;
 
     /// <summary>Ikon timer: sprite dari skin bila slot timerIcon terisi, selain itu ikon jam pixel bawaan (tidak pernah null).</summary>
     public static Sprite Timer

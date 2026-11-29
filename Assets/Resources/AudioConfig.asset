@@ -179,7 +179,7 @@ MonoBehaviour:
     cue:
       clips:
       - {fileID: 8300000, guid: bad29f97512ee7342aef87c87d3c059f, type: 3}
-      volume: 0.8
+      volume: 0.343
       pitchMin: 1
       pitchMax: 1
       cooldown: 0.3
@@ -678,7 +678,7 @@ MonoBehaviour:
     cue:
       clips:
       - {fileID: 8300000, guid: 267b9b46d19c46e4ba125a8b1b81f6de, type: 3}
-      volume: 1
+      volume: 0.101
       pitchMin: 1
       pitchMax: 1
       cooldown: 0
@@ -722,7 +722,7 @@ MonoBehaviour:
     cue:
       clips:
       - {fileID: 8300000, guid: 0e5d2035a6a072844ba87ef414a0938f, type: 3}
-      volume: 1
+      volume: 0.207
       pitchMin: 1
       pitchMax: 1
       cooldown: 0
@@ -744,7 +744,7 @@ MonoBehaviour:
     cue:
       clips:
       - {fileID: 8300000, guid: d10baebc4082a7a4ba855b4b4408cfea, type: 3}
-      volume: 0.8
+      volume: 0.112
       pitchMin: 1
       pitchMax: 1
       cooldown: 1
@@ -755,7 +755,7 @@ MonoBehaviour:
     cue:
       clips:
       - {fileID: 8300000, guid: ce02c3aa41f024e42b22cff2dab0da39, type: 3}
-      volume: 0.8
+      volume: 0.154
       pitchMin: 1
       pitchMax: 1
       cooldown: 1
@@ -766,7 +766,7 @@ MonoBehaviour:
     cue:
       clips:
       - {fileID: 8300000, guid: 7e02a495de7502e4da91d130cdc1876c, type: 3}
-      volume: 0.8
+      volume: 0.207
       pitchMin: 1
       pitchMax: 1
       cooldown: 1
@@ -777,7 +777,7 @@ MonoBehaviour:
     cue:
       clips:
       - {fileID: 8300000, guid: adf6f1d04df5db54db4c22ab0deed0cc, type: 3}
-      volume: 0.9
+      volume: 0.515
       pitchMin: 1
       pitchMax: 1
       cooldown: 3
@@ -788,7 +788,7 @@ MonoBehaviour:
     cue:
       clips:
       - {fileID: 8300000, guid: 25fa75c769e890645bdb16c2ca24a51a, type: 3}
-      volume: 0.9
+      volume: 0.444
       pitchMin: 1
       pitchMax: 1
       cooldown: 3
@@ -832,7 +832,7 @@ MonoBehaviour:
     cue:
       clips:
       - {fileID: 8300000, guid: 0f170d39f86e29448b8611924bb7d596, type: 3}
-      volume: 1
+      volume: 0.692
       pitchMin: 1
       pitchMax: 1
       cooldown: 0

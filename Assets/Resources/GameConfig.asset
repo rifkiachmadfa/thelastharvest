@@ -31,7 +31,7 @@ MonoBehaviour:
       startAmount: 100
       maxAmount: 100
     energy:
-      startAmount: 70
+      startAmount: 80
       maxAmount: 100
     food:
       startAmount: 10
@@ -52,7 +52,7 @@ MonoBehaviour:
   hunger:
     maxSatiety: 100
     startSatiety: 100
-    drainPerSecond: 0.2
+    drainPerSecond: 0.4
     satietyPerPotato: 4
     starvationGraceSeconds: 30
   health:
@@ -102,7 +102,7 @@ MonoBehaviour:
     seedMax: 2
   waterPurifier:
     iceCost: 1
-    energyCost: 5
+    energyCost: 3
     waterOutput: 4
     processSeconds: 4
   oxygenGenerator:
