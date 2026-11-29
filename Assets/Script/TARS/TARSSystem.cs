@@ -503,15 +503,21 @@ public class TARSSystem : MonoBehaviour
         {
             bool outdoors = suit != null && suit.IsOutdoors;
             string outdoorNote = outdoors ? " Anda masih di luar habitat." : "";
+            bool finalDay = time != null && time.CurrentDay >= time.TotalDays;
             return new[]
             {
-                "Hari hampir berakhir. Sebaiknya kembali ke Control Room dan beristirahat." + outdoorNote
+                finalDay
+                    ? "Hari terakhir hampir berakhir. Bertahanlah sedikit lagi." + outdoorNote
+                    : "Hari hampir berakhir. Sebaiknya kembali ke Control Room dan beristirahat." + outdoorNote
             };
         });
     }
 
     private void HandleDayTimeEnded()
     {
+        // Hari terakhir: ending Victory (VictoryEndingUI) yang mengambil alih, bukan perintah tidur.
+        if (time != null && time.CurrentDay >= time.TotalDays) return;
+
         Announce("day:over", Priority.Critical,
             "Hari sudah berakhir. Kembalilah ke Control Room dan beristirahat.");
     }
