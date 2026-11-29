@@ -270,9 +270,31 @@ public class MainMenuUI : MonoBehaviour
         return root.gameObject;
     }
 
+    // Tombol minimalis: hanya teks, tanpa latar dan tanpa garis tepi. Teks itu sendiri menjadi area klik dan
+    // warnanya berubah saat disorot (hover). Ukuran slot (MenuButtonWidth x MenuButtonHeight) tetap sama
+    // supaya jarak antar tombol tidak berubah.
     private static Button AddMenuButton(Transform parent, string label, UnityAction onClick)
     {
-        Button button = MarsMenuUi.CreateButton(label + "Button", parent, label, 40, onClick);
+        Text text = MarsMenuUi.CreateText(label + "Button", parent, label, 40, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        text.raycastTarget = true;
+
+        Button button = text.gameObject.AddComponent<Button>();
+        button.targetGraphic = text;
+
+        // Warna dipegang ColorBlock (Text.color dibuat putih), sama seperti MarsUITheme.StyleButton.
+        ColorBlock colors = button.colors;
+        colors.normalColor = MarsUITheme.TextPrimary;
+        colors.highlightedColor = MarsUITheme.Accent;
+        colors.pressedColor = MarsUITheme.TextMuted;
+        colors.selectedColor = MarsUITheme.TextPrimary;
+        Color primary = MarsUITheme.TextPrimary;
+        colors.disabledColor = new Color(primary.r, primary.g, primary.b, 0.45f);
+        colors.colorMultiplier = 1f;
+        colors.fadeDuration = 0.08f;
+        button.colors = colors;
+
+        if (onClick != null) button.onClick.AddListener(onClick);
         MarsMenuUi.SetSize(button.gameObject, MenuButtonWidth, MenuButtonHeight);
         return button;
     }
