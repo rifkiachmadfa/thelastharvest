@@ -26,12 +26,25 @@ public class MainMenuUI : MonoBehaviour
     [SerializeField] private string titleSub = "LAST HARVEST";
     [SerializeField] private string tagline = "Pulang dan Melestarikan";
 
-    // Isi layar Credits. UBAH sesuai tim: nama dan peran di bawah adalah placeholder dari riwayat Git.
+    // Isi layar Credits. Daftar lengkap sumber aset ada di CREDITS.md (root repository).
     // Kredit aset CC BY 4.0 wajib tetap ada (lihat Assets/UI/PixelUISciFi/CREDITS.txt).
+    // Format tiap bagian: { judul, baris1, baris2, ... }.
     private static readonly string[][] CreditSections =
     {
-        new[] { "GAME DEVELOPMENT", "Rifki Achmad Fachrezy", "andrianto14" },
-        new[] { "UI ASSETS", "Pixel UI Sci-Fi Free by heyheythere (CC BY 4.0)", "heyheythere.itch.io/pixel-ui-scifi-free" },
+        new[] { "GAME DEVELOPMENT", "YACIHUY TEAM - SMK YADIKA SUMEDANG - TEAM ID 274",
+                "Rahmalia Pramudiyanti",
+                "Kyla Syifa Lakeisha",
+                "Rizki Ananda Saputra",
+                "Taufik Alamsyah",
+                "Vhilby Zaylanadiva Susnandi" },
+        new[] { "UI ASSETS", "Pixel UI Sci-Fi Free by heyheythere",
+                "CC BY 4.0 - heyheythere.itch.io/pixel-ui-scifi-free",
+                "HUD icons, panels and bars (colors adapted)" },
+        new[] { "TILEMAP SPRITES", "2D Character - Astronaut by Lootzifr",
+                "Unity Asset Store (Standard Unity Asset Store EULA)" },
+        new[] { "CHARACTER AND OBJECT ART", "YACIHUY TEAM" },
+        // TODO sebelum rilis/submit: audio saat ini masih placeholder buatan skrip (Tools/AudioGen). Ganti dengan aset
+        // berlisensi, lalu tambahkan bagian kredit audio dengan nama sumber dan lisensinya di sini dan di CREDITS.md.
         new[] { "ENGINE", "Unity" },
     };
 
@@ -321,10 +334,29 @@ public class MainMenuUI : MonoBehaviour
         Text title = MarsMenuUi.CreateText("Title", panel.transform, "CREDITS", 54, FontStyle.Bold, MarsUITheme.Accent, TextAnchor.MiddleCenter);
         MarsMenuUi.SetSize(title.gameObject, -1f, 72f);
 
-        // Daftar kredit (mengisi sisa tinggi panel)
-        RectTransform list = MarsMenuUi.CreateRect("List", panel.transform);
+        // Daftar kredit di area gulir (mengisi sisa tinggi panel); roda mouse / drag untuk menggulir bila daftar panjang.
+        RectTransform viewport = MarsMenuUi.CreateRect("Viewport", panel.transform);
+        viewport.gameObject.AddComponent<RectMask2D>();
+        Image viewportHit = viewport.gameObject.AddComponent<Image>();
+        viewportHit.color = Color.clear; // agar area gulir menerima drag/roda mouse
+        MarsMenuUi.SetSize(viewport.gameObject, -1f, 0f, 0f, 1f);
+
+        RectTransform list = MarsMenuUi.CreateRect("List", viewport);
+        list.anchorMin = new Vector2(0f, 1f);
+        list.anchorMax = new Vector2(1f, 1f);
+        list.pivot = new Vector2(0.5f, 1f);
+        list.anchoredPosition = Vector2.zero;
+        list.sizeDelta = Vector2.zero;
         MarsMenuUi.AddVertical(list.gameObject, 4f, 0, TextAnchor.UpperCenter);
-        MarsMenuUi.SetSize(list.gameObject, -1f, 0f, 0f, 1f);
+        list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        ScrollRect scroll = viewport.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = viewport;
+        scroll.content = list;
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 40f;
 
         for (int s = 0; s < CreditSections.Length; s++)
         {

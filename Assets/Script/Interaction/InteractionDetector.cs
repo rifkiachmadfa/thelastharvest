@@ -5,6 +5,8 @@ using UnityEngine;
 /// Bila pemain memilih slot tas (tombol 1 sampai 3, InventorySystem), E memakai item: lebih dulu pada objek
 /// penerima di dekatnya (IItemReceiver, misalnya tanam bibit), lalu aksi bawaan item (makan kentang saat lapar);
 /// bila tidak ada yang cocok, E tetap berinteraksi biasa. Panel storage atau panel mesin terbuka = tidak ada aksi.
+/// Setelah waktu hari habis (TimeManager.IsDayOver) hanya Bed yang bisa diinteraksi; interaksi lain ditolak dan
+/// TARS meminta pemain tidur.
 /// </summary>
 public class InteractionDetector : MonoBehaviour
 {
@@ -16,7 +18,17 @@ public class InteractionDetector : MonoBehaviour
     [Header("Input")]
     [SerializeField] private KeyCode interactKey = KeyCode.E;
 
+    [Header("Waktu habis (hanya Bed yang bisa dipakai)")]
+    [Tooltip("Opsional. Bila kosong dicari otomatis di scene.")]
+    [SerializeField] private DialogueUI dialogueUI;
+    [SerializeField] private string mustSleepSpeaker = "TARS";
+    [SerializeField, TextArea] private string mustSleepMessage =
+        "Hari sudah berakhir. Anda harus tidur dulu sebelum melakukan hal lain. Kembalilah ke tempat tidur di Control Room.";
+    [SerializeField] private string mustSleepPrompt = "Harus tidur dulu";
+    [SerializeField, Min(0f)] private float mustSleepCooldown = 0.3f;
+
     private readonly Collider2D[] hitBuffer = new Collider2D[8];
+    private float nextMustSleepTime;
     private ContactFilter2D filter;
 
     /// <summary>Objek interaktif terdekat saat ini (null jika tidak ada).</summary>
@@ -34,6 +46,7 @@ public class InteractionDetector : MonoBehaviour
         if (config == null) return;
 
         interactionRadius = config.player.interactionRadius;
+        mustSleepCooldown = config.player.reinteractCooldown;
     }
 
     private void Awake()
@@ -44,9 +57,16 @@ public class InteractionDetector : MonoBehaviour
         filter.useTriggers = true;
     }
 
+    private void Start()
+    {
+        if (dialogueUI == null) dialogueUI = FindFirstObjectByType<DialogueUI>();
+    }
+
     private void Update()
     {
-        CurrentTarget = FindClosestInteractable();
+        bool dayOver = TimeManager.Instance != null && TimeManager.Instance.IsDayOver;
+
+        CurrentTarget = FindClosestInteractable(dayOver);
         CurrentPrompt = null;
 
         if (StorageUI.IsOpen || MachinePanelUI.IsOpen || PauseMenuUI.IsOpen) return;
@@ -79,6 +99,22 @@ public class InteractionDetector : MonoBehaviour
             CurrentPrompt = CurrentTarget.InteractionPrompt;
         }
 
+        // Waktu hari habis: hanya Bed yang boleh dipakai. Objek lain dan aksi item (makan, tanam, dsb.) ditolak.
+        if (dayOver)
+        {
+            if (CurrentTarget is Bed && CurrentTarget.CanInteract(gameObject))
+            {
+                kind = ActionKind.Interact;
+                CurrentPrompt = CurrentTarget.InteractionPrompt;
+            }
+            else if (kind != ActionKind.None)
+            {
+                CurrentPrompt = mustSleepPrompt;
+                if (Input.GetKeyDown(interactKey)) ShowMustSleepMessage();
+                return;
+            }
+        }
+
         if (kind == ActionKind.None || !Input.GetKeyDown(interactKey)) return;
 
         switch (kind)
@@ -89,13 +125,34 @@ public class InteractionDetector : MonoBehaviour
         }
     }
 
-    private IInteractable FindClosestInteractable()
+    private void ShowMustSleepMessage()
+    {
+        if (Time.time < nextMustSleepTime) return;
+
+        AudioManager.Play(SfxId.Ui_Denied);
+
+        if (dialogueUI == null)
+        {
+            Debug.Log("InteractionDetector: " + mustSleepMessage);
+            return;
+        }
+
+        if (dialogueUI.IsOpen) return;
+
+        dialogueUI.Show(mustSleepSpeaker, new[] { mustSleepMessage },
+            () => nextMustSleepTime = Time.time + mustSleepCooldown);
+    }
+
+    // preferBed: saat waktu habis, Bed di jangkauan dipilih lebih dulu walau ada objek lain yang lebih dekat.
+    private IInteractable FindClosestInteractable(bool preferBed)
     {
         Vector2 center = (Vector2)transform.position + detectionOffset;
         int count = Physics2D.OverlapCircle(center, interactionRadius, filter, hitBuffer);
 
         IInteractable closest = null;
         float closestDistance = float.MaxValue;
+        IInteractable closestBed = null;
+        float closestBedDistance = float.MaxValue;
 
         for (int i = 0; i < count; i++)
         {
@@ -108,9 +165,15 @@ public class InteractionDetector : MonoBehaviour
                 closestDistance = distance;
                 closest = candidate;
             }
+
+            if (candidate is Bed && distance < closestBedDistance)
+            {
+                closestBedDistance = distance;
+                closestBed = candidate;
+            }
         }
 
-        return closest;
+        return preferBed && closestBed != null ? closestBed : closest;
     }
 
     private void OnDrawGizmosSelected()
