@@ -1,0 +1,94 @@
+diff --git a/Assets/Script/UI/HudUI.cs b/Assets/Script/UI/HudUI.cs
+index 670b8f17..5847d427 100644
+--- a/Assets/Script/UI/HudUI.cs
++++ b/Assets/Script/UI/HudUI.cs
+@@ -71,6 +71,23 @@ public class HudUI : MonoBehaviour
+     private void Awake()
+     {
+         ApplyConfig();
++        ApplyPanelStyle();
++    }
++
++    // Latar panel HUD memakai gaya yang sama dengan tombol ikon Setting (isi polos + garis tepi). Hanya tampilan.
++    private void ApplyPanelStyle()
++    {
++        StylePanelOf(dayText);    // panel waktu
++        StylePanelOf(foodText);   // panel resource (Food, Water, Oxygen, Energy berbagi satu panel)
++        StylePanelOf(hungerText);
++        StylePanelOf(hpText);
++        if (suitPanel != null) MarsUITheme.StyleIconBackground(suitPanel.GetComponent<Image>());
++    }
++
++    private static void StylePanelOf(Text text)
++    {
++        if (text == null || text.transform.parent == null) return;
++        MarsUITheme.StyleIconBackground(text.transform.parent.GetComponent<Image>());
+     }
+ 
+     private void Start()
+diff --git a/Assets/Script/UI/InventoryHotbarUI.cs b/Assets/Script/UI/InventoryHotbarUI.cs
+index ff6b2aeb..a0042d70 100644
+--- a/Assets/Script/UI/InventoryHotbarUI.cs
++++ b/Assets/Script/UI/InventoryHotbarUI.cs
+@@ -64,11 +64,12 @@ public class InventoryHotbarUI : MonoBehaviour
+ 
+             if (useIcons)
+             {
+-                // Mode sprite: slot terpilih terang penuh, slot lain redup. Isi slot = ikon dan jumlah di tas.
++                // Mode ikon: latar slot bergaya tombol Setting (polos + garis tepi); slot terpilih memakai warna sorot,
++                // slot lain warna normal dan ikonnya diredupkan. Isi slot = ikon dan jumlah di tas.
+                 Color tint = selected ? Color.white : UnselectedTint;
+-                slotImages[i].color = tint;
++                slotImages[i].color = selected ? MarsUITheme.ButtonHover : MarsUITheme.ButtonNormal;
+                 slotIcons[i].color = tint;
+-                slotTexts[i].color = selected ? MarsUITheme.Accent : MarsUITheme.TextMuted;
++                slotTexts[i].color = selected ? MarsUITheme.TextPrimary : MarsUITheme.TextMuted;
+                 slotTexts[i].text = inventory.GetBag(item).ToString();
+                 continue;
+             }
+@@ -108,7 +109,7 @@ public class InventoryHotbarUI : MonoBehaviour
+ 
+             Image image = slot.GetComponent<Image>();
+             image.raycastTarget = false;
+-            if (useIcons) MarsUISkin.TryStyleFrame(image);
++            if (useIcons) MarsUITheme.StyleIconBackground(image);
+             else MarsUITheme.AddBorder(slot, 3f);
+             slotImages[i] = image;
+ 
+diff --git a/Assets/Script/UI/MarsUITheme.cs b/Assets/Script/UI/MarsUITheme.cs
+index 4bc88d24..8107516b 100644
+--- a/Assets/Script/UI/MarsUITheme.cs
++++ b/Assets/Script/UI/MarsUITheme.cs
+@@ -28,6 +28,7 @@ public static class MarsUITheme
+     public static readonly Color ButtonNormal = Hex(0xA9502F);       // merah bata
+     public static readonly Color ButtonHover = Hex(0xC96A3A);
+     public static readonly Color ButtonPressed = Hex(0x6E3A26);
++    public const float IconBorderThickness = 2f;                     // tebal garis tepi tombol ikon Setting
+ 
+     // ---------- Status (di atas panel gelap) ----------
+     public static readonly Color Good = Hex(0x7FA650);               // hijau kentang
+@@ -90,6 +91,24 @@ public static class MarsUITheme
+         outline.useGraphicAlpha = false;
+     }
+ 
++    /// <summary>
++    /// Gaya latar tombol ikon Setting (PauseMenuUI) untuk dipakai ulang di HUD dan hotbar: isi polos ButtonNormal
++    /// (tanpa sprite) dengan garis tepi Border setebal IconBorderThickness. Menggantikan sprite 9-slice pada Image bila ada.
++    /// Aman dipanggil berulang. Tidak mengubah raycastTarget. Bila image null, tidak melakukan apa pun.
++    /// </summary>
++    public static void StyleIconBackground(Image image)
++    {
++        if (image == null) return;
++
++        image.sprite = null;
++        image.type = Image.Type.Simple;
++        image.color = ButtonNormal;
++
++        AddBorder(image.gameObject, IconBorderThickness);
++        Outline outline = image.GetComponent<Outline>();
++        if (outline != null) outline.enabled = true;
++    }
++
+     /// <summary>
+     /// Memberi tombol gaya standar. Warna tombol dipegang ColorBlock (bukan Image.color) supaya hover dan klik
+     /// terlihat: Image dibuat putih, lalu Selectable mewarnainya sesuai keadaan.

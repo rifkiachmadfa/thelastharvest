@@ -64,11 +64,12 @@ public class InventoryHotbarUI : MonoBehaviour
 
             if (useIcons)
             {
-                // Mode sprite: slot terpilih terang penuh, slot lain redup. Isi slot = ikon dan jumlah di tas.
+                // Mode ikon: latar slot bergaya tombol Setting (polos + garis tepi); slot terpilih memakai warna sorot,
+                // slot lain warna normal dan ikonnya diredupkan. Isi slot = ikon dan jumlah di tas.
                 Color tint = selected ? Color.white : UnselectedTint;
-                slotImages[i].color = tint;
+                slotImages[i].color = selected ? MarsUITheme.ButtonHover : MarsUITheme.ButtonNormal;
                 slotIcons[i].color = tint;
-                slotTexts[i].color = selected ? MarsUITheme.Accent : MarsUITheme.TextMuted;
+                slotTexts[i].color = selected ? MarsUITheme.TextPrimary : MarsUITheme.TextMuted;
                 slotTexts[i].text = inventory.GetBag(item).ToString();
                 continue;
             }
@@ -108,7 +109,7 @@ public class InventoryHotbarUI : MonoBehaviour
 
             Image image = slot.GetComponent<Image>();
             image.raycastTarget = false;
-            if (useIcons) MarsUISkin.TryStyleFrame(image);
+            if (useIcons) MarsUITheme.StyleIconBackground(image);
             else MarsUITheme.AddBorder(slot, 3f);
             slotImages[i] = image;
 
@@ -122,17 +123,17 @@ public class InventoryHotbarUI : MonoBehaviour
                 keyGO.transform.SetParent(slot.transform, false);
                 Text keyText = keyGO.GetComponent<Text>();
                 keyText.font = font;
-                keyText.fontSize = 18;
+                keyText.fontSize = 16;
                 keyText.fontStyle = FontStyle.Bold;
-                keyText.alignment = TextAnchor.UpperLeft;
-                keyText.color = MarsUITheme.TextMuted;
+                keyText.alignment = TextAnchor.UpperRight;
+                keyText.color = MarsUITheme.TextPrimary;
                 keyText.text = (i + 1).ToString();
                 keyText.raycastTarget = false;
                 RectTransform kr = keyText.rectTransform;
-                kr.anchorMin = new Vector2(0f, 1f);
-                kr.anchorMax = new Vector2(0f, 1f);
-                kr.pivot = new Vector2(0f, 1f);
-                kr.anchoredPosition = new Vector2(12f, -8f);
+                kr.anchorMin = new Vector2(1f, 1f);
+                kr.anchorMax = new Vector2(1f, 1f);
+                kr.pivot = new Vector2(1f, 1f);
+                kr.anchoredPosition = new Vector2(-8f, -6f);
                 kr.sizeDelta = new Vector2(20f, 18f);
             }
 

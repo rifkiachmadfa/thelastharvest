@@ -44,7 +44,12 @@ public class MarsUISkin : ScriptableObject
     [SerializeField] private Sprite closeIcon;
     [SerializeField] private Sprite arrowIcon;
 
+    [Header("Ikon HUD (opsional)")]
+    [Tooltip("Ikon di samping timer. Kosong = ikon jam pixel 16x16 yang digambar lewat kode.")]
+    [SerializeField] private Sprite timerIcon;
+
     private static MarsUISkin cached;
+    private static Sprite clockFallback;
     private static bool resolved;
     private static bool warned;
 
@@ -54,6 +59,7 @@ public class MarsUISkin : ScriptableObject
         cached = null;
         resolved = false;
         warned = false;
+        clockFallback = null;
     }
 
     /// <summary>Skin yang aktif, atau null bila Assets/Resources/MarsUISkin.asset belum dibuat.</summary>
@@ -97,6 +103,51 @@ public class MarsUISkin : ScriptableObject
     public static Sprite Lock => Current != null ? Current.lockIcon : null;
     public static Sprite Close => Current != null ? Current.closeIcon : null;
     public static Sprite Arrow => Current != null ? Current.arrowIcon : null;
+
+    /// <summary>Ikon timer: sprite dari skin bila slot timerIcon terisi, selain itu ikon jam pixel bawaan (tidak pernah null).</summary>
+    public static Sprite Timer
+    {
+        get
+        {
+            MarsUISkin skin = Current;
+            if (skin != null && skin.timerIcon != null) return skin.timerIcon;
+            if (clockFallback == null) clockFallback = CreateClockSprite();
+            return clockFallback;
+        }
+    }
+
+    // Jam pixel 16x16 putih (cincin, jarum menit ke atas, jarum jam ke kanan); diwarnai lewat Image.color.
+    private static Sprite CreateClockSprite()
+    {
+        const int size = 16;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        texture.filterMode = FilterMode.Point;
+        texture.wrapMode = TextureWrapMode.Clamp;
+
+        Color32 clear = new Color32(0, 0, 0, 0);
+        Color32 white = new Color32(255, 255, 255, 255);
+        Color32[] pixels = new Color32[size * size];
+        float center = (size - 1) * 0.5f;
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = x - center;
+                float dy = y - center;
+                float distance = Mathf.Sqrt(dx * dx + dy * dy);
+
+                bool ring = distance >= 5.9f && distance <= 7.5f;
+                bool minuteHand = (x == 7 || x == 8) && y >= 7 && y <= 12;
+                bool hourHand = (y == 7 || y == 8) && x >= 7 && x <= 11;
+                pixels[y * size + x] = ring || minuteHand || hourHand ? white : clear;
+            }
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size);
+    }
 
     /// <summary>
     /// Ikon satu item tas. Slot kosong di skin (saat ini Es, belum ada PNG-nya di Assets) memakai ikon pixel 8x8 bawaan

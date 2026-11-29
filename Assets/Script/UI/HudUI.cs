@@ -46,6 +46,21 @@ public class HudUI : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float suitWarnFraction = 0.3f;
     [SerializeField, Range(0f, 1f)] private float suitDangerFraction = 0.1f;
 
+    // Header waktu di kiri atas (Sol + ikon + timer), di atas panel Kenyang. Semua ukuran adalah USULAN.
+    private const float HeaderLeft = 20f;        // sejajar tepi kiri panel Kenyang
+    private const float HeaderTop = 20f;
+    private const float HeaderHeight = 34f;
+    private const float HeaderGap = 6f;          // jarak header ke panel di bawahnya
+    private const float SolTextLeft = 4f;
+    private const float SolTextWidth = 160f;
+    private const int SolFontSize = 22;
+    private const float TimerIconX = 186f;       // pusat ikon, dari tepi kiri header
+    private const float TimerIconSize = 28f;
+    private const float TimerTextLeft = 206f;
+    private const float TimerTextWidth = 134f;
+    private const int TimerFontSize = 28;
+    private const float TextStrokeThickness = 2f;
+
     private ResourceManager resources;
     private TimeManager time;
     private SuitSystem suit;
@@ -71,6 +86,83 @@ public class HudUI : MonoBehaviour
     private void Awake()
     {
         ApplyConfig();
+        ApplyPanelStyle();
+    }
+
+    // Latar panel HUD memakai gaya yang sama dengan tombol ikon Setting (isi polos + garis tepi). Hanya tampilan.
+    private void ApplyPanelStyle()
+    {
+        StylePanelOf(foodText);   // panel resource (Food, Water, Oxygen, Energy berbagi satu panel)
+        StylePanelOf(hungerText);
+        StylePanelOf(hpText);
+        if (suitPanel != null) MarsUITheme.StyleIconBackground(suitPanel.GetComponent<Image>());
+        StyleTimeHeader();
+    }
+
+    // Header waktu: Sol dan timer dikeluarkan dari TimePanel (latar + garis tepi) menjadi teks bersroke tanpa latar,
+    // ditaruh di kiri atas, tepat di atas panel Kenyang. Timer diberi ikon jam. Panel Kenyang dan HP digeser ke bawah
+    // sebesar tinggi header. TimePanel yang sudah kosong dinonaktifkan.
+    private void StyleTimeHeader()
+    {
+        if (dayText == null || timerText == null) return;
+
+        RectTransform panel = dayText.transform.parent as RectTransform;
+        if (panel == null || panel.parent == null) return;
+        if (timerText.transform.parent != panel) return; // sudah dikeluarkan atau susunan scene berbeda
+
+        Transform root = panel.parent;
+
+        PlaceHeaderText(dayText, root, SolTextLeft, SolTextWidth, SolFontSize);
+        PlaceHeaderText(timerText, root, TimerTextLeft, TimerTextWidth, TimerFontSize);
+
+        Sprite clock = MarsUISkin.Timer;
+        if (clock != null)
+        {
+            Image icon = MarsUISkin.AddIcon(root, "TimerIcon", clock, Vector2.zero, TimerIconSize, MarsUITheme.TextPrimary);
+            RectTransform iconRect = icon.rectTransform;
+            iconRect.anchorMin = new Vector2(0f, 1f);
+            iconRect.anchorMax = new Vector2(0f, 1f);
+            iconRect.pivot = new Vector2(0.5f, 0.5f);
+            iconRect.anchoredPosition = new Vector2(HeaderLeft + TimerIconX, -(HeaderTop + HeaderHeight * 0.5f));
+        }
+
+        ShiftDown(hungerText);
+        ShiftDown(hpText);
+
+        panel.gameObject.SetActive(false);
+    }
+
+    private static void PlaceHeaderText(Text text, Transform root, float left, float width, int fontSize)
+    {
+        RectTransform rect = text.rectTransform;
+        rect.SetParent(root, false);
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, 1f);
+        rect.sizeDelta = new Vector2(width, HeaderHeight);
+        rect.anchoredPosition = new Vector2(HeaderLeft + left, -HeaderTop);
+
+        text.fontSize = fontSize;
+        text.fontStyle = FontStyle.Bold;
+        text.alignment = TextAnchor.MiddleLeft;
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        text.raycastTarget = false;
+        MarsUITheme.AddTextStroke(text, TextStrokeThickness);
+    }
+
+    // Menggeser panel (induk teks) ke bawah sebesar tinggi header. Panel Kenyang/HP dipasang di kiri atas (pivot kiri atas).
+    private static void ShiftDown(Text text)
+    {
+        if (text == null) return;
+        RectTransform panel = text.transform.parent as RectTransform;
+        if (panel == null) return;
+        panel.anchoredPosition += new Vector2(0f, -(HeaderHeight + HeaderGap));
+    }
+
+    private static void StylePanelOf(Text text)
+    {
+        if (text == null || text.transform.parent == null) return;
+        MarsUITheme.StyleIconBackground(text.transform.parent.GetComponent<Image>());
     }
 
     private void Start()
@@ -230,7 +322,7 @@ public class HudUI : MonoBehaviour
 
     private void RefreshDay()
     {
-        dayText.text = "Day " + time.CurrentDay + " / " + time.TotalDays;
+        dayText.text = "Sol " + time.CurrentDay + " / " + time.TotalDays;
         shownSeconds = -1; // paksa timer digambar ulang
     }
 

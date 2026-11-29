@@ -28,6 +28,7 @@ public static class MarsUITheme
     public static readonly Color ButtonNormal = Hex(0xA9502F);       // merah bata
     public static readonly Color ButtonHover = Hex(0xC96A3A);
     public static readonly Color ButtonPressed = Hex(0x6E3A26);
+    public const float IconBorderThickness = 2f;                     // tebal garis tepi tombol ikon Setting
 
     // ---------- Status (di atas panel gelap) ----------
     public static readonly Color Good = Hex(0x7FA650);               // hijau kentang
@@ -88,6 +89,40 @@ public static class MarsUITheme
         outline.effectColor = Border;
         outline.effectDistance = new Vector2(thickness, -thickness);
         outline.useGraphicAlpha = false;
+    }
+
+    /// <summary>
+    /// Stroke (garis tepi huruf) gelap untuk teks yang berdiri sendiri tanpa latar, supaya tetap terbaca di atas dunia game.
+    /// Memakai komponen Outline pada Text. Aman dipanggil berulang.
+    /// </summary>
+    public static void AddTextStroke(Text text, float thickness)
+    {
+        if (text == null) return;
+
+        Outline outline = text.GetComponent<Outline>();
+        if (outline == null) outline = text.gameObject.AddComponent<Outline>();
+        outline.effectColor = PanelDeep;
+        outline.effectDistance = new Vector2(thickness, -thickness);
+        outline.useGraphicAlpha = false;
+        outline.enabled = true;
+    }
+
+    /// <summary>
+    /// Gaya latar tombol ikon Setting (PauseMenuUI) untuk dipakai ulang di HUD dan hotbar: isi polos ButtonNormal
+    /// (tanpa sprite) dengan garis tepi Border setebal IconBorderThickness. Menggantikan sprite 9-slice pada Image bila ada.
+    /// Aman dipanggil berulang. Tidak mengubah raycastTarget. Bila image null, tidak melakukan apa pun.
+    /// </summary>
+    public static void StyleIconBackground(Image image)
+    {
+        if (image == null) return;
+
+        image.sprite = null;
+        image.type = Image.Type.Simple;
+        image.color = ButtonNormal;
+
+        AddBorder(image.gameObject, IconBorderThickness);
+        Outline outline = image.GetComponent<Outline>();
+        if (outline != null) outline.enabled = true;
     }
 
     /// <summary>
