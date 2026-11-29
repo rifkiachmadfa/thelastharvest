@@ -85,13 +85,12 @@ public class SuitReminder : MonoBehaviour
 
     private void ShowReminder()
     {
-        string line = "Anda masih mengenakan suit di dalam habitat. Oksigen suit terus berkurang. " +
-                      "Lepas suit di Suit Station jika Anda tidak akan keluar.";
+        string line = "Anda masih mengenakan suit di dalam habitat. Lepas dulu bila tidak akan keluar.";
 
         ResourceManager resources = ResourceManager.Instance;
         if (resources != null)
-            line += " Oksigen suit: " + Mathf.RoundToInt(resources.Get(ResourceType.SuitOxygen)) + " / " +
-                    Mathf.RoundToInt(resources.GetMax(ResourceType.SuitOxygen)) + ".";
+            line += " Oksigen suit: " + StockText.Format(resources.Get(ResourceType.SuitOxygen),
+                    resources.GetMax(ResourceType.SuitOxygen)) + ".";
 
         if (dialogueUI == null)
         {

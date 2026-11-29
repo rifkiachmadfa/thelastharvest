@@ -85,12 +85,11 @@ public class HungerReminder : MonoBehaviour
         switch (level)
         {
             case 1:
-                return "Anda mulai lapar. Makan kentang dari tas (tombol 1, lalu E) sebelum kondisi Anda memburuk. Bila tas kosong, ambil di storage.";
+                return "Anda mulai lapar. Sebaiknya makan sesuatu.";
             case 2:
-                return "Peringatan. Anda sangat lapar. Saya menyarankan segera makan kentang dari tas.";
+                return "Peringatan. Anda sangat lapar. Segera makan.";
             default:
-                return "Anda kelaparan. Waktu tersisa untuk makan: sekitar " +
-                       Mathf.CeilToInt(hunger.StarvationSecondsLeft) + " detik.";
+                return "Anda kelaparan. Tubuh Anda tidak akan bertahan lama tanpa makanan.";
         }
     }
 

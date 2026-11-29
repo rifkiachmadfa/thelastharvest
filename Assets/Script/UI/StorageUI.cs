@@ -121,8 +121,7 @@ public class StorageUI : MonoBehaviour
         {
             ItemType item = Items[i];
             rowTexts[i].text = (i + 1) + ". " + InventorySystem.NameOf(item) + "\n" +
-                "Tas " + inventory.GetBag(item) + " / " + inventory.GetBagMax(item) +
-                "    Storage " + inventory.GetStorage(item) + " / " + inventory.GetStorageMax(item);
+                "Tas " + inventory.GetBag(item) + "    Storage " + inventory.GetStorage(item);
         }
     }
 

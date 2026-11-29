@@ -107,7 +107,7 @@ public class MachinePanelUI : MonoBehaviour
         if (target == null || !BeginOpen(Mode.Purifier, "Water Purifier", onClosedCallback)) return false;
 
         purifier = target;
-        FinishOpen("Ubah es menjadi Water. Es diambil dari tas.");
+        FinishOpen("Cairkan es dari tas menjadi air bersih.");
         return true;
     }
 
@@ -225,7 +225,7 @@ public class MachinePanelUI : MonoBehaviour
                 generator.SetOn(!generator.IsOn);
                 ShowFeedback(generator.IsOn
                     ? "Oxygen Generator dinyalakan."
-                    : "Oxygen Generator dimatikan. Water dan Energy tidak dipakai mesin ini.");
+                    : "Oxygen Generator dimatikan.");
                 break;
 
             case Mode.Solar:
@@ -270,30 +270,27 @@ public class MachinePanelUI : MonoBehaviour
         string blocker = purifier.GetStartBlocker();
 
         if (processing)
-            SetStatus("MEMPROSES", WarnColor, "  sisa " + Mathf.CeilToInt(purifier.RemainingSeconds) + " dtk");
+            SetStatus("MEMPROSES", WarnColor, string.Empty);
         else
             SetStatus("SIAP", GoodColor, string.Empty);
 
-        SetGauge(0, "Proses", purifier.Progress01, processing ? Mathf.CeilToInt(purifier.RemainingSeconds) + " dtk" : "-", WarnColor, MarsUISkin.Play);
+        SetGauge(0, "Proses", purifier.Progress01, processing ? Mathf.FloorToInt(purifier.Progress01 * 100f) + "%" : "-", WarnColor, MarsUISkin.Play);
 
         if (resources != null)
         {
             float energy = resources.Get(ResourceType.Energy);
             SetGauge(1, "Energy", Fraction(energy, resources.GetMax(ResourceType.Energy)),
-                Mathf.FloorToInt(energy) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Energy)) +
-                "   (butuh " + purifier.EnergyCost.ToString("0.#") + ")", energy >= purifier.EnergyCost ? GoodColor : BadColor,
+                StockText.Format(energy, resources.GetMax(ResourceType.Energy)),
+                energy >= purifier.EnergyCost ? GoodColor : BadColor,
                 MarsUISkin.Energy);
 
             float water = resources.Get(ResourceType.Water);
-            SetGauge(2, "Water tangki", Fraction(water, resources.GetMax(ResourceType.Water)),
-                Mathf.FloorToInt(water) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Water)) +
-                "   (+" + Mathf.CeilToInt(purifier.WaterOutput) + "/proses)", GoodColor, MarsUISkin.Water);
+            SetGauge(2, "Tangki Water", Fraction(water, resources.GetMax(ResourceType.Water)),
+                StockText.Format(water, resources.GetMax(ResourceType.Water)), GoodColor, MarsUISkin.Water);
         }
 
         int ice = inventory != null ? inventory.GetBag(ItemType.Ice) : 0;
-        infoText.text = "Es di tas: " + ice + "   (butuh " + purifier.IceCost + " per proses)\n" +
-            purifier.IceCost + " Es + " + purifier.EnergyCost.ToString("0.#") + " Energy  \u2192  " +
-            Mathf.CeilToInt(purifier.WaterOutput) + " Water   |   Durasi " + Mathf.CeilToInt(purifier.ProcessSeconds) + " dtk";
+        infoText.text = "Es di tas: " + ice;
 
         SetPrimary("PROSES", MarsUISkin.Play);
         primaryButton.interactable = blocker == null;
@@ -319,34 +316,26 @@ public class MachinePanelUI : MonoBehaviour
             float oxygen = resources.Get(ResourceType.HabitatOxygen);
             float oxygenMax = resources.GetMax(ResourceType.HabitatOxygen);
             SetGauge(0, "Oxygen habitat", Fraction(oxygen, oxygenMax),
-                Mathf.FloorToInt(oxygen) + " / " + Mathf.RoundToInt(oxygenMax), GoodColor, MarsUISkin.Oxygen);
+                StockText.Format(oxygen, oxygenMax), GoodColor, MarsUISkin.Oxygen);
 
             float water = resources.Get(ResourceType.Water);
             SetGauge(1, "Water", Fraction(water, resources.GetMax(ResourceType.Water)),
-                Mathf.FloorToInt(water) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Water)) +
-                "   (-" + generator.WaterCostPerCycle.ToString("0.#") + "/siklus)",
+                StockText.Format(water, resources.GetMax(ResourceType.Water)),
                 water >= generator.WaterCostPerCycle ? GoodColor : BadColor, MarsUISkin.Water);
 
             float energy = resources.Get(ResourceType.Energy);
             SetGauge(2, "Energy", Fraction(energy, resources.GetMax(ResourceType.Energy)),
-                Mathf.FloorToInt(energy) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Energy)) +
-                "   (-" + generator.EnergyCostPerCycle.ToString("0.#") + "/siklus)",
+                StockText.Format(energy, resources.GetMax(ResourceType.Energy)),
                 energy >= generator.EnergyCostPerCycle ? GoodColor : BadColor, MarsUISkin.Energy);
         }
 
-        infoText.text = "Tiap " + generator.CycleSeconds.ToString("0.#") + " dtk: " +
-            generator.WaterCostPerCycle.ToString("0.#") + " Water + " + generator.EnergyCostPerCycle.ToString("0.#") +
-            " Energy  \u2192  " + generator.OxygenPerCycle.ToString("0.#") + " Oxygen\n" +
-            "Mulai mengisi di bawah " + Mathf.RoundToInt(generator.RestartBelowFraction * 100f) +
-            " persen oksigen habitat, berhenti saat penuh.";
+        infoText.text = "Menjaga cadangan udara di dalam habitat.";
 
         if (!generator.AllowManualToggle) SetPrimary("OTOMATIS", MarsUISkin.Lock);
         else if (generator.IsOn) SetPrimary("MATIKAN", MarsUISkin.Pause);
         else SetPrimary("NYALAKAN", MarsUISkin.Play);
         primaryButton.interactable = generator.AllowManualToggle;
-        hintText.text = generator.AllowManualToggle
-            ? "Matikan mesin untuk menghemat Water bagi tanaman."
-            : "Mesin selalu menyala (tombol manual dimatikan di Inspector).";
+        hintText.text = generator.AllowManualToggle ? string.Empty : "Mesin bekerja otomatis.";
     }
 
     private void RefreshSolar()
@@ -357,7 +346,7 @@ public class MachinePanelUI : MonoBehaviour
         // Semua panel berbagi satu status: rusak berarti seluruh panel berhenti menghasilkan Energy.
         bool damaged = SolarPanel.ArrayDamaged;
 
-        if (damaged) SetStatus("RUSAK", BadColor, "  Energy tidak bertambah");
+        if (damaged) SetStatus("RUSAK", BadColor, string.Empty);
         else SetStatus("NORMAL", GoodColor, string.Empty);
 
         float totalNow = 0f;
@@ -371,29 +360,28 @@ public class MachinePanelUI : MonoBehaviour
             panelCount++;
         }
         SetGauge(0, "Output total", Fraction(totalNow, totalMax),
-            totalNow.ToString("0.0#") + " / " + totalMax.ToString("0.0#") + "/dtk", damaged ? BadColor : GoodColor,
+            StockText.Format(totalNow, totalMax), damaged ? BadColor : GoodColor,
             MarsUISkin.Energy);
 
         int activeCount = damaged ? 0 : panelCount;
         SetGauge(1, "Panel aktif", Fraction(activeCount, panelCount),
-            activeCount + " / " + panelCount, damaged ? BadColor : GoodColor, MarsUISkin.Gear);
+            damaged ? "Mati" : "Menyala", damaged ? BadColor : GoodColor, MarsUISkin.Gear);
 
         if (resources != null)
         {
             float energy = resources.Get(ResourceType.Energy);
             SetGauge(2, "Energy habitat", Fraction(energy, resources.GetMax(ResourceType.Energy)),
-                Mathf.FloorToInt(energy) + " / " + Mathf.RoundToInt(resources.GetMax(ResourceType.Energy)), GoodColor,
+                StockText.Format(energy, resources.GetMax(ResourceType.Energy)), GoodColor,
                 MarsUISkin.Energy);
         }
 
-        infoText.text = "Solar Panel rusak menghentikan seluruh produksi Energy.\n" +
-            "Perbaiki lewat minigame kabel.";
+        infoText.text = damaged ? "Pasokan listrik habitat terhenti." : "Pasokan listrik habitat stabil.";
 
         SetPrimary("PERBAIKI", MarsUISkin.Gear);
         primaryButton.interactable = damaged;
         hintText.text = damaged
-            ? "Sambungkan kabel dengan warna yang sama untuk memperbaiki Solar Panel."
-            : "Solar Panel berfungsi normal.";
+            ? "Ada kabel yang terlepas."
+            : string.Empty;
     }
 
     private static float Fraction(float value, float max) => max > 0f ? Mathf.Clamp01(value / max) : 0f;

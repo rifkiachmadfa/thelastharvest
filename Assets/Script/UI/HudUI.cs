@@ -170,11 +170,11 @@ public class HudUI : MonoBehaviour
     {
         if (hpText == null || health == null) return;
 
-        int rounded = Mathf.RoundToInt(health.Health);
+        int rounded = StockText.Percent(health.Health, health.MaxHealth);
         if (rounded == shownHpValue) return; // hindari menulis teks yang sama
         shownHpValue = rounded;
 
-        hpText.text = "HP: " + rounded + " / " + Mathf.RoundToInt(health.MaxHealth);
+        hpText.text = "HP: " + rounded + "%";
 
         float fraction = health.Fraction;
         if (hpBar != null) hpBar.SetFraction(fraction);
@@ -187,11 +187,11 @@ public class HudUI : MonoBehaviour
     {
         if (hungerText == null || hunger == null) return;
 
-        int rounded = Mathf.RoundToInt(hunger.Satiety);
+        int rounded = StockText.Percent(hunger.Satiety, hunger.MaxSatiety);
         if (rounded == shownHungerValue) return; // kenyang berubah tiap frame; hindari menulis teks yang sama
         shownHungerValue = rounded;
 
-        hungerText.text = "Kenyang: " + rounded + " / " + Mathf.RoundToInt(hunger.MaxSatiety);
+        hungerText.text = "Kenyang: " + rounded + "%";
 
         float fraction = hunger.Fraction;
         if (hungerBar != null) hungerBar.SetFraction(fraction);
@@ -215,11 +215,11 @@ public class HudUI : MonoBehaviour
         float current = resources.Get(ResourceType.SuitOxygen);
         float max = resources.GetMax(ResourceType.SuitOxygen);
 
-        int rounded = Mathf.RoundToInt(current);
+        int rounded = StockText.Percent(current, max);
         if (rounded == shownSuitValue) return; // oksigen suit berubah tiap frame saat di luar; hindari menulis teks yang sama
         shownSuitValue = rounded;
 
-        suitOxygenText.text = "Suit O2: " + rounded + " / " + Mathf.RoundToInt(max);
+        suitOxygenText.text = "Suit O2: " + rounded + "%";
 
         float fraction = max > 0f ? current / max : 0f;
         if (suitBar != null) suitBar.SetFraction(fraction);
@@ -253,7 +253,7 @@ public class HudUI : MonoBehaviour
 
         float value = resources.Get(type);
         float max = resources.GetMax(type);
-        target.text = label + ": " + Mathf.RoundToInt(value) + " / " + Mathf.RoundToInt(max);
+        target.text = label + ": " + StockText.Format(value, max);
         if (bar != null) bar.SetFraction(max > 0f ? value / max : 0f);
     }
 }

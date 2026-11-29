@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -7,6 +8,7 @@ using UnityEngine.UI;
 /// Main Menu sederhana (USULAN, permintaan developer): tombol Play, Settings, dan Credits. Play memuat scene game;
 /// Settings membuka SettingsPanelUI (audio dan grafik, tersimpan di PlayerPrefs lewat GameSettings); Credits menampilkan
 /// daftar kredit. Esc kembali dari Settings atau Credits ke menu utama.
+/// Latar, halaman utama, dan halaman Credits juga dipakai menu jeda di scene game (PauseMenuUI).
 /// Seluruh UI dibuat lewat kode (tanpa edit scene) dengan warna MarsUITheme, di satu Canvas overlay.
 /// Letakkan komponen ini pada satu GameObject di scene MainMenu (menu Mars > Setup Main Menu membuatnya).
 /// Kamera dan EventSystem dibuat otomatis bila belum ada. Scene game harus ada di Build Settings.
@@ -33,6 +35,15 @@ public class MainMenuUI : MonoBehaviour
         new[] { "ENGINE", "Unity" },
     };
 
+    // Judul yang terakhir dipakai Main Menu, agar menu jeda menampilkan judul yang sama. Nilai awal (sama dengan
+    // scene MainMenu) dipakai bila game dijalankan langsung dari scene game.
+    internal static string TitleMain { get; private set; } = "THE LAST HARVEST";
+    internal static string TitleSub { get; private set; } = "";
+    internal static string Tagline { get; private set; } = "Beyond the Red Horizon";
+
+    /// <summary>True selama Main Menu ada di scene. Menu jeda dan ikon gear tidak boleh tampil saat ini true.</summary>
+    internal static bool IsShown { get; private set; }
+
     private enum Page { Main, Settings, Credits }
 
     private const float MenuButtonWidth = 440f;
@@ -51,9 +62,14 @@ public class MainMenuUI : MonoBehaviour
 
     private void Awake()
     {
+        IsShown = true;
         Time.timeScale = 1f; // jaga-jaga bila menu dibuka setelah Game Over
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+
+        TitleMain = titleMain;
+        TitleSub = titleSub;
+        Tagline = tagline;
 
         GameSettings.EnsureInitialized();
         EnsureCamera();
@@ -70,6 +86,7 @@ public class MainMenuUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        IsShown = false;
         if (blip != null) Destroy(blip);
     }
 
@@ -129,13 +146,14 @@ public class MainMenuUI : MonoBehaviour
 
         BuildBackground(canvasRect);
 
-        mainPage = BuildMainPage(canvasRect);
+        mainPage = BuildMainPage(canvasRect, titleMain, titleSub, tagline, "PLAY", Play,
+            () => ShowPage(Page.Settings), () => ShowPage(Page.Credits), out playButton);
         settings = new SettingsPanelUI(canvasRect, GoBack, PlayBlip);
-        creditsPage = BuildCreditsPage(canvasRect);
+        creditsPage = BuildCreditsPage(canvasRect, GoBack);
     }
 
     // Latar: langit gelap, bintang kecil (acak tetap), dan tanah Mars di bawah.
-    private static void BuildBackground(RectTransform parent)
+    internal static void BuildBackground(RectTransform parent)
     {
         Image sky = MarsMenuUi.CreateImage("Sky", parent, MarsUITheme.PanelDeep);
         MarsMenuUi.Stretch(sky.rectTransform);
@@ -171,7 +189,9 @@ public class MainMenuUI : MonoBehaviour
         h.sizeDelta = new Vector2(0f, 6f);
     }
 
-    private GameObject BuildMainPage(RectTransform parent)
+    /// <summary>Judul dan tiga tombol: tombol utama (PLAY atau RESUME), SETTINGS, dan CREDITS.</summary>
+    internal static GameObject BuildMainPage(RectTransform parent, string titleMain, string titleSub, string tagline,
+        string primaryLabel, UnityAction onPrimary, UnityAction onSettings, UnityAction onCredits, out Button primaryButton)
     {
         RectTransform root = MarsMenuUi.CreateRect("MainPage", parent);
         MarsMenuUi.Stretch(root);
@@ -201,9 +221,9 @@ public class MainMenuUI : MonoBehaviour
         buttons.sizeDelta = new Vector2(MenuButtonWidth, 3f * MenuButtonHeight + 2f * 18f);
         MarsMenuUi.AddVertical(buttons.gameObject, 18f, 0, TextAnchor.UpperCenter);
 
-        playButton = AddMenuButton(buttons, "PLAY", Play);
-        AddMenuButton(buttons, "SETTINGS", () => ShowPage(Page.Settings));
-        AddMenuButton(buttons, "CREDITS", () => ShowPage(Page.Credits));
+        primaryButton = AddMenuButton(buttons, primaryLabel, onPrimary);
+        AddMenuButton(buttons, "SETTINGS", onSettings);
+        AddMenuButton(buttons, "CREDITS", onCredits);
 
         // Versi di pojok kanan bawah
         Text version = MarsMenuUi.CreateText("Version", root, "v" + Application.version, 22, FontStyle.Normal, MarsUITheme.TextMuted, TextAnchor.LowerRight);
@@ -217,14 +237,14 @@ public class MainMenuUI : MonoBehaviour
         return root.gameObject;
     }
 
-    private static Button AddMenuButton(Transform parent, string label, UnityEngine.Events.UnityAction onClick)
+    private static Button AddMenuButton(Transform parent, string label, UnityAction onClick)
     {
         Button button = MarsMenuUi.CreateButton(label + "Button", parent, label, 40, onClick);
         MarsMenuUi.SetSize(button.gameObject, MenuButtonWidth, MenuButtonHeight);
         return button;
     }
 
-    private GameObject BuildCreditsPage(RectTransform parent)
+    internal static GameObject BuildCreditsPage(RectTransform parent, UnityAction onBack)
     {
         RectTransform root = MarsMenuUi.CreateRect("CreditsPage", parent);
         MarsMenuUi.Stretch(root);
@@ -269,7 +289,7 @@ public class MainMenuUI : MonoBehaviour
         RectTransform backRow = MarsMenuUi.CreateRect("BackRow", panel.transform);
         MarsMenuUi.AddHorizontal(backRow.gameObject, 0f, TextAnchor.MiddleCenter);
         MarsMenuUi.SetSize(backRow.gameObject, -1f, 64f);
-        Button back = MarsMenuUi.CreateButton("BackButton", backRow, "BACK", 28, GoBack);
+        Button back = MarsMenuUi.CreateButton("BackButton", backRow, "BACK", 28, onBack);
         MarsMenuUi.SetSize(back.gameObject, 300f, -1f);
 
         return root.gameObject;

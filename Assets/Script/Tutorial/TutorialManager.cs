@@ -68,7 +68,7 @@ public class TutorialManager : MonoBehaviour
 
     [Header("Cerita tutorial (USULAN)")]
     [Tooltip("Centang: teks dan urutan langkah cerita bawaan kode dipakai saat Play, menggantikan daftar Steps di bawah " +
-             "(berguna karena scene lama masih menyimpan teks PLACEHOLDER). Hilangkan centang untuk memakai daftar Steps Inspector.")]
+             "(daftar Steps di scene hanya cadangan). Hilangkan centang untuk memakai daftar Steps Inspector.")]
     [SerializeField] private bool useBuiltInStory = true;
     [Tooltip("Adegan lapar: kenyang diturunkan ke proporsi ini (0,32 = 32 persen) sekali saat langkah Hungry. " +
              "Hanya menurunkan. Di atas batas peringatan HungerSystem (30 persen) agar pengingat lapar standar tidak menimpa cerita.")]
@@ -198,7 +198,7 @@ public class TutorialManager : MonoBehaviour
 
     private void Update()
     {
-        if (!IsActive) return;
+        if (!IsActive || PauseMenuUI.IsOpen) return;
 
         if (HasCompletedBefore && Input.GetKeyDown(skipKey))
         {
@@ -250,7 +250,7 @@ public class TutorialManager : MonoBehaviour
 
         if (HasCompletedBefore && TARSSystem.Instance != null)
         {
-            string hint = "[PLACEHOLDER] TARS: Tutorial ini pernah Anda selesaikan. Tekan " + skipKey + " untuk melewatinya.";
+            string hint = "Anda sudah mengenal habitat ini. Tekan " + skipKey + " bila ingin melewati orientasi.";
             TARSSystem.Instance.Announce("tutorial.skiphint", TARSSystem.Priority.Info, hint);
         }
 
@@ -377,12 +377,15 @@ public class TutorialManager : MonoBehaviour
             new TutorialDialogueInfo(currentIndex + 1, steps.Length, step.Title)); // kartu panduan, bukan dialog biasa
     }
 
-    // {ICE} diganti target es tutorial agar teks tidak basi bila iceToCollect diubah.
+    // {ICE} diganti target es tutorial dan {DAYS} diganti jumlah hari agar teks tidak basi bila pengaturan diubah.
     private string[] ExpandTokens(string[] lines)
     {
         string[] result = new string[lines.Length];
+        string days = (time != null ? time.TotalDays : 7).ToString();
         for (int i = 0; i < lines.Length; i++)
-            result[i] = lines[i] != null ? lines[i].Replace("{ICE}", IceTarget.ToString()) : string.Empty;
+            result[i] = lines[i] != null
+                ? lines[i].Replace("{ICE}", IceTarget.ToString()).Replace("{DAYS}", days)
+                : string.Empty;
         return result;
     }
 
@@ -656,50 +659,47 @@ public class TutorialManager : MonoBehaviour
         return new[]
         {
             new TutorialStepData(TutorialStepId.Intro, "Mengenal habitat",
-                "Selamat bangun. Habitat selamat dari insiden itu, tetapi tim penjemput baru tiba dalam tujuh hari. Tugas kita: bertahan sampai saat itu.",
-                "Hidup Anda bergantung pada empat hal di HUD: Food, Water, Oxygen, dan Energy. Keempatnya saling berkaitan. Hari ini saya tunjukkan caranya.",
-                "Sekarang: ajak saya bicara (E) untuk laporan, lalu buka Storage untuk melihat persediaan kita."),
+                "Selamat bangun. Habitat ini selamat dari insiden, tetapi tim penjemput baru tiba {DAYS} hari lagi. Kita harus bertahan.",
+                "Perhatikan makanan, air, oksigen, dan listrik. Semuanya saling bergantung.",
+                "Sekarang: ajak saya bicara (E), lalu buka Storage."),
             new TutorialStepData(TutorialStepId.Suit, "Astronaut Suit",
-                "Semua mesin kita butuh Water, dan satu-satunya sumbernya adalah es di permukaan Mars. Di luar tidak ada udara, jadi Anda wajib memakai Astronaut Suit.",
-                "Tabung suit diisi dari Oxygen habitat, dan isinya berkurang selama suit dikenakan.",
+                "Persediaan air kita terbatas. Di permukaan Mars ada es, tetapi tidak ada udara untuk bernapas.",
+                "Jangan pernah keluar tanpa Astronaut Suit.",
                 "Sekarang: kenakan suit di Suit Station."),
-            new TutorialStepData(TutorialStepId.CollectIce, "Kumpulkan Ice",
-                "Keluar lewat gerbang. Di Ice Deposit, tekan E dan tunggu beberapa detik untuk mengambil es. Tas es punya batas kapasitas.",
-                "Awasi Oxygen suit di HUD. Saya akan mengingatkan saat menipis, tetapi Andalah yang memutuskan kapan kembali.",
-                "Sekarang: kumpulkan {ICE} es di Ice Deposit."),
-            new TutorialStepData(TutorialStepId.PurifyWater, "Olah Ice menjadi Water",
-                "Es belum bisa dipakai. Water Purifier mengubahnya menjadi Water, tetapi mesin itu membutuhkan Energy dari Solar Panel.",
-                "Water adalah satu stok bersama. Nanti Water dipakai untuk menyiram tanaman DAN membuat oksigen.",
-                "Sekarang: bawa es ke Water Purifier, pilih es di tas (tombol 2), lalu tekan E."),
+            new TutorialStepData(TutorialStepId.CollectIce, "Mencari es",
+                "Keluarlah lewat gerbang dan cari endapan es.",
+                "Awasi oksigen suit Anda. Saya akan mengingatkan, tetapi Anda yang memutuskan kapan pulang.",
+                "Sekarang: kumpulkan es di Ice Deposit (E)."),
+            new TutorialStepData(TutorialStepId.PurifyWater, "Es menjadi air",
+                "Bagus. Water Purifier bisa mencairkan es ini menjadi air bersih, selama habitat punya listrik.",
+                "Sekarang: pilih es di tas (tombol 2), lalu tekan E di Water Purifier."),
             new TutorialStepData(TutorialStepId.RemoveSuit, "Lepas suit",
-                "Anda sudah di dalam habitat, tetapi Oxygen suit tetap berkurang selama suit dikenakan. Jangan dibuang percuma.",
-                "Sekarang: lepas suit di Suit Station. Tabungnya bisa diisi lagi dari Oxygen habitat saat Anda akan keluar."),
+                "Anda sudah aman di dalam. Tidak perlu membuang oksigen suit.",
+                "Sekarang: lepas suit di Suit Station."),
             new TutorialStepData(TutorialStepId.Hungry, "Rasa lapar",
-                "Tunggu. Sensor menunjukkan Anda belum makan sejak insiden. Lihat bar Kenyang di HUD: sudah turun.",
-                "Kenyang berkurang pelan seiring waktu. Jika sampai nol, HP Anda terus berkurang sampai Anda tidak bertahan.",
-                "Makanan kita hanya satu: kentang. Kentang tidak muncul sendiri. Harus ditanam, disiram dengan Water yang baru Anda buat, lalu dipanen."),
-            new TutorialStepData(TutorialStepId.Farming, "Tanam dan siram",
-                "Ambil bibit kentang dari Storage. Pilih bibit di tas (tombol 3), lalu tekan E di Farming Plot yang kosong untuk menanam.",
-                "Setelah ditanam, siram sekali dengan E. Siraman memakai Water dari stok bersama, itulah mengapa air harus dibagi.",
+                "Tunggu. Anda belum makan sejak insiden itu. Tubuh Anda mulai melemah.",
+                "Satu-satunya bekal yang bisa kita tumbuhkan di sini adalah kentang. Air yang baru Anda buat akan menghidupinya."),
+            new TutorialStepData(TutorialStepId.Farming, "Kebun pertama",
+                "Ambil bibit dari Storage, pilih bibit di tas (tombol 3), lalu tanam di petak kosong dengan E.",
+                "Setelah ditanam, siram tanahnya dengan E.",
                 "Sekarang: tanam bibit di Farming Plot, lalu siram."),
-            new TutorialStepData(TutorialStepId.OxygenGenerator, "Oxygen Generator",
-                "Sambil menunggu tanaman tumbuh, kenali satu mesin lagi: Oxygen Generator. Mesin ini memakai Water dan Energy untuk membuat Oxygen habitat.",
-                "Perhatikan lingkarannya: oksigen mengisi suit, suit membawa Anda mengambil es, es menjadi Water, dan Water kembali menjadi oksigen atau menyiram kebun. Water selalu harus dibagi.",
-                "Sekarang: dekati Oxygen Generator. Mesin menyala otomatis selama Water dan Energy cukup."),
+            new TutorialStepData(TutorialStepId.OxygenGenerator, "Udara habitat",
+                "Sambil menunggu, kenali Oxygen Generator. Mesin ini menjaga udara habitat dengan air dan listrik.",
+                "Air yang sama juga menghidupi kebun, jadi gunakan dengan bijak.",
+                "Sekarang: dekati Oxygen Generator."),
             new TutorialStepData(TutorialStepId.Harvest, "Panen",
-                "Kembali ke kebun. Hitung mundur panen tampil di atas petak; saat matang, kentang siap diambil.",
-                "Panen memberi beberapa kentang dan bibit baru, jadi kebun bisa ditanam lagi. Itulah cara kita punya makanan sampai hari ketujuh.",
-                "Sekarang: tunggu tanaman matang, lalu tekan E di petak untuk panen."),
+                "Mari kembali ke kebun. Kentang yang matang sudah bisa dipanen.",
+                "Sekarang: tunggu tanaman matang, lalu tekan E untuk memanen."),
             new TutorialStepData(TutorialStepId.Eat, "Makan",
-                "Kentang sudah ada di tas Anda. Setiap kentang mengisi bar Kenyang. Selama Kenyang tinggi, HP Anda pulih; bila kosong, HP berkurang.",
+                "Hasil panen pertama Anda. Silakan dinikmati.",
                 "Sekarang: pilih kentang di tas (tombol 1), lalu tekan E untuk makan."),
-            new TutorialStepData(TutorialStepId.Recap, "Ringkasan",
-                "Anda baru saja menutup satu lingkaran bertahan hidup: Solar Panel menghasilkan Energy, Energy menjalankan Water Purifier, Water menghidupi kebun dan Oxygen Generator.",
-                "Bila satu mata rantai macet, yang lain ikut goyah. Mulai besok saya hanya memantau dan mengingatkan. Anda sendiri yang menentukan mana yang paling mendesak.",
-                "Sisa waktu hari ini bebas. Saya akan memberi tahu saat waktunya beristirahat."),
-            new TutorialStepData(TutorialStepId.Sleep, "Kembali dan tidur",
-                "Waktu hari ini habis. Besok Anda tidak lagi dituntun: periksa Food, Water, Oxygen, dan Energy, lalu putuskan sendiri.",
-                "Sekarang: kembali ke Control Room dan tidur di tempat tidur untuk mengakhiri hari.")
+            new TutorialStepData(TutorialStepId.Recap, "Merawat kehidupan",
+                "Anda baru saja menjaga satu siklus kehidupan: listrik, air, udara, dan makanan.",
+                "Mulai besok, Anda yang menentukan apa yang paling mendesak. Saya akan tetap mengawasi.",
+                "Sisa hari ini milik Anda."),
+            new TutorialStepData(TutorialStepId.Sleep, "Waktunya beristirahat",
+                "Hari pertama selesai. Anda melakukannya dengan baik.",
+                "Sekarang: kembali ke Control Room dan tidur.")
         };
     }
 }

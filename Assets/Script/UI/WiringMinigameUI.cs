@@ -216,7 +216,7 @@ public class WiringMinigameUI : MonoBehaviour
         else
         {
             AudioManager.Play(SfxId.Wiring_Connect);
-            statusText.text = "Tersambung (" + connectedCount + "/" + wireCount + ").";
+            statusText.text = "Tersambung!";
         }
     }
 

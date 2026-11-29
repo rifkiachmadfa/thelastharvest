@@ -511,21 +511,12 @@ public static class DailyDifficulty
         GameConfig.DifficultySettings s = Settings;
         if (s == null || !s.announceByTars) return null;
 
-        var parts = new List<string>();
-        AddPart(parts, "rasa lapar", s.hungerIncreasePerDay, day);
-        AddPart(parts, "oksigen habitat", s.habitatOxygenIncreasePerDay, day);
-        AddPart(parts, "oksigen suit", s.suitOxygenIncreasePerDay, day);
-        AddPart(parts, "pemakaian Water", s.waterUseIncreasePerDay, day);
-        AddPart(parts, "pemakaian Energy", s.energyUseIncreasePerDay, day);
+        float increase = Mathf.Max(0f, s.hungerIncreasePerDay) + Mathf.Max(0f, s.habitatOxygenIncreasePerDay) +
+                         Mathf.Max(0f, s.suitOxygenIncreasePerDay) + Mathf.Max(0f, s.waterUseIncreasePerDay) +
+                         Mathf.Max(0f, s.energyUseIncreasePerDay);
 
-        return parts.Count == 0 ? null
-            : "Konsumsi meningkat dibanding hari pertama: " + string.Join(", ", parts) + ".";
-    }
-
-    private static void AddPart(List<string> parts, string label, float increasePerDay, int day)
-    {
-        int percent = Mathf.RoundToInt((Multiplier(increasePerDay, day) - 1f) * 100f);
-        if (percent > 0) parts.Add(label + " +" + percent + " persen");
+        return Multiplier(increase, day) <= 1f ? null
+            : "Sistem habitat mulai aus. Hari ini persediaan akan lebih cepat terpakai.";
     }
 
     private static GameConfig.DifficultySettings Settings

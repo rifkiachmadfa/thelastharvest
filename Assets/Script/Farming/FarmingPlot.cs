@@ -252,7 +252,7 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
                 }
                 else
                 {
-                    text = "Belum disiram (" + clock + ")";
+                    text = "Belum disiram";
                     color = waitingColor;
                 }
             }
@@ -322,16 +322,14 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
 
         if (IsWatered)
         {
-            ShowMessage("Tanaman sudah disiram dan sedang tumbuh (" + Mathf.RoundToInt(GrowthProgress * 100f) +
-                " persen, tahap " + (Stage + 1) + " dari " + stageCount + "). Cukup disiram sekali; tunggu sampai matang.");
+            ShowMessage("Tanaman sedang tumbuh (" + Mathf.RoundToInt(GrowthProgress * 100f) + "%).");
             return;
         }
 
         if (!resources.TryConsume(ResourceType.Water, WaterPerWatering))
         {
             AudioManager.PlayAt(SfxId.Farm_Denied, transform.position);
-            ShowMessage("Water tidak cukup untuk menyiram (butuh " + WaterPerWatering.ToString("0.#") +
-                ", tersedia " + Mathf.FloorToInt(resources.Get(ResourceType.Water)) + ").");
+            ShowMessage("Persediaan air tidak cukup untuk menyiram.");
             return;
         }
 
@@ -341,25 +339,7 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
         rolledSeeds = Random.Range(seedMin, seedMax + 1);
         RefreshVisual();
         AudioManager.PlayAt(SfxId.Farm_Water, transform.position);
-        FloatingPopupManager.ShowAmount(PopupAnchor, PopupIcon.Water, "Water", -WaterPerWatering);
-        ShowMessage("Tanaman disiram memakai " + WaterPerWatering.ToString("0.#") +
-            " Water. Ia mulai tumbuh dan akan matang dalam sekitar " + DescribeGrowDuration() + ".");
-    }
-
-    // "1 sampai 2 menit" bila kedua batas kelipatan 60 detik, selain itu dalam detik.
-    private string DescribeGrowDuration()
-    {
-        int min = Mathf.RoundToInt(growSecondsMin);
-        int max = Mathf.RoundToInt(growSecondsMax);
-        bool wholeMinutes = min >= 60 && min % 60 == 0 && max % 60 == 0;
-        if (wholeMinutes)
-        {
-            min /= 60;
-            max /= 60;
-        }
-
-        string unit = wholeMinutes ? " menit" : " detik";
-        return min == max ? min + unit : min + " sampai " + max + unit;
+        ShowMessage("Tanaman sudah disiram. Kentang mulai tumbuh.");
     }
 
     private void Harvest()
@@ -375,8 +355,7 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
         if (space < rolledPotatoes)
         {
             AudioManager.PlayAt(SfxId.Farm_Denied, transform.position);
-            ShowMessage("Tas tidak muat " + rolledPotatoes + " kentang (ruang " + space +
-                "). Simpan kentang di storage dulu, lalu panen lagi.");
+            ShowMessage("Tas sudah terlalu penuh. Simpan sebagian kentang di storage, lalu panen lagi.");
             return;
         }
 
@@ -395,10 +374,9 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
         FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Potato, "Kentang", potatoes);
         FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Seed, "Bibit", seedsInBag + seedsStored);
 
-        string message = "Kentang dipanen: " + potatoes + " kentang masuk ke tas.";
-        if (seedsInBag > 0) message += " Bibit +" + seedsInBag + " masuk ke tas.";
-        if (seedsStored > 0) message += " Bibit +" + seedsStored + " masuk ke storage (tas penuh).";
-        ShowMessage(message + " Petak kosong lagi dan siap ditanami.");
+        string message = "Panen berhasil! Kentang segar masuk ke tas.";
+        if (seedsStored > 0) message += " Tas bibit penuh, sisanya disimpan di storage.";
+        ShowMessage(message);
     }
 
     private void RefreshVisual()

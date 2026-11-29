@@ -76,8 +76,7 @@ public class SuitStation : MonoBehaviour, IInteractable
             }
 
             float refilled = suit.RefillFromHabitat();
-            ShowMessage("Suit dilepas. Oksigen suit tidak berkurang selama suit dilepas. " +
-                BuildRefillText(resources, refilled, "diisi otomatis"));
+            ShowMessage("Suit dilepas. " + BuildRefillText(resources, refilled));
             return;
         }
 
@@ -85,29 +84,24 @@ public class SuitStation : MonoBehaviour, IInteractable
         suit.Equip();
         float added = suit.RefillFromHabitat();
 
-        string message = "Suit dikenakan. Oksigen suit berkurang selama suit dikenakan, termasuk di dalam habitat. " +
-            BuildRefillText(resources, added, "terisi otomatis");
+        string message = "Suit dikenakan. " + BuildRefillText(resources, added);
 
         if (!suit.CanExit)
-            message += " Belum cukup untuk keluar (minimum " + Mathf.CeilToInt(suit.MinimumOxygenToExit) + ").";
+            message += " Oksigennya belum cukup untuk keluar.";
 
         ShowMessage(message);
     }
 
-    private static string BuildRefillText(ResourceManager resources, float added, string addedVerb)
+    private static string BuildRefillText(ResourceManager resources, float added)
     {
         float current = resources.Get(ResourceType.SuitOxygen);
         float max = resources.GetMax(ResourceType.SuitOxygen);
 
-        string text;
-        if (added > 0f)
-            text = "Tabung oksigen suit " + addedVerb + " " + Mathf.RoundToInt(added) + " unit.";
-        else if (current >= max - 0.001f)
-            text = "Tabung oksigen suit sudah penuh.";
-        else
-            text = "Oksigen habitat tidak cukup untuk mengisi suit.";
+        string text = "Oksigen suit: " + StockText.Format(current, max) + ".";
+        if (added <= 0f && current < max - 0.001f)
+            text = "Oksigen habitat tidak cukup untuk mengisi suit. " + text;
 
-        return text + " Oksigen suit: " + Mathf.RoundToInt(current) + " / " + Mathf.RoundToInt(max) + ".";
+        return text;
     }
 
     private void ShowMessage(string message)

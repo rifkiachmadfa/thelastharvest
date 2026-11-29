@@ -41,7 +41,7 @@ public class IceDeposit : MonoBehaviour, IInteractable
         get
         {
             if (!isGathering) return "Kumpulkan es";
-            return "Mengumpulkan es... " + Mathf.CeilToInt(Mathf.Max(0f, gatherSeconds - gatherTimer)) + " dtk";
+            return "Mengumpulkan es...";
         }
     }
 
@@ -116,8 +116,7 @@ public class IceDeposit : MonoBehaviour, IInteractable
 
         if (inventory.BagSpace(ItemType.Ice) < icePerGather)
         {
-            ShowMessage("Tas penuh (Es " + inventory.GetBag(ItemType.Ice) + " / " + inventory.GetBagMax(ItemType.Ice) +
-                "). Simpan es di storage dulu atau masukkan ke Water Purifier.");
+            ShowMessage("Tas es sudah penuh. Simpan di storage atau olah di Water Purifier.");
             return;
         }
 

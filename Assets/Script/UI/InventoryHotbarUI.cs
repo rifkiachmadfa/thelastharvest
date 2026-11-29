@@ -69,14 +69,13 @@ public class InventoryHotbarUI : MonoBehaviour
                 slotImages[i].color = tint;
                 slotIcons[i].color = tint;
                 slotTexts[i].color = selected ? MarsUITheme.Accent : MarsUITheme.TextMuted;
-                slotTexts[i].text = inventory.GetBag(item) + "/" + inventory.GetBagMax(item);
+                slotTexts[i].text = inventory.GetBag(item).ToString();
                 continue;
             }
 
             slotImages[i].color = selected ? SelectedColor : NormalColor;
             slotTexts[i].color = selected ? MarsUITheme.TextOnAccent : MarsUITheme.TextPrimary;
-            slotTexts[i].text = (i + 1) + "  " + InventorySystem.NameOf(item) + "\n" +
-                inventory.GetBag(item) + " / " + inventory.GetBagMax(item);
+            slotTexts[i].text = (i + 1) + "  " + InventorySystem.NameOf(item) + "\n" + inventory.GetBag(item);
         }
     }
 

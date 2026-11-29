@@ -86,19 +86,17 @@ public class GameOverUI : MonoBehaviour
             case GameOverReason.Starvation:
                 reasonText.text = "KELAPARAN";
                 detailText.text = "Persediaan makanan tidak cukup. Tubuh Anda tidak sanggup bertahan lebih lama.";
-                hintText.text = "Saran: panen kentang lebih awal dan makan sebelum kenyang habis.";
+                hintText.text = "Rawat kebun Anda dan jangan menunda makan.";
                 break;
             case GameOverReason.SuitOxygen:
                 reasonText.text = "OKSIGEN SUIT HABIS";
                 detailText.text = "Tabung suit kosong di permukaan Mars dan Anda tidak sempat kembali ke habitat.";
-                float warn = GameConfig.Active != null ? GameConfig.Active.warnings.warnFraction : 0.3f;
-                hintText.text = "Saran: kembali ke habitat saat TARS memperingatkan sisa oksigen suit " +
-                    Mathf.RoundToInt(warn * 100f) + " persen.";
+                hintText.text = "Pulanglah segera saat TARS memperingatkan oksigen suit.";
                 break;
             default:
                 reasonText.text = "OKSIGEN HABITAT HABIS";
                 detailText.text = "Stok oksigen habitat terkuras sebelum Oxygen Generator sempat memulihkannya.";
-                hintText.text = "Saran: jaga Water dan Energy agar Oxygen Generator tetap bekerja.";
+                hintText.text = "Jaga Oxygen Generator tetap hidup.";
                 break;
         }
 

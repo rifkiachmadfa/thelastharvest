@@ -1,0 +1,87 @@
+diff --git a/Assets/Script/UI/MainMenuUI.cs b/Assets/Script/UI/MainMenuUI.cs
+index 71d3839e..37f21101 100644
+--- a/Assets/Script/UI/MainMenuUI.cs
++++ b/Assets/Script/UI/MainMenuUI.cs
+@@ -41,6 +41,9 @@ public class MainMenuUI : MonoBehaviour
+     internal static string TitleSub { get; private set; } = "";
+     internal static string Tagline { get; private set; } = "Beyond the Red Horizon";
+ 
++    /// <summary>True selama Main Menu ada di scene. Menu jeda dan ikon gear tidak boleh tampil saat ini true.</summary>
++    internal static bool IsShown { get; private set; }
++
+     private enum Page { Main, Settings, Credits }
+ 
+     private const float MenuButtonWidth = 440f;
+@@ -59,6 +62,7 @@ public class MainMenuUI : MonoBehaviour
+ 
+     private void Awake()
+     {
++        IsShown = true;
+         Time.timeScale = 1f; // jaga-jaga bila menu dibuka setelah Game Over
+         Cursor.visible = true;
+         Cursor.lockState = CursorLockMode.None;
+@@ -82,6 +86,7 @@ public class MainMenuUI : MonoBehaviour
+ 
+     private void OnDestroy()
+     {
++        IsShown = false;
+         if (blip != null) Destroy(blip);
+     }
+ 
+diff --git a/Assets/Script/UI/PauseMenuUI.cs b/Assets/Script/UI/PauseMenuUI.cs
+index b118ab4e..333c7389 100644
+--- a/Assets/Script/UI/PauseMenuUI.cs
++++ b/Assets/Script/UI/PauseMenuUI.cs
+@@ -4,13 +4,13 @@ using UnityEngine.SceneManagement;
+ using UnityEngine.UI;
+ 
+ /// <summary>
+-/// Menu jeda di scene game. Dibuka dengan Esc atau ikon gear di bawah panel resource. Tampilannya sama dengan Main Menu
++/// Menu jeda di scene game. Dibuka dengan Esc atau ikon gear di kiri atas panel resource. Tampilannya sama dengan Main Menu
+ /// (MainMenuUI), tetapi tombol PLAY diganti RESUME; SETTINGS dan CREDITS tetap ada. Esc di Settings/Credits kembali
+ /// ke menu, Esc di menu melanjutkan game.
+ /// Selama terbuka: Time.timeScale = 0, TimeManager.ExternalPause aktif, dan gerakan Player dikunci. Scene tidak
+ /// dimuat ulang, jadi stok dan keadaan dunia tidak berubah.
+ /// Menu tidak bisa dibuka saat panel storage/mesin terbuka (Esc menutup panelnya), saat minigame kabel, transisi
+-/// tidur, atau Game Over.
++/// tidur, atau Game Over, dan tidak pernah tampil selama Main Menu ada.
+ /// Dibuat otomatis di setiap scene yang memiliki TimeManager, jadi scene tidak perlu diedit.
+ /// </summary>
+ [DefaultExecutionOrder(-1000)] // membaca Esc sebelum panel lain menutup dirinya di frame yang sama
+@@ -18,7 +18,7 @@ public class PauseMenuUI : MonoBehaviour
+ {
+     private const int IconSortingOrder = 40;   // di atas HUD
+     private const int MenuSortingOrder = 900;  // di atas semua UI game, di bawah layar Game Over
+-    private const float IconSize = 72f;
++    private const float IconSize = 64f;
+ 
+     private enum Page { Main, Settings, Credits }
+ 
+@@ -116,6 +116,7 @@ public class PauseMenuUI : MonoBehaviour
+ 
+     private bool CanPause()
+     {
++        if (MainMenuUI.IsShown) return false;
+         if (StorageUI.IsOpen || MachinePanelUI.IsOpen) return false;
+         if (time != null && time.ExternalPause) return false; // tidur, minigame kabel, atau Game Over
+ 
+@@ -204,15 +205,17 @@ public class PauseMenuUI : MonoBehaviour
+         Button button = MarsMenuUi.CreateButton("PauseButton", canvas.transform, gear != null ? string.Empty : "MENU", 20, Open);
+         button.navigation = new Navigation { mode = Navigation.Mode.None };
+ 
+-        // Pojok kanan atas, tepat di bawah panel resource.
++        // Bagian atas, tepat di samping kiri panel resource (lebar panel 340 dengan margin 20), sejajar tepi atasnya.
+         icon = button.GetComponent<RectTransform>();
+         icon.anchorMin = Vector2.one;
+         icon.anchorMax = Vector2.one;
+         icon.pivot = Vector2.one;
+-        icon.anchoredPosition = new Vector2(-20f, -262f);
++        icon.anchoredPosition = new Vector2(-372f, -20f);
+         icon.sizeDelta = new Vector2(IconSize, IconSize);
+ 
+         if (gear != null) MarsUISkin.AddIcon(icon, "Icon", gear, Vector2.zero, 44f, MarsUITheme.TextPrimary);
++
++        icon.gameObject.SetActive(false); // baru ditampilkan Update bila menu jeda memang boleh dibuka
+     }
+ 
+     private void BuildMenu()

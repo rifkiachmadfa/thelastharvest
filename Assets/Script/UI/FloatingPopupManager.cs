@@ -112,6 +112,14 @@ public class FloatingPopupManager : MonoBehaviour
         manager.Spawn(worldPosition, icon, text, delta > 0f ? manager.gainColor : manager.lossColor);
     }
 
+    /// <summary>Menampilkan penambahan stok sebagai persen kapasitas, misalnya "Water +10%".</summary>
+    public static void ShowGainPercent(Vector3 worldPosition, PopupIcon icon, string label, float delta, float max)
+    {
+        if (delta < 0.05f || max <= 0f) return;
+
+        Show(worldPosition, icon, label + " +" + Mathf.Max(1, Mathf.RoundToInt(delta / max * 100f)) + "%");
+    }
+
     /// <summary>Menampilkan teks bebas (misalnya "Panel diperbaiki") dengan ikon dan warna pilihan.</summary>
     public static void Show(Vector3 worldPosition, PopupIcon icon, string text, Color color)
     {

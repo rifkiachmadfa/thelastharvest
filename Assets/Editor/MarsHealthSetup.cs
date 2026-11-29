@@ -114,7 +114,7 @@ public static class MarsHealthSetup
                     else if (child.name == "HungerBar") { child.name = "HpBar"; hpBar = child.GetComponent<HudBar>(); }
                 }
 
-                if (hpText != null) hpText.text = "HP: 0 / 0";
+                if (hpText != null) hpText.text = "HP: 0%";
                 MarsUISetup.SetRef(hud, "hpText", hpText);
                 if (hpBar != null) MarsUISetup.SetRef(hud, "hpBar", hpBar);
                 report.AppendLine("- Panel HP dibuat di bawah panel Kenyang (kiri atas).");

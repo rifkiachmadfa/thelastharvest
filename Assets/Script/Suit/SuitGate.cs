@@ -103,8 +103,7 @@ public class SuitGate : MonoBehaviour
     {
         string line = !suit.IsEquipped
             ? "Anda perlu mengenakan suit sebelum keluar. Suit tersedia di Suit Station."
-            : "Oksigen suit belum cukup untuk keluar (minimum " + Mathf.CeilToInt(suit.MinimumOxygenToExit) +
-              "). Isi ulang di Suit Station.";
+            : "Oksigen suit belum cukup untuk keluar. Isi ulang di Suit Station.";
 
         if (dialogueUI == null)
         {

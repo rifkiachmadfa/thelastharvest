@@ -78,17 +78,17 @@ public class TARSSystem : MonoBehaviour
     [Tooltip("Tampilkan pesan awal hari juga untuk hari yang sedang berjalan saat game mulai (Day 1).")]
     [SerializeField] private bool announceDayAtStart = true;
     [Tooltip("Pesan dari Bumi per hari (cerita, BUKAN quest). Elemen 0 = Day 1. Kosongkan elemen untuk tanpa pesan. " +
-             "Isi bawaan hanyalah PLACEHOLDER; tulis teks cerita Anda sendiri.")]
+             "Dapat diubah lewat Inspector.")]
     [TextArea(2, 4)]
     [SerializeField] private string[] earthMessages =
     {
-        "[PLACEHOLDER] Bumi: Sinyal Anda terdengar. Tim penjemput sedang dalam perjalanan.",
-        "[PLACEHOLDER] Bumi: Kami menerima laporan habitat Anda. Bertahanlah.",
-        "[PLACEHOLDER] Bumi: Penjemputan masih sesuai jadwal.",
-        "[PLACEHOLDER] Bumi: Pertengahan perjalanan. Jaga kondisi Anda.",
-        "[PLACEHOLDER] Bumi: Tim penjemput mendekati orbit Mars.",
-        "[PLACEHOLDER] Bumi: Tinggal sedikit lagi.",
-        "[PLACEHOLDER] Bumi: Tim penjemput tiba. Bertahanlah sampai akhir hari ini."
+        "Bumi: Sinyal Anda kami terima. Tim penjemput sudah berangkat. Bertahanlah sampai kami tiba.",
+        "Bumi: Laporan habitat Anda sudah masuk. Anda tidak sendirian.",
+        "Bumi: Penjemputan masih sesuai jadwal. Jaga kebun itu tetap hidup.",
+        "Bumi: Tim penjemput sudah menempuh separuh perjalanan.",
+        "Bumi: Tim penjemput mendekati orbit Mars.",
+        "Bumi: Persiapan pendaratan dimulai. Sedikit lagi Anda pulang.",
+        "Bumi: Hari penjemputan. Bertahanlah sampai hari ini berakhir."
     };
 
     private static readonly int ResourceCount = Enum.GetValues(typeof(ResourceType)).Length;
@@ -321,12 +321,12 @@ public class TARSSystem : MonoBehaviour
     private string BuildResourceLine(ResourceType type, int level)
     {
         string label = ResourceLabel(type);
-        string amount = Mathf.RoundToInt(resources.Get(type)) + " / " + Mathf.RoundToInt(resources.GetMax(type));
+        string amount = StockText.Format(resources.Get(type), resources.GetMax(type));
         string head;
         switch (level)
         {
-            case 1: head = label + " menipis: " + amount + "."; break;
-            case 2: head = "Peringatan. " + label + " sangat rendah: " + amount + "."; break;
+            case 1: head = label + " mulai menipis (" + amount + ")."; break;
+            case 2: head = "Peringatan. " + label + " sangat rendah (" + amount + ")."; break;
             default: head = label + " habis."; break;
         }
 
@@ -337,10 +337,10 @@ public class TARSSystem : MonoBehaviour
     {
         switch (type)
         {
-            case ResourceType.Water: return "Stok Water";
-            case ResourceType.HabitatOxygen: return "Oxygen habitat";
-            case ResourceType.Energy: return "Energy";
-            case ResourceType.Food: return "Stok Food di storage";
+            case ResourceType.Water: return "Persediaan air";
+            case ResourceType.HabitatOxygen: return "Oksigen habitat";
+            case ResourceType.Energy: return "Daya listrik";
+            case ResourceType.Food: return "Persediaan makanan";
             default: return type.ToString();
         }
     }
@@ -349,10 +349,10 @@ public class TARSSystem : MonoBehaviour
     {
         switch (type)
         {
-            case ResourceType.Water: return "Water dipakai untuk farming dan Oxygen Generator, dan dihasilkan Water Purifier dari Es.";
-            case ResourceType.HabitatOxygen: return "Oxygen habitat diisi Oxygen Generator dari Water dan Energy.";
-            case ResourceType.Energy: return "Energy dihasilkan Solar Panel; panel rusak menghasilkan lebih sedikit.";
-            case ResourceType.Food: return "Kentang dipanen dari Farming Plot dan disimpan di storage.";
+            case ResourceType.Water: return "Anda mungkin perlu mengumpulkan es.";
+            case ResourceType.HabitatOxygen: return "Sebaiknya periksa Oxygen Generator.";
+            case ResourceType.Energy: return "Coba periksa Solar Panel di luar.";
+            case ResourceType.Food: return "Jangan lupakan kebun kentang kita.";
             default: return string.Empty;
         }
     }
@@ -402,7 +402,7 @@ public class TARSSystem : MonoBehaviour
     private string BuildSuitOxygenLine(int level)
     {
         float max = resources.GetMax(ResourceType.SuitOxygen);
-        int percent = max > 0f ? Mathf.RoundToInt(resources.Get(ResourceType.SuitOxygen) / max * 100f) : 0;
+        string percent = StockText.Format(resources.Get(ResourceType.SuitOxygen), max);
         bool outdoors = suit != null && suit.IsOutdoors;
 
         if (level >= 3)
@@ -410,9 +410,9 @@ public class TARSSystem : MonoBehaviour
 
         string head = level == 2 ? "Peringatan. Oksigen suit kritis: " : "Oksigen suit menipis: ";
         string tail = outdoors
-            ? " Kembali ke habitat sebelum oksigen suit habis."
-            : " Lepas suit di Suit Station bila Anda tidak akan keluar.";
-        return head + percent + " persen." + tail;
+            ? " Segera kembali ke habitat."
+            : " Lepas suit bila Anda tidak akan keluar.";
+        return head + percent + "." + tail;
     }
 
     // Dipindahkan dari SuitReminder (11.3.1): suit dikenakan di dalam habitat terlalu lama.
@@ -439,10 +439,8 @@ public class TARSSystem : MonoBehaviour
         Announce("suit:indoor", Priority.Info,
             () => new[]
             {
-                "Anda masih mengenakan suit di dalam habitat. Oksigen suit terus berkurang. " +
-                "Lepas suit di Suit Station jika Anda tidak akan keluar. Oksigen suit: " +
-                Mathf.RoundToInt(resources.Get(ResourceType.SuitOxygen)) + " / " +
-                Mathf.RoundToInt(resources.GetMax(ResourceType.SuitOxygen)) + "."
+                "Anda masih mengenakan suit di dalam habitat. Lepas dulu bila tidak akan keluar. Oksigen suit: " +
+                StockText.Format(resources.Get(ResourceType.SuitOxygen), resources.GetMax(ResourceType.SuitOxygen)) + "."
             },
             () => suit != null && suit.IsEquipped && !suit.IsOutdoors);
     }
@@ -457,8 +455,7 @@ public class TARSSystem : MonoBehaviour
         Announce("panel:solar", Priority.Warning,
             () => new[]
             {
-                "Solar Panel mengalami gangguan. Produksi energi berhenti sampai diperbaiki. " +
-                "Solar Panel dapat diperbaiki di Repair Point outdoor."
+                "Solar Panel mengalami gangguan. Pasokan listrik terhenti sampai panel diperbaiki."
             },
             () => SolarPanel.ArrayDamaged);
     }
@@ -475,7 +472,7 @@ public class TARSSystem : MonoBehaviour
     {
         Announce("day:start:" + day, Priority.Info, () =>
         {
-            string head = "Hari " + day + " dari " + (time != null ? time.TotalDays : 7) + " dimulai.";
+            string head = "Selamat pagi. Hari ke-" + day + " dimulai.";
             var lines = new List<string> { head };
 
             string difficulty = DailyDifficulty.Describe(day);
@@ -489,8 +486,11 @@ public class TARSSystem : MonoBehaviour
 
     private string GetEarthMessage(int day)
     {
-        if (earthMessages == null || day < 1 || day > earthMessages.Length) return null;
-        return earthMessages[day - 1];
+        if (earthMessages == null || day < 1 || earthMessages.Length == 0) return null;
+
+        // Hari terakhir selalu memakai pesan penjemputan (elemen terakhir), berapa pun jumlah harinya.
+        if (time != null && day >= time.TotalDays) return earthMessages[earthMessages.Length - 1];
+        return day <= earthMessages.Length ? earthMessages[day - 1] : null;
     }
 
     private void CheckEndOfDay()
@@ -502,11 +502,10 @@ public class TARSSystem : MonoBehaviour
         Announce("day:end", Priority.Warning, () =>
         {
             bool outdoors = suit != null && suit.IsOutdoors;
-            string outdoorNote = outdoors ? " Anda masih di luar habitat; sebaiknya kembali ke dalam." : "";
+            string outdoorNote = outdoors ? " Anda masih di luar habitat." : "";
             return new[]
             {
-                "Waktu hari ini hampir habis (sisa sekitar " + Mathf.CeilToInt(time.RemainingSeconds) +
-                " detik). Hari berakhir saat Anda tidur di tempat tidur Control Room." + outdoorNote
+                "Hari hampir berakhir. Sebaiknya kembali ke Control Room dan beristirahat." + outdoorNote
             };
         });
     }
@@ -514,7 +513,7 @@ public class TARSSystem : MonoBehaviour
     private void HandleDayTimeEnded()
     {
         Announce("day:over", Priority.Critical,
-            "Waktu hari ini habis. Kembali ke Control Room dan gunakan tempat tidur untuk mengakhiri hari.");
+            "Hari sudah berakhir. Kembalilah ke Control Room dan beristirahat.");
     }
 
     // ---------- Antrean ----------
@@ -588,13 +587,10 @@ public class TARSSystem : MonoBehaviour
         }
         else
         {
-            float energyPerSecond = 0f;
-            foreach (SolarPanel panel in panels) energyPerSecond += panel.CurrentEnergyPerSecond;
-
             if (SolarPanel.ArrayDamaged)
-                sb.Append("Solar Panel: RUSAK, produksi Energy berhenti. Diperbaiki di Repair Point outdoor. ");
+                sb.Append("Solar Panel: rusak, pasokan listrik terhenti. ");
             else
-                sb.Append("Solar Panel: normal. Produksi Energy sekitar " + energyPerSecond.ToString("0.0") + " per detik. ");
+                sb.Append("Solar Panel: normal. ");
         }
 
         foreach (WaterPurifier purifier in FindObjectsByType<WaterPurifier>(FindObjectsSortMode.None))
@@ -612,16 +608,15 @@ public class TARSSystem : MonoBehaviour
         if (suit != null && resources != null)
         {
             sb.Append(suit.IsEquipped ? "Suit dikenakan" : "Suit belum dikenakan");
-            sb.Append(", oksigen suit " + Mathf.RoundToInt(resources.Get(ResourceType.SuitOxygen)) + " / " +
-                      Mathf.RoundToInt(resources.GetMax(ResourceType.SuitOxygen)) + ". ");
+            sb.Append(", oksigen suit " + Fmt(ResourceType.SuitOxygen) + ". ");
         }
 
         HungerSystem hunger = HungerSystem.Instance;
         if (hunger != null)
         {
-            sb.Append("Rasa kenyang " + Mathf.RoundToInt(hunger.Fraction * 100f) + " persen");
+            sb.Append("Rasa kenyang " + StockText.Format(hunger.Satiety, hunger.MaxSatiety));
             if (hunger.IsStarving)
-                sb.Append(" (kelaparan, sisa waktu untuk makan sekitar " + Mathf.CeilToInt(hunger.StarvationSecondsLeft) + " detik)");
+                sb.Append(" (kelaparan, segera makan)");
             else if (hunger.Fraction <= hunger.WarnFraction)
                 sb.Append(" (mulai lapar)");
             sb.Append(". ");
@@ -636,7 +631,7 @@ public class TARSSystem : MonoBehaviour
 
         if (resources != null)
         {
-            sb.Append("Stok. Food " + Fmt(ResourceType.Food) + ", Water " + Fmt(ResourceType.Water) +
+            sb.Append("Persediaan. Food " + Fmt(ResourceType.Food) + ", Water " + Fmt(ResourceType.Water) +
                       ", Oxygen habitat " + Fmt(ResourceType.HabitatOxygen) + ", Energy " + Fmt(ResourceType.Energy) + ". ");
         }
 
@@ -652,6 +647,6 @@ public class TARSSystem : MonoBehaviour
 
     private string Fmt(ResourceType type)
     {
-        return Mathf.RoundToInt(resources.Get(type)) + "/" + Mathf.RoundToInt(resources.GetMax(type));
+        return StockText.Format(resources.Get(type), resources.GetMax(type));
     }
 }

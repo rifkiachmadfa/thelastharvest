@@ -37,8 +37,6 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
     [Tooltip("Objek yang dinyalakan selama mesin benar-benar menghasilkan oksigen.")]
     [SerializeField] private GameObject activeIndicator;
     [SerializeField, Min(0f)] private float reinteractCooldown = 0.3f;
-    [Tooltip("Jika dicentang, popup \"Water -N\" dan \"Energy -N\" juga tampil tiap siklus (bawaan mati agar layar tidak ramai).")]
-    [SerializeField] private bool showCostPopups;
 
     private float cycleTimer;
     private float nextInteractTime;
@@ -151,13 +149,8 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
         resources.TryConsume(ResourceType.Energy, EnergyCostPerCycle * fraction);
         float produced = resources.Add(ResourceType.HabitatOxygen, oxygenPerCycle);
 
-        Vector3 popupAnchor = FloatingPopupManager.AnchorAbove(this);
-        if (showCostPopups)
-        {
-            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Water, "Water", -WaterCostPerCycle * fraction);
-            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Energy, "Energy", -EnergyCostPerCycle * fraction);
-        }
-        FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Oxygen, "Oxygen", produced);
+        FloatingPopupManager.ShowGainPercent(FloatingPopupManager.AnchorAbove(this), PopupIcon.Oxygen, "Oxygen",
+            produced, resources.GetMax(ResourceType.HabitatOxygen));
     }
 
     public bool CanInteract(GameObject interactor)
@@ -173,14 +166,10 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
         if (allowManualToggle) IsOn = !IsOn;
 
         string message = allowManualToggle
-            ? (IsOn ? "Oxygen Generator dinyalakan. " : "Oxygen Generator dimatikan. Water dan Energy tidak dipakai mesin ini. ")
+            ? (IsOn ? "Oxygen Generator dinyalakan. " : "Oxygen Generator dimatikan. ")
             : "";
 
-        message += "Status: " + StatusText + ". Mesin mulai bekerja bila oksigen habitat di bawah " +
-            Mathf.RoundToInt(restartBelowFraction * 100f) + " persen, lalu mengisi sampai penuh. Setiap " +
-            Mathf.CeilToInt(cycleSeconds) + " detik mesin memakai " + WaterCostPerCycle.ToString("0.#") +
-            " Water dan " + EnergyCostPerCycle.ToString("0.#") + " Energy untuk menghasilkan " +
-            Mathf.CeilToInt(oxygenPerCycle) + " Oxygen habitat.";
+        message += "Status mesin: " + StatusText + ".";
 
         ShowMessage(message);
     }
@@ -188,9 +177,9 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
     // Mengembalikan alasan mesin tidak bisa bekerja, atau null bila semua syarat terpenuhi.
     private string GetBlocker(ResourceManager resources)
     {
-        if (resources == null) return "ResourceManager tidak ada";
-        if (!resources.Has(ResourceType.Water, WaterCostPerCycle)) return "berhenti, Water tidak cukup";
-        if (!resources.Has(ResourceType.Energy, EnergyCostPerCycle)) return "berhenti, Energy tidak cukup";
+        if (resources == null) return "berhenti, mesin tidak merespons";
+        if (!resources.Has(ResourceType.Water, WaterCostPerCycle)) return "berhenti, kekurangan air";
+        if (!resources.Has(ResourceType.Energy, EnergyCostPerCycle)) return "berhenti, kekurangan listrik";
         if (resources.Get(ResourceType.HabitatOxygen) >= resources.GetMax(ResourceType.HabitatOxygen) - 0.001f)
             return "siaga, oksigen habitat sudah penuh";
         if (!refilling) return "siaga, oksigen habitat masih cukup";

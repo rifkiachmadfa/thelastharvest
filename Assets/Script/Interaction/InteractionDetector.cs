@@ -49,7 +49,7 @@ public class InteractionDetector : MonoBehaviour
         CurrentTarget = FindClosestInteractable();
         CurrentPrompt = null;
 
-        if (StorageUI.IsOpen || MachinePanelUI.IsOpen) return;
+        if (StorageUI.IsOpen || MachinePanelUI.IsOpen || PauseMenuUI.IsOpen) return;
 
         InventorySystem inventory = InventorySystem.Instance;
         ActionKind kind = ActionKind.None;

@@ -11,7 +11,7 @@ public class TutorialStepData
 {
     [SerializeField] private TutorialStepId id;
     [SerializeField] private string title;
-    [Tooltip("Baris arahan TARS saat langkah ini dimulai. Isi bawaan hanyalah PLACEHOLDER; tulis teks Anda sendiri.")]
+    [Tooltip("Baris arahan TARS saat langkah ini dimulai. Dipakai bila Use Built In Story tidak dicentang.")]
     [SerializeField, TextArea(2, 4)] private string[] tarsLines;
 
     public TutorialStepId Id => id;

@@ -81,7 +81,7 @@ public class DialogueUI : MonoBehaviour
 
     private void Update()
     {
-        if (!IsOpen) return;
+        if (!IsOpen || PauseMenuUI.IsOpen) return;
 
         // Abaikan tombol yang sama yang baru membuka dialog.
         if (Time.frameCount == openedFrame) return;
@@ -89,7 +89,8 @@ public class DialogueUI : MonoBehaviour
         bool advance =
             Input.GetKeyDown(advanceKey) ||
             Input.GetKeyDown(alternateAdvanceKey) ||
-            (clickAnywhereToAdvance && Input.GetMouseButtonDown(0) && !IsPointerOverCloseButton());
+            (clickAnywhereToAdvance && Input.GetMouseButtonDown(0) && !IsPointerOverCloseButton() &&
+             !PauseMenuUI.IsPointerOverIcon(Input.mousePosition));
 
         if (advance) ShowNextLine();
     }

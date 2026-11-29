@@ -46,19 +46,19 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
     public float ProcessSeconds => processSeconds;
 
     /// <summary>Ringkasan status (dipakai dialog; disiapkan juga untuk TARSSystem).</summary>
-    public string StatusText => IsProcessing ? "bekerja, sisa " + Mathf.CeilToInt(RemainingSeconds) + " dtk" : "siap";
+    public string StatusText => IsProcessing ? "sedang bekerja" : "siap";
 
     /// <summary>Dipanggil saat mesin mulai/berhenti bekerja (parameter: true bila bekerja).</summary>
     public event Action<bool> OnProcessingChanged;
 
     public string InteractionPrompt =>
-        IsProcessing ? "Water Purifier bekerja... " + Mathf.CeilToInt(RemainingSeconds) + " dtk"
+        IsProcessing ? "Water Purifier bekerja..."
             : (panelUI != null ? "Buka panel Water Purifier" : "Water Purifier (pilih es, tombol 2)");
 
     public bool CanUseItem(ItemType item) => item == ItemType.Ice;
 
     public string GetItemPrompt(ItemType item) =>
-        IsProcessing ? "Water Purifier bekerja... " + Mathf.CeilToInt(RemainingSeconds) + " dtk" : "Masukkan es ke Water Purifier";
+        IsProcessing ? "Water Purifier bekerja..." : "Masukkan es ke Water Purifier";
 
     public void UseItem(GameObject user, ItemType item)
     {
@@ -114,7 +114,7 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
 
         if (IsProcessing)
         {
-            ShowMessage("Water Purifier sedang bekerja. Sisa " + Mathf.CeilToInt(RemainingSeconds) + " detik.");
+            ShowMessage("Water Purifier masih bekerja.");
             return;
         }
 
@@ -129,21 +129,19 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
     {
         ResourceManager resources = ResourceManager.Instance;
         InventorySystem inventory = InventorySystem.Instance;
-        if (resources == null || inventory == null) return "ResourceManager atau InventorySystem tidak ada di scene.";
+        if (resources == null || inventory == null) return "Mesin tidak merespons.";
 
-        if (IsProcessing) return "Water Purifier sedang bekerja. Sisa " + Mathf.CeilToInt(RemainingSeconds) + " detik.";
+        if (IsProcessing) return "Water Purifier masih bekerja.";
 
         if (inventory.GetBag(ItemType.Ice) < iceCost)
-            return "Tidak ada es di tas (butuh " + iceCost + "). Kumpulkan es di Outdoor atau ambil dari storage.";
+            return "Es di tas belum cukup.";
 
         if (!resources.Has(ResourceType.Energy, EnergyCost))
-            return "Energy tidak cukup (butuh " + EnergyCost.ToString("0.#") + ", tersedia " +
-                Mathf.FloorToInt(resources.Get(ResourceType.Energy)) + "). Periksa Solar Panel.";
+            return "Daya listrik tidak cukup. Periksa Solar Panel.";
 
         float freeWater = resources.GetMax(ResourceType.Water) - resources.Get(ResourceType.Water);
         if (freeWater < waterOutput - 0.001f)
-            return "Tangki Water hampir penuh (muat " + Mathf.FloorToInt(freeWater) + ", hasil " +
-                Mathf.CeilToInt(waterOutput) + "). Pakai Water dulu.";
+            return "Tangki air hampir penuh.";
 
         return null;
     }
@@ -171,13 +169,7 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
         timer = 0f;
         SetProcessing(true);
 
-        Vector3 popupAnchor = FloatingPopupManager.AnchorAbove(this);
-        FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Ice, "Es", -iceCost);
-        FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Energy, "Energy", -EnergyCost);
-
-        message = "Memproses " + iceCost + " es dan " + EnergyCost.ToString("0.#") +
-            " Energy menjadi " + Mathf.CeilToInt(waterOutput) + " Water. Selesai dalam " +
-            Mathf.CeilToInt(processSeconds) + " detik.";
+        message = "Es sedang diolah menjadi air bersih.";
         return true;
     }
 
@@ -206,7 +198,9 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
         timer = 0f;
         SetProcessing(false);
         AudioManager.PlayAt(SfxId.Purifier_Done, transform.position);
-        FloatingPopupManager.ShowAmount(FloatingPopupManager.AnchorAbove(this), PopupIcon.Water, "Water", added);
+        if (resources != null)
+            FloatingPopupManager.ShowGainPercent(FloatingPopupManager.AnchorAbove(this), PopupIcon.Water, "Water",
+                added, resources.GetMax(ResourceType.Water));
     }
 
     private void SetProcessing(bool processing)

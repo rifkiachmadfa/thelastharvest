@@ -1,6 +1,24 @@
 using System;
 using UnityEngine;
 
+/// <summary>Format teks stok untuk pemain: ditampilkan sebagai persen, bukan "nilai / maksimum".</summary>
+public static class StockText
+{
+    /// <summary>Persen 0-100. Stok yang belum habis tidak pernah tampil 0%, yang belum penuh tidak pernah tampil 100%.</summary>
+    public static int Percent(float value, float max)
+    {
+        if (max <= 0f) return 0;
+
+        float fraction = Mathf.Clamp01(value / max);
+        int percent = Mathf.RoundToInt(fraction * 100f);
+        if (percent == 0 && fraction > 0f) return 1;
+        if (percent == 100 && fraction < 1f) return 99;
+        return percent;
+    }
+
+    public static string Format(float value, float max) => Percent(value, max) + "%";
+}
+
 /// <summary>
 /// Satu-satunya tempat menyimpan stok Ice, Water, Oxygen (habitat dan suit), Energy, dan Food.
 /// Sistem lain (mesin, suit, farming, TARS, HUD) membaca dan mengubah stok lewat class ini.

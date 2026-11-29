@@ -82,21 +82,11 @@ public class RepairPoint : MonoBehaviour, IInteractable
 
         if (!SolarPanel.ArrayDamaged)
         {
-            ShowMessage("Solar Panel berfungsi normal. Produksi total: " +
-                TotalEnergyPerSecond().ToString("0.0") + " Energy per detik.");
+            ShowMessage("Solar Panel berfungsi normal.");
             return;
         }
 
         BeginRepair();
-    }
-
-    // Jumlah produksi seluruh Solar Panel saat ini (dipakai hanya untuk pesan dialog tanpa MachinePanelUI).
-    private static float TotalEnergyPerSecond()
-    {
-        float total = 0f;
-        foreach (SolarPanel candidate in FindObjectsByType<SolarPanel>(FindObjectsSortMode.None))
-            total += candidate.CurrentEnergyPerSecond;
-        return total;
     }
 
     // Membuka minigame kabel (dipanggil langsung atau lewat tombol PERBAIKI di MachinePanelUI).

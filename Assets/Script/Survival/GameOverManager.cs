@@ -219,14 +219,14 @@ public class GameOverManager : MonoBehaviour
         else if (habitatEmpty)
         {
             EmergencyTitle = "OKSIGEN HABITAT HABIS";
-            EmergencyHint = "Pulihkan Oxygen Generator: butuh Water dan Energy.";
+            EmergencyHint = "Pulihkan Oxygen Generator sekarang!";
             EmergencySecondsLeft = habitatLeft;
             emergencyGrace = habitatOxygenEmergencySeconds;
         }
         else if (starving)
         {
             EmergencyTitle = "KELAPARAN";
-            EmergencyHint = "HP terus berkurang. Makan kentang sekarang!";
+            EmergencyHint = "Tubuh Anda melemah. Makan sekarang!";
         }
         else
         {
@@ -286,8 +286,7 @@ public class GameOverManager : MonoBehaviour
         tars.Announce("gameover:suit", TARSSystem.Priority.Critical,
             () => new[]
             {
-                "Oksigen suit habis. Kembali ke habitat dalam " +
-                Mathf.CeilToInt(Mathf.Max(0f, suitEmergencySeconds - suitTimer)) + " detik."
+                "Oksigen suit habis. Kembali ke habitat sekarang!"
             },
             () => !IsGameOver && suitEmergencyActive);
     }
@@ -300,9 +299,7 @@ public class GameOverManager : MonoBehaviour
         tars.Announce("gameover:habitat", TARSSystem.Priority.Critical,
             () => new[]
             {
-                "Oksigen habitat habis. Pulihkan Oxygen Generator dalam " +
-                Mathf.CeilToInt(Mathf.Max(0f, habitatOxygenEmergencySeconds - habitatTimer)) +
-                " detik. Mesin butuh Water dan Energy."
+                "Udara habitat habis. Pulihkan Oxygen Generator sekarang!"
             },
             () => !IsGameOver && habitatEmergencyActive);
     }

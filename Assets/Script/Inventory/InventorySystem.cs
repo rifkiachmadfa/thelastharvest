@@ -276,7 +276,7 @@ public class InventorySystem : MonoBehaviour
         {
             Vector3 popupAnchor = FloatingPopupManager.AnchorAbove(player);
             FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Potato, "Kentang", -1f);
-            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Hunger, "Kenyang", gained);
+            FloatingPopupManager.ShowGainPercent(popupAnchor, PopupIcon.Hunger, "Kenyang", gained, hunger.MaxSatiety);
         }
         AudioManager.Play(SfxId.Item_Eat);
         return true;

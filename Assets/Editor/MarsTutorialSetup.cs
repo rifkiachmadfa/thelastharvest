@@ -54,7 +54,7 @@ public static class MarsTutorialSetup
         EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
         report.AppendLine();
         report.Append("Tekan Ctrl+S untuk menyimpan scene. Ini baru kerangka: langkah belum maju otomatis (syarat belum diisi). " +
-                      "Teks arahan di Inspector TutorialManager masih PLACEHOLDER.");
+                      "Teks arahan bawaan kode dipakai bila Use Built In Story dicentang.");
         Debug.Log("MarsTutorialSetup:\n" + report);
         EditorUtility.DisplayDialog("Mars Setup", report.ToString(), "OK");
     }

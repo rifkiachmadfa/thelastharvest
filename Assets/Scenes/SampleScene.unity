@@ -1838,7 +1838,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'Kenyang: 0 / 0'
+  m_Text: 'Kenyang: 0%'
 --- !u!222 &296615554
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2336,7 +2336,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'Water: 0 / 0'
+  m_Text: 'Water: 0%'
 --- !u!222 &464030427
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4529,7 +4529,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'HP: 0 / 0'
+  m_Text: 'HP: 0%'
 --- !u!222 &744029680
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -124276,7 +124276,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'Suit O2: 0 / 0'
+  m_Text: 'Suit O2: 0%'
 --- !u!222 &854148642
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -136129,7 +136129,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'Energy: 0 / 0'
+  m_Text: 'Energy: 0%'
 --- !u!222 &1171469375
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -142849,7 +142849,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'Food: 0 / 0'
+  m_Text: 'Food: 0%'
 --- !u!222 &1588370292
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -143745,7 +143745,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Isi dialog
+  m_Text: ''
 --- !u!222 &1740558589
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -143956,7 +143956,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'Oxygen: 0 / 0'
+  m_Text: 'Oxygen: 0%'
 --- !u!222 &1758257454
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -144455,40 +144455,53 @@ MonoBehaviour:
   - id: 0
     title: Mengenal habitat
     tarsLines:
-    - '[PLACEHOLDER] TARS: Selamat datang. Ini Control Room. Angka di HUD menunjukkan Food, Water, Oxygen, dan Energy. Ajak saya bicara untuk laporan.'
-    - '[PLACEHOLDER] TARS: Buka Storage untuk melihat bibit, es, dan kentang yang tersimpan.'
+    - 'Selamat bangun. Habitat ini selamat dari insiden, tetapi tim penjemput baru tiba {DAYS} hari lagi. Kita harus bertahan.'
+    - 'Perhatikan makanan, air, oksigen, dan listrik. Semuanya saling bergantung.'
+    - 'Sekarang: ajak saya bicara (E), lalu buka Storage.'
   - id: 1
     title: Astronaut Suit
     tarsLines:
-    - '[PLACEHOLDER] TARS: Kenakan Astronaut Suit di Suit Station. Tabungnya terisi dari oksigen habitat.'
+    - 'Persediaan air kita terbatas. Di permukaan Mars ada es, tetapi tidak ada udara untuk bernapas.'
+    - 'Jangan pernah keluar tanpa Astronaut Suit.'
+    - 'Sekarang: kenakan suit di Suit Station.'
   - id: 2
-    title: Kumpulkan Ice
+    title: Mencari es
     tarsLines:
-    - '[PLACEHOLDER] TARS: Keluar lewat gerbang dan kumpulkan sedikit es di Ice Deposit. Awasi oksigen suit.'
+    - 'Keluarlah lewat gerbang dan cari endapan es.'
+    - 'Awasi oksigen suit Anda. Saya akan mengingatkan, tetapi Anda yang memutuskan kapan pulang.'
+    - 'Sekarang: kumpulkan es di Ice Deposit (E).'
   - id: 3
-    title: Olah Ice menjadi Water
+    title: Es menjadi air
     tarsLines:
-    - '[PLACEHOLDER] TARS: Bawa es ke Water Purifier. Pilih es di tas, lalu tekan E. Mesin memakai Energy untuk mengubahnya menjadi air.'
+    - 'Bagus. Water Purifier bisa mencairkan es ini menjadi air bersih, selama habitat punya listrik.'
+    - 'Sekarang: pilih es di tas (tombol 2), lalu tekan E di Water Purifier.'
   - id: 7
     title: Lepas suit
     tarsLines:
-    - '[PLACEHOLDER] TARS: Anda sudah di dalam habitat. Oksigen suit tetap berkurang selama suit dikenakan. Lepas suit di Suit Station; tabungnya terisi lagi dari oksigen habitat.'
+    - 'Anda sudah aman di dalam. Tidak perlu membuang oksigen suit.'
+    - 'Sekarang: lepas suit di Suit Station.'
   - id: 4
-    title: Tanam dan siram
+    title: Kebun pertama
     tarsLines:
-    - '[PLACEHOLDER] TARS: Tanam bibit kentang di Farming Plot, lalu siram. Cukup siram sekali; tanaman matang dalam sekitar 1 sampai 2 menit, lalu panen untuk mendapat kentang dan bibit.'
+    - 'Ambil bibit dari Storage, pilih bibit di tas (tombol 3), lalu tanam di petak kosong dengan E.'
+    - 'Setelah ditanam, siram tanahnya dengan E.'
+    - 'Sekarang: tanam bibit di Farming Plot, lalu siram.'
   - id: 5
-    title: Oxygen Generator
+    title: Udara habitat
     tarsLines:
-    - '[PLACEHOLDER] TARS: Dekati Oxygen Generator. Mesin ini memakai Water dan Energy untuk menghasilkan oksigen habitat, jadi air dibagi antara tanaman dan oksigen.'
+    - 'Sambil menunggu, kenali Oxygen Generator. Mesin ini menjaga udara habitat dengan air dan listrik.'
+    - 'Air yang sama juga menghidupi kebun, jadi gunakan dengan bijak.'
+    - 'Sekarang: dekati Oxygen Generator.'
   - id: 8
     title: Makan
     tarsLines:
-    - '[PLACEHOLDER] TARS: Rasa kenyang Anda berkurang seiring waktu. Ambil kentang dari Storage, pilih kentang di tas (tombol 1), lalu tekan E untuk makan.'
+    - 'Hasil panen pertama Anda. Silakan dinikmati.'
+    - 'Sekarang: pilih kentang di tas (tombol 1), lalu tekan E untuk makan.'
   - id: 6
-    title: Kembali dan tidur
+    title: Waktunya beristirahat
     tarsLines:
-    - '[PLACEHOLDER] TARS: Waktu hari ini habis. Kembali ke Control Room dan tidur di tempat tidur untuk mengakhiri hari.'
+    - 'Hari pertama selesai. Anda melakukannya dengan baik.'
+    - 'Sekarang: kembali ke Control Room dan tidur.'
 --- !u!4 &1888017951
 Transform:
   m_ObjectHideFlags: 0
@@ -144866,7 +144879,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'Ice: 0 / 0'
+  m_Text: 'Ice: 0%'
 --- !u!222 &1969327371
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -145951,13 +145964,13 @@ MonoBehaviour:
   suitIndoorRepeatSeconds: 90
   announceDayAtStart: 1
   earthMessages:
-  - '[PLACEHOLDER] Bumi: Sinyal Anda terdengar. Tim penjemput sedang dalam perjalanan.'
-  - '[PLACEHOLDER] Bumi: Kami menerima laporan habitat Anda. Bertahanlah.'
-  - '[PLACEHOLDER] Bumi: Penjemputan masih sesuai jadwal.'
-  - '[PLACEHOLDER] Bumi: Pertengahan perjalanan. Jaga kondisi Anda.'
-  - '[PLACEHOLDER] Bumi: Tim penjemput mendekati orbit Mars.'
-  - '[PLACEHOLDER] Bumi: Tinggal sedikit lagi.'
-  - '[PLACEHOLDER] Bumi: Tim penjemput tiba. Bertahanlah sampai akhir hari ini.'
+  - 'Bumi: Sinyal Anda kami terima. Tim penjemput sudah berangkat. Bertahanlah sampai kami tiba.'
+  - 'Bumi: Laporan habitat Anda sudah masuk. Anda tidak sendirian.'
+  - 'Bumi: Penjemputan masih sesuai jadwal. Jaga kebun itu tetap hidup.'
+  - 'Bumi: Tim penjemput sudah menempuh separuh perjalanan.'
+  - 'Bumi: Tim penjemput mendekati orbit Mars.'
+  - 'Bumi: Persiapan pendaratan dimulai. Sedikit lagi Anda pulang.'
+  - 'Bumi: Hari penjemputan. Bertahanlah sampai hari ini berakhir.'
 --- !u!4 &2116275188
 Transform:
   m_ObjectHideFlags: 0
