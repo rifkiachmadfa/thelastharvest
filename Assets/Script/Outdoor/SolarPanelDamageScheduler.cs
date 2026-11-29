@@ -131,7 +131,7 @@ public class SolarPanelDamageScheduler : MonoBehaviour
         Debug.Log("SolarPanelDamageScheduler: Solar Panel rusak (hari " + timeManager.CurrentDay + ").");
 
         if (announceWithDialogue && TARSSystem.Instance == null)
-            pendingMessage = "Solar Panel mengalami gangguan. Produksi energi berhenti sampai diperbaiki.";
+            pendingMessage = "Solar Panel mengalami gangguan. Produksi Energy berhenti sampai diperbaiki.";
     }
 
     // Dialog tidak ditumpuk: pesan menunggu sampai dialog lain dan minigame tertutup.
@@ -148,7 +148,7 @@ public class SolarPanelDamageScheduler : MonoBehaviour
 
         if (dialogueUI.IsOpen || MachinePanelUI.IsOpen || (minigame != null && minigame.IsOpen)) return;
 
-        dialogueUI.Show("TARS", new[] { pendingMessage }, null);
+        dialogueUI.ShowAlert("TARS", new[] { pendingMessage }, null);
         pendingMessage = null;
     }
 

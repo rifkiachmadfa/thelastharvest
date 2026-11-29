@@ -89,7 +89,7 @@ public class SuitReminder : MonoBehaviour
 
         ResourceManager resources = ResourceManager.Instance;
         if (resources != null)
-            line += " Oksigen suit: " + StockText.Format(resources.Get(ResourceType.SuitOxygen),
+            line += " Oxygen suit: " + StockText.Format(resources.Get(ResourceType.SuitOxygen),
                     resources.GetMax(ResourceType.SuitOxygen)) + ".";
 
         if (dialogueUI == null)

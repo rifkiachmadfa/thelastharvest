@@ -31,7 +31,7 @@ public class SolarPanelWarningUI : MonoBehaviour
 
     [Header("Teks")]
     [SerializeField] private string title = "SOLAR PANEL RUSAK";
-    [SerializeField] private string hint = "Pasokan listrik terhenti. Periksa panel di luar.";
+    [SerializeField] private string hint = "Pasokan Energy terhenti. Periksa panel di luar.";
 
     // Ukuran dan margin sama dengan banner darurat di CriticalScreenEffectUI (margin 20, tinggi 68, lebar 420).
     private const float Margin = 20f;

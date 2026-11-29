@@ -153,7 +153,7 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
         growDuration = Random.Range(growSecondsMin, growSecondsMax); // diundi saat tanam agar durasi langsung tampil; tumbuh baru jalan setelah disiram
         RefreshVisual();
         AudioManager.PlayAt(SfxId.Farm_Plant, transform.position);
-        FloatingPopupManager.ShowAmount(PopupAnchor, PopupIcon.Seed, "Bibit", -1f);
+        FloatingPopupManager.ShowAmount(PopupAnchor, PopupIcon.Seed, "Seed", -1f);
         ShowMessage("Bibit kentang ditanam. Siram tanaman sekali agar ia mulai tumbuh.");
     }
 
@@ -329,7 +329,7 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
         if (!resources.TryConsume(ResourceType.Water, WaterPerWatering))
         {
             AudioManager.PlayAt(SfxId.Farm_Denied, transform.position);
-            ShowMessage("Persediaan air tidak cukup untuk menyiram.");
+            ShowMessage("Persediaan Water tidak cukup untuk menyiram.");
             return;
         }
 
@@ -371,8 +371,8 @@ public class FarmingPlot : MonoBehaviour, IInteractable, IItemReceiver
         AudioManager.PlayAt(SfxId.Farm_Harvest, transform.position);
 
         Vector3 popupAnchor = PopupAnchor;
-        FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Potato, "Kentang", potatoes);
-        FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Seed, "Bibit", seedsInBag + seedsStored);
+        FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Potato, "Potato", potatoes);
+        FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Seed, "Seed", seedsInBag + seedsStored);
 
         string message = "Panen berhasil! Kentang segar masuk ke tas.";
         if (seedsStored > 0) message += " Tas bibit penuh, sisanya disimpan di storage.";

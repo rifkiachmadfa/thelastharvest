@@ -178,11 +178,11 @@ public class OxygenGenerator : MonoBehaviour, IInteractable
     private string GetBlocker(ResourceManager resources)
     {
         if (resources == null) return "berhenti, mesin tidak merespons";
-        if (!resources.Has(ResourceType.Water, WaterCostPerCycle)) return "berhenti, kekurangan air";
-        if (!resources.Has(ResourceType.Energy, EnergyCostPerCycle)) return "berhenti, kekurangan listrik";
+        if (!resources.Has(ResourceType.Water, WaterCostPerCycle)) return "berhenti, kekurangan Water";
+        if (!resources.Has(ResourceType.Energy, EnergyCostPerCycle)) return "berhenti, kekurangan Energy";
         if (resources.Get(ResourceType.HabitatOxygen) >= resources.GetMax(ResourceType.HabitatOxygen) - 0.001f)
-            return "siaga, oksigen habitat sudah penuh";
-        if (!refilling) return "siaga, oksigen habitat masih cukup";
+            return "siaga, Oxygen habitat sudah penuh";
+        if (!refilling) return "siaga, Oxygen habitat masih cukup";
         return null;
     }
 

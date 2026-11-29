@@ -84,18 +84,18 @@ public class GameOverUI : MonoBehaviour
         switch (reason)
         {
             case GameOverReason.Starvation:
-                reasonText.text = "KELAPARAN";
-                detailText.text = "Persediaan makanan tidak cukup. Tubuh Anda tidak sanggup bertahan lebih lama.";
+                reasonText.text = "STARVING";
+                detailText.text = "Persediaan Food tidak cukup. Tubuh Anda tidak sanggup bertahan lebih lama.";
                 hintText.text = "Rawat kebun Anda dan jangan menunda makan.";
                 break;
             case GameOverReason.SuitOxygen:
-                reasonText.text = "OKSIGEN SUIT HABIS";
+                reasonText.text = "SUIT OXYGEN DEPLETED";
                 detailText.text = "Tabung suit kosong di permukaan Mars dan Anda tidak sempat kembali ke habitat.";
-                hintText.text = "Pulanglah segera saat TARS memperingatkan oksigen suit.";
+                hintText.text = "Pulanglah segera saat TARS memperingatkan Oxygen suit.";
                 break;
             default:
-                reasonText.text = "OKSIGEN HABITAT HABIS";
-                detailText.text = "Stok oksigen habitat terkuras sebelum Oxygen Generator sempat memulihkannya.";
+                reasonText.text = "HABITAT OXYGEN DEPLETED";
+                detailText.text = "Stok Oxygen habitat terkuras sebelum Oxygen Generator sempat memulihkannya.";
                 hintText.text = "Jaga Oxygen Generator tetap hidup.";
                 break;
         }

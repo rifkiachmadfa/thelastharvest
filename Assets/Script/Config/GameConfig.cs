@@ -516,7 +516,7 @@ public static class DailyDifficulty
                          Mathf.Max(0f, s.energyUseIncreasePerDay);
 
         return Multiplier(increase, day) <= 1f ? null
-            : "Sistem habitat mulai aus. Hari ini persediaan akan lebih cepat terpakai.";
+            : "Sistem habitat mulai aus. Hari ini Resource akan lebih cepat terpakai.";
     }
 
     private static GameConfig.DifficultySettings Settings

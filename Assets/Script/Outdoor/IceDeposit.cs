@@ -40,8 +40,8 @@ public class IceDeposit : MonoBehaviour, IInteractable
     {
         get
         {
-            if (!isGathering) return "Kumpulkan es";
-            return "Mengumpulkan es...";
+            if (!isGathering) return "Kumpulkan Ice";
+            return "Mengumpulkan Ice...";
         }
     }
 
@@ -116,7 +116,7 @@ public class IceDeposit : MonoBehaviour, IInteractable
 
         if (inventory.BagSpace(ItemType.Ice) < icePerGather)
         {
-            ShowMessage("Tas es sudah penuh. Simpan di storage atau olah di Water Purifier.");
+            ShowMessage("Tas Ice sudah penuh. Simpan di storage atau olah di Water Purifier.");
             return;
         }
 
@@ -135,7 +135,7 @@ public class IceDeposit : MonoBehaviour, IInteractable
             Debug.LogWarning("IceDeposit: tidak ada es yang masuk (tas penuh atau InventorySystem hilang).", this);
         else
         {
-            FloatingPopupManager.ShowAmount(FloatingPopupManager.AnchorAbove(this), PopupIcon.Ice, "Es", added);
+            FloatingPopupManager.ShowAmount(FloatingPopupManager.AnchorAbove(this), PopupIcon.Ice, "Ice", added);
             AudioManager.PlayAt(SfxId.Ice_Gather_Done, transform.position);
             OnCollected?.Invoke(added);
         }

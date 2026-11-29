@@ -211,21 +211,21 @@ public class GameOverManager : MonoBehaviour
 
         if (suitEmpty && suitLeft <= habitatLeft)
         {
-            EmergencyTitle = "OKSIGEN SUIT HABIS";
+            EmergencyTitle = "SUIT OXYGEN DEPLETED";
             EmergencyHint = "Kembali ke habitat sekarang!";
             EmergencySecondsLeft = suitLeft;
             emergencyGrace = suitEmergencySeconds;
         }
         else if (habitatEmpty)
         {
-            EmergencyTitle = "OKSIGEN HABITAT HABIS";
+            EmergencyTitle = "HABITAT OXYGEN DEPLETED";
             EmergencyHint = "Pulihkan Oxygen Generator sekarang!";
             EmergencySecondsLeft = habitatLeft;
             emergencyGrace = habitatOxygenEmergencySeconds;
         }
         else if (starving)
         {
-            EmergencyTitle = "KELAPARAN";
+            EmergencyTitle = "STARVING";
             EmergencyHint = "Tubuh Anda melemah. Makan sekarang!";
         }
         else
@@ -286,7 +286,7 @@ public class GameOverManager : MonoBehaviour
         tars.Announce("gameover:suit", TARSSystem.Priority.Critical,
             () => new[]
             {
-                "Oksigen suit habis. Kembali ke habitat sekarang!"
+                "Oxygen suit habis. Kembali ke habitat sekarang!"
             },
             () => !IsGameOver && suitEmergencyActive);
     }
@@ -299,7 +299,7 @@ public class GameOverManager : MonoBehaviour
         tars.Announce("gameover:habitat", TARSSystem.Priority.Critical,
             () => new[]
             {
-                "Udara habitat habis. Pulihkan Oxygen Generator sekarang!"
+                "Oxygen habitat habis. Pulihkan Oxygen Generator sekarang!"
             },
             () => !IsGameOver && habitatEmergencyActive);
     }

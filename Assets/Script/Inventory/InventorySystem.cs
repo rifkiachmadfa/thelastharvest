@@ -111,9 +111,9 @@ public class InventorySystem : MonoBehaviour
     {
         switch (item)
         {
-            case ItemType.Potato: return "Kentang";
-            case ItemType.Ice: return "Es";
-            default: return "Bibit";
+            case ItemType.Potato: return "Potato";
+            case ItemType.Ice: return "Ice";
+            default: return "Seed";
         }
     }
 
@@ -275,8 +275,8 @@ public class InventorySystem : MonoBehaviour
         if (player != null)
         {
             Vector3 popupAnchor = FloatingPopupManager.AnchorAbove(player);
-            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Potato, "Kentang", -1f);
-            FloatingPopupManager.ShowGainPercent(popupAnchor, PopupIcon.Hunger, "Kenyang", gained, hunger.MaxSatiety);
+            FloatingPopupManager.ShowAmount(popupAnchor, PopupIcon.Potato, "Potato", -1f);
+            FloatingPopupManager.ShowGainPercent(popupAnchor, PopupIcon.Hunger, "Hunger", gained, hunger.MaxSatiety);
         }
         AudioManager.Play(SfxId.Item_Eat);
         return true;

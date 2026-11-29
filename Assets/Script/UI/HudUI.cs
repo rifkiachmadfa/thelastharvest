@@ -283,7 +283,7 @@ public class HudUI : MonoBehaviour
         if (rounded == shownHungerValue) return; // kenyang berubah tiap frame; hindari menulis teks yang sama
         shownHungerValue = rounded;
 
-        hungerText.text = "Kenyang: " + rounded + "%";
+        hungerText.text = "Hunger: " + rounded + "%";
 
         float fraction = hunger.Fraction;
         if (hungerBar != null) hungerBar.SetFraction(fraction);

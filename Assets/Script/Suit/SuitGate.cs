@@ -103,7 +103,7 @@ public class SuitGate : MonoBehaviour
     {
         string line = !suit.IsEquipped
             ? "Anda perlu mengenakan suit sebelum keluar. Suit tersedia di Suit Station."
-            : "Oksigen suit belum cukup untuk keluar. Isi ulang di Suit Station.";
+            : "Oxygen suit belum cukup untuk keluar. Isi ulang di Suit Station.";
 
         if (dialogueUI == null)
         {
@@ -111,7 +111,7 @@ public class SuitGate : MonoBehaviour
             return;
         }
 
-        dialogueUI.Show("TARS", new[] { line }, null);
+        dialogueUI.ShowAlert("TARS", new[] { line }, null);
     }
 
     private void OnDrawGizmos()

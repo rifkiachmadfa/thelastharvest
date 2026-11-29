@@ -87,7 +87,7 @@ public class SuitStation : MonoBehaviour, IInteractable
         string message = "Suit dikenakan. " + BuildRefillText(resources, added);
 
         if (!suit.CanExit)
-            message += " Oksigennya belum cukup untuk keluar.";
+            message += " Oxygen suit belum cukup untuk keluar.";
 
         ShowMessage(message);
     }
@@ -97,9 +97,9 @@ public class SuitStation : MonoBehaviour, IInteractable
         float current = resources.Get(ResourceType.SuitOxygen);
         float max = resources.GetMax(ResourceType.SuitOxygen);
 
-        string text = "Oksigen suit: " + StockText.Format(current, max) + ".";
+        string text = "Oxygen suit: " + StockText.Format(current, max) + ".";
         if (added <= 0f && current < max - 0.001f)
-            text = "Oksigen habitat tidak cukup untuk mengisi suit. " + text;
+            text = "Oxygen habitat tidak cukup untuk mengisi suit. " + text;
 
         return text;
     }

@@ -89,7 +89,7 @@ public class HungerReminder : MonoBehaviour
             case 2:
                 return "Peringatan. Anda sangat lapar. Segera makan.";
             default:
-                return "Anda kelaparan. Tubuh Anda tidak akan bertahan lama tanpa makanan.";
+                return "Anda kelaparan. Tubuh Anda tidak akan bertahan lama tanpa Food.";
         }
     }
 
@@ -101,6 +101,6 @@ public class HungerReminder : MonoBehaviour
             return;
         }
 
-        dialogueUI.Show("TARS", new[] { line }, null);
+        dialogueUI.ShowAlert("TARS", new[] { line }, null);
     }
 }

@@ -10,12 +10,14 @@ using UnityEngine.UI;
 /// TotalDays) dan pemain belum Game Over. Urutannya:
 /// 1. Menunggu dialog / panel yang sedang terbuka selesai, lalu membekukan game (Time.timeScale = 0, gerak Player dikunci,
 ///    TimeManager.ExternalPause aktif).
-/// 2. Seluruh HUD, hotbar inventory, dan overlay UI lain memudar sampai hilang.
-/// 3. Panel dialog ending muncul: sprite TARS besar di kiri dan potret astronot di kanan (keduanya lebih tinggi dan menimpa
-///    tepi kotak teks; hanya yang sedang bicara yang tampil), kotak teks bingkai MarsUISkin / MarsUITheme, nama pembicara,
-///    efek mengetik. Mulut astronot membuka dan menutup (1.png / 2.png) selama teks diketik. Pemain hanya membaca
-///    (E / Spasi / Enter / klik).
-/// 4. Layar Victory dengan tombol MAIN LAGI dan MAIN MENU (KELUAR tidak ditampilkan di WebGL).
+/// 2. Layar memudar langsung ke latar Main Menu (gambar yang sama dan partikel bara MenuEmberEffect); HUD, hotbar
+///    inventory, dan overlay UI lain ikut memudar bersamaan.
+/// 3. Narasi penutup: nasib astronot dari keberangkatan dari Mars sampai tiba di Bumi, tampil paragraf demi paragraf
+///    (muncul, tertahan sesuai panjang teks, lalu memudar). E / Spasi / Enter / klik = paragraf berikutnya, Esc = lewati.
+/// 4. Teks hilang dan halaman Main Menu (judul, PLAY, SETTINGS, CREDITS) muncul memudar di latar yang sama.
+///    PLAY memuat ulang scene game. Esc di Settings / Credits kembali ke halaman utama.
+/// Dialog TARS dan potret astronot yang lama masih ada: aktifkan playTarsDialogue (default mati) untuk memutarnya
+/// lebih dulu, sebelum latar Main Menu muncul.
 /// Hanya cerita penutup, bukan quest (GDD 6.1). Komponen dibuat otomatis setiap scene game dimuat bila belum ada,
 /// mirip GameOverManager; UI dibuat lewat kode (tanpa edit scene). Semua angka dan teks dialog adalah USULAN, ditulis AI,
 /// dan perlu ditinjau developer. Memakai waktu unscaled karena Time.timeScale = 0 selama ending.
@@ -48,6 +50,23 @@ public class VictoryEndingUI : MonoBehaviour
         new Line(true,  "Dimengerti. Selamat telah bertahan hidup selama {days} hari. Mari kita pulang."),
     };
 
+    // Narasi penutup: nasib astronot dari keberangkatan dari Mars sampai tiba di Bumi. USULAN, ditulis AI, perlu ditinjau
+    // developer. {days} / {Days} = jumlah hari dalam kata (lihat ExpandTokens). Istilah resource memakai bahasa Inggris.
+    private static readonly string[] Narration =
+    {
+        "Hari terakhir di Mars akhirnya usai. Di luar habitat, roket penjemput mendarat tepat seperti yang dijanjikan Bumi.",
+        "TARS menyampaikan pesan terakhirnya: \"{Days} hari bertahan hidup. Konfirmasi dari Bumi diterima. Tim penjemputan telah tiba.\"",
+        "Sang astronot menutup pintu airlock untuk terakhir kalinya, membawa segenggam bibit kentang dari kebun yang telah menyelamatkan hidupnya.",
+        "Roket meninggalkan permukaan Mars. Habitat kecil itu mengecil di kejauhan, lalu hilang di balik debu merah.",
+        "Berbulan-bulan ia melayang dalam sunyi, mengingat setiap hari di Mars: Ice yang digali, Water yang dijaga, Oxygen yang tidak boleh habis.",
+        "Lalu di kejauhan, sebuah titik biru pucat tampak membesar. Bumi.",
+        "Kapsul menembus atmosfer dan mendarat dengan selamat. Untuk pertama kalinya setelah sekian lama, ia menghirup udara yang segar.",
+        "Habitat dan kebunnya tetap berdiri di Mars, bukti bahwa kehidupan bisa bertahan di sana. Dan bibit-bibit itu tumbuh kembali di tanah Bumi.",
+        "Pulang dan Melestarikan.",
+    };
+
+    private enum Page { Main, Settings, Credits }
+
     [Header("Tampilan (USULAN, ubah lewat Inspector bila perlu)")]
     [SerializeField] private int sortingOrder = 950; // di atas menu jeda (900), di bawah Game Over (1000)
     [SerializeField, Min(0.1f)] private float hudFadeSeconds = 1.2f;
@@ -60,11 +79,33 @@ public class VictoryEndingUI : MonoBehaviour
     [SerializeField, Min(0.04f)] private float mouthFlapSeconds = 0.12f;
     [SerializeField, Min(0f)] private float inputDelaySeconds = 0.35f;
 
+    [Header("Ending naratif di latar Main Menu (USULAN)")]
+    [Tooltip("Mati (default): ending langsung memudar ke latar Main Menu. Nyala: dialog TARS dan astronot diputar lebih dulu.")]
+    [SerializeField] private bool playTarsDialogue = false;
+    [Tooltip("Lama layar memudar ke latar Main Menu (detik).")]
+    [SerializeField, Min(0.1f)] private float backgroundFadeSeconds = 1.6f;
+    [Tooltip("Lama teks narasi muncul dan memudar (detik).")]
+    [SerializeField, Min(0.1f)] private float narrationFadeSeconds = 1f;
+    [Tooltip("Lama dasar teks tertahan (detik), ditambah waktu baca per huruf.")]
+    [SerializeField, Min(0f)] private float narrationBaseHoldSeconds = 2.5f;
+    [SerializeField, Min(0f)] private float narrationSecondsPerChar = 0.035f;
+    [Tooltip("Keredupan latar di belakang teks narasi agar mudah dibaca (0 = tanpa peredup).")]
+    [SerializeField, Range(0f, 1f)] private float narrationDimAlpha = 0.5f;
+    [Tooltip("Lama halaman menu memudar muncul setelah narasi selesai (detik).")]
+    [SerializeField, Min(0.1f)] private float menuFadeSeconds = 1f;
+
     private TimeManager time;
     private Canvas canvas;
     private CanvasGroup rootGroup;
     private CanvasGroup dialogueGroup;
-    private CanvasGroup victoryGroup;
+    private CanvasGroup backgroundGroup;
+    private CanvasGroup menuGroup;
+    private Image narrationDim;
+    private Text narrationText;
+    private Text narrationHint;
+    private GameObject mainPage;
+    private GameObject creditsPage;
+    private SettingsPanelUI settings;
     private Image dim;
     private Image portrait;
     private RectTransform portraitRect;
@@ -96,6 +137,9 @@ public class VictoryEndingUI : MonoBehaviour
     private bool running;
     private bool timeFrozen;
     private float lastLineShownAt;
+    private bool menuReady;
+    private bool skipNarration;
+    private Page page = Page.Main;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void RegisterAutoCreate()
@@ -121,6 +165,7 @@ public class VictoryEndingUI : MonoBehaviour
     private void Awake()
     {
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        GameSettings.EnsureInitialized();
         Build();
         canvas.gameObject.SetActive(false);
     }
@@ -142,6 +187,13 @@ public class VictoryEndingUI : MonoBehaviour
         if (time != null) time.OnDayTimeEnded -= HandleDayTimeEnded;
         if (timeFrozen) Time.timeScale = 1f; // jangan tinggalkan game membeku
         if (canvas != null) Destroy(canvas.gameObject);
+    }
+
+    private void Update()
+    {
+        if (!menuReady || page == Page.Main) return;
+
+        if (Input.GetKeyDown(KeyCode.Escape)) GoBack();
     }
 
     private void HandleDayTimeEnded()
@@ -180,12 +232,39 @@ public class VictoryEndingUI : MonoBehaviour
 
         EnsureEventSystem();
 
-        // 1. HUD, inventory, dan overlay lain memudar.
+        // 1. Layar memudar ke latar Main Menu; HUD dan overlay lain ikut memudar bersamaan. Bila playTarsDialogue nyala,
+        //    dialog TARS dan astronot tampil lebih dulu di atas game yang diredupkan, baru latar Main Menu.
         List<Canvas> canvasesToDisable = new List<Canvas>();
         List<CanvasGroup> hudGroups = CollectHudGroups(canvasesToDisable);
-        yield return FadeGroups(hudGroups, 0f, hudFadeSeconds);
+
+        AudioManager.Victory();
+
+        if (playTarsDialogue)
+        {
+            Sprite tarsSprite = FindTarsPortrait();
+            portrait.sprite = tarsSprite;
+            portrait.enabled = tarsSprite != null;
+
+            ResolvePlayerSprites();
+            playerPortrait.sprite = playerClosed != null ? playerClosed : playerOpen;
+            playerPortrait.enabled = playerPortrait.sprite != null;
+            tarsVisible = 1f;
+            playerVisible = 0f;
+        }
+
+        rootGroup.alpha = 0f;
+        backgroundGroup.alpha = playTarsDialogue ? 0f : 1f;
+        dialogueGroup.alpha = 1f;
+        dialogueGroup.gameObject.SetActive(playTarsDialogue);
+        canvas.gameObject.SetActive(true);
+
+        Coroutine hudFade = StartCoroutine(FadeGroups(hudGroups, 0f, hudFadeSeconds));
+        yield return FadeSingle(rootGroup, 1f, playTarsDialogue ? panelFadeSeconds : backgroundFadeSeconds);
+        yield return hudFade;
         foreach (CanvasGroup g in hudGroups)
         {
+            if (g == null) continue;
+
             g.blocksRaycasts = false;
             g.interactable = false;
         }
@@ -194,36 +273,35 @@ public class VictoryEndingUI : MonoBehaviour
             if (c != null) c.enabled = false; // mencegah skrip lain menampilkannya lagi
         }
 
-        // 2. Panel dialog ending.
-        AudioManager.Victory();
+        // 2. (Opsional) dialog TARS dan astronot, lalu dialog memudar sambil latar Main Menu muncul.
+        if (playTarsDialogue)
+        {
+            yield return PlayDialogue();
+            AudioManager.DialogueClosed();
 
-        Sprite tarsSprite = FindTarsPortrait();
-        portrait.sprite = tarsSprite;
-        portrait.enabled = tarsSprite != null;
+            Coroutine backgroundIn = StartCoroutine(FadeSingle(backgroundGroup, 1f, backgroundFadeSeconds));
+            yield return FadeSingle(dialogueGroup, 0f, backgroundFadeSeconds);
+            yield return backgroundIn;
+            dialogueGroup.gameObject.SetActive(false);
+        }
 
-        ResolvePlayerSprites();
-        playerPortrait.sprite = playerClosed != null ? playerClosed : playerOpen;
-        playerPortrait.enabled = playerPortrait.sprite != null;
-        tarsVisible = 1f;
-        playerVisible = 0f;
+        // 3. Narasi nasib astronot di atas latar Main Menu.
+        yield return PlayNarration();
 
-        rootGroup.alpha = 0f;
-        dialogueGroup.alpha = 1f;
-        victoryGroup.alpha = 0f;
-        victoryGroup.gameObject.SetActive(false);
-        dialogueGroup.gameObject.SetActive(true);
-        canvas.gameObject.SetActive(true);
-        yield return FadeSingle(rootGroup, 1f, panelFadeSeconds);
+        // 4. Peredup memudar hilang sambil halaman Main Menu muncul. Tombol baru bisa diklik setelah selesai memudar.
+        menuGroup.alpha = 0f;
+        menuGroup.interactable = false;
+        menuGroup.blocksRaycasts = false;
+        ShowPage(Page.Main);
 
-        yield return PlayDialogue();
-        AudioManager.DialogueClosed();
+        Coroutine dimOut = StartCoroutine(FadeDim(narrationDimAlpha, 0f, menuFadeSeconds));
+        yield return FadeSingle(menuGroup, 1f, menuFadeSeconds);
+        yield return dimOut;
 
-        // 3. Layar Victory.
-        yield return FadeSingle(dialogueGroup, 0f, panelFadeSeconds);
-        dialogueGroup.gameObject.SetActive(false);
-        victoryGroup.alpha = 0f;
-        victoryGroup.gameObject.SetActive(true);
-        yield return FadeSingle(victoryGroup, 1f, panelFadeSeconds);
+        menuGroup.interactable = true;
+        menuGroup.blocksRaycasts = true;
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null); // cegah Spasi/Enter menekan tombol
+        menuReady = true;
     }
 
     private bool IsGameOver()
@@ -286,6 +364,70 @@ public class VictoryEndingUI : MonoBehaviour
 
             yield return null;
         }
+    }
+
+    // Narasi: tiap paragraf muncul memudar, tertahan sesuai panjang teksnya, lalu memudar hilang. Pemain bisa mempercepat
+    // (E / Spasi / Enter / klik) atau melewati seluruh narasi (Esc).
+    private IEnumerator PlayNarration()
+    {
+        skipNarration = false;
+        yield return FadeDim(0f, narrationDimAlpha, narrationFadeSeconds); // latar diredupkan sedikit agar teks terbaca
+
+        for (int i = 0; i < Narration.Length && !skipNarration; i++)
+        {
+            string text = ExpandTokens(Narration[i]);
+            narrationText.text = text;
+            lastLineShownAt = Time.unscaledTime;
+
+            yield return FadeNarrationText(0f, 1f, narrationFadeSeconds);
+
+            float hold = narrationBaseHoldSeconds + text.Length * narrationSecondsPerChar;
+            float held = 0f;
+            while (held < hold)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape)) { skipNarration = true; break; }
+                if (AdvancePressed()) break;
+
+                held += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            yield return FadeNarrationText(1f, 0f, narrationFadeSeconds * 0.8f);
+        }
+    }
+
+    private IEnumerator FadeNarrationText(float from, float to, float seconds)
+    {
+        float elapsed = 0f;
+        while (elapsed < seconds)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            SetAlpha(narrationText, Mathf.Lerp(from, to, Mathf.Clamp01(elapsed / seconds)));
+            yield return null;
+        }
+
+        SetAlpha(narrationText, to);
+    }
+
+    // Peredup di belakang teks dan petunjuk tombol memudar bersama (petunjuk ikut peredup agar tidak tampil sendirian).
+    private IEnumerator FadeDim(float from, float to, float seconds)
+    {
+        float elapsed = 0f;
+        while (elapsed < seconds)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            ApplyDim(Mathf.Lerp(from, to, Mathf.Clamp01(elapsed / seconds)));
+            yield return null;
+        }
+
+        ApplyDim(to);
+    }
+
+    private void ApplyDim(float alpha)
+    {
+        narrationDim.color = new Color(0f, 0f, 0f, alpha);
+        float visible = narrationDimAlpha > 0f ? Mathf.Clamp01(alpha / narrationDimAlpha) : 0f;
+        SetAlpha(narrationHint, 0.6f * visible);
     }
 
     // {days} = jumlah hari dari TimeManager (GameConfig) dalam kata, {Days} = sama dengan huruf awal kapital.
@@ -517,7 +659,9 @@ public class VictoryEndingUI : MonoBehaviour
         dim.raycastTarget = true;
 
         BuildDialogue();
-        BuildVictory();
+        BuildBackground();
+        BuildNarration();
+        BuildMenuPages();
     }
 
     private void BuildDialogue()
@@ -593,77 +737,92 @@ public class VictoryEndingUI : MonoBehaviour
         playerPortraitRect.sizeDelta = new Vector2(playerPortraitHeight, playerPortraitHeight);
     }
 
-    private void BuildVictory()
+    // Latar Main Menu yang sama (gambar mainmenu1 + partikel bara), diawali transparan lalu dimunculkan alur ending.
+    private void BuildBackground()
     {
-        GameObject root = new GameObject("Victory", typeof(RectTransform), typeof(CanvasGroup));
-        root.transform.SetParent(canvas.transform, false);
-        Stretch((RectTransform)root.transform);
-        victoryGroup = root.GetComponent<CanvasGroup>();
+        RectTransform root = MarsMenuUi.CreateRect("MenuBackgroundRoot", canvas.transform);
+        MarsMenuUi.Stretch(root);
 
-        GameObject panel = CreateBlock("Panel", root.transform, MarsUITheme.Panel);
-        RectTransform panelRect = panel.GetComponent<RectTransform>();
-        panelRect.anchorMin = panelRect.anchorMax = panelRect.pivot = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(900f, 620f);
-        bool skinned = MarsUISkin.TryStyleFrame(panel.GetComponent<Image>());
-        if (!skinned) MarsUITheme.AddBorder(panel, 4f);
+        backgroundGroup = root.gameObject.AddComponent<CanvasGroup>();
+        backgroundGroup.alpha = 0f;
+        backgroundGroup.blocksRaycasts = false; // klik ditahan oleh Dim
 
-        GameObject stripe = CreateBlock("Stripe", panel.transform, MarsUITheme.Good);
-        RectTransform stripeRect = stripe.GetComponent<RectTransform>();
-        stripeRect.anchorMin = new Vector2(0f, 1f);
-        stripeRect.anchorMax = new Vector2(1f, 1f);
-        stripeRect.pivot = new Vector2(0.5f, 1f);
-        float inset = skinned ? 4f * MarsUISkin.UiScale : 0f;
-        stripeRect.anchoredPosition = new Vector2(0f, -inset);
-        stripeRect.sizeDelta = new Vector2(-inset * 2f, 16f);
-
-        AddTopText(panel.transform, "Title", "VICTORY", 100, FontStyle.Bold, MarsUITheme.Good, -50f, 120f);
-        AddTopText(panel.transform, "Subtitle", "TIM PENJEMPUT TELAH TIBA", 42, FontStyle.Bold, MarsUITheme.Accent, -180f, 60f);
-
-        int total = TimeManager.Instance != null ? TimeManager.Instance.TotalDays : 7;
-        AddTopText(panel.transform, "Detail",
-            "Anda bertahan selama " + total + " hari di Mars dan menjaga habitat tetap hidup. Saatnya pulang.",
-            32, FontStyle.Normal, MarsUITheme.TextPrimary, -260f, 130f);
-
-        GameObject divider = CreateBlock("Divider", panel.transform, MarsUITheme.Border);
-        RectTransform dividerRect = divider.GetComponent<RectTransform>();
-        dividerRect.anchorMin = dividerRect.anchorMax = dividerRect.pivot = new Vector2(0.5f, 1f);
-        dividerRect.anchoredPosition = new Vector2(0f, -420f);
-        dividerRect.sizeDelta = new Vector2(780f, 3f);
-
-        bool showQuit = true;
-#if UNITY_WEBGL && !UNITY_EDITOR
-        showQuit = false; // WebGL tidak bisa menutup tab dari game
-#endif
-        float buttonWidth = showQuit ? 270f : 320f;
-        float spacing = showQuit ? 290f : 170f;
-        CreateButton(panel.transform, "Again", "MAIN LAGI", MarsUISkin.Play, -spacing, buttonWidth, ReloadGame);
-        CreateButton(panel.transform, "Menu", "MAIN MENU", MarsUISkin.Arrow, showQuit ? 0f : spacing, buttonWidth, GoToMainMenu);
-        if (showQuit) CreateButton(panel.transform, "Quit", "KELUAR", MarsUISkin.Close, spacing, buttonWidth, QuitGame);
+        MainMenuUI.BuildMenuBackground(root);
     }
 
-    // ---------- Tombol Victory ----------
+    private void BuildNarration()
+    {
+        GameObject dimObject = CreateBlock("NarrationDim", canvas.transform, new Color(0f, 0f, 0f, 0f));
+        Stretch(dimObject.GetComponent<RectTransform>());
+        narrationDim = dimObject.GetComponent<Image>();
+
+        narrationText = CreateText("NarrationText", canvas.transform, 46, FontStyle.Normal, MarsUITheme.TextPrimary, TextAnchor.MiddleCenter);
+        narrationText.lineSpacing = 1.2f;
+        narrationText.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2f, -2f);
+        RectTransform textRect = narrationText.rectTransform;
+        textRect.anchorMin = textRect.anchorMax = textRect.pivot = new Vector2(0.5f, 0.5f);
+        textRect.anchoredPosition = Vector2.zero;
+        textRect.sizeDelta = new Vector2(1400f, 420f);
+        SetAlpha(narrationText, 0f);
+
+        narrationHint = CreateText("NarrationHint", canvas.transform, 24, FontStyle.Bold, MarsUITheme.TextMuted, TextAnchor.LowerRight);
+        narrationHint.text = "[E] LANJUT    [ESC] LEWATI";
+        RectTransform hintBox = narrationHint.rectTransform;
+        hintBox.anchorMin = hintBox.anchorMax = new Vector2(1f, 0f);
+        hintBox.pivot = new Vector2(1f, 0f);
+        hintBox.anchoredPosition = new Vector2(-40f, 30f);
+        hintBox.sizeDelta = new Vector2(700f, 40f);
+        SetAlpha(narrationHint, 0f);
+    }
+
+    // Halaman yang sama dengan Main Menu / menu jeda: judul, PLAY (memuat ulang game), SETTINGS, dan CREDITS.
+    private void BuildMenuPages()
+    {
+        RectTransform canvasRect = canvas.GetComponent<RectTransform>();
+
+        Button play;
+        mainPage = MainMenuUI.BuildMainPage(canvasRect, MainMenuUI.TitleMain, MainMenuUI.TitleSub, MainMenuUI.Tagline,
+            "PLAY", ReloadGame,
+            () => { PlayClick(); ShowPage(Page.Settings); },
+            () => { PlayClick(); ShowPage(Page.Credits); },
+            out play);
+        menuGroup = GetOrAddGroup(mainPage);
+        settings = new SettingsPanelUI(canvasRect, GoBack, PlayClick);
+        creditsPage = MainMenuUI.BuildCreditsPage(canvasRect, GoBack);
+
+        mainPage.SetActive(false);
+        settings.Root.SetActive(false);
+        creditsPage.SetActive(false);
+    }
+
+    // ---------- Navigasi menu ----------
+
+    private void ShowPage(Page target)
+    {
+        page = target;
+        mainPage.SetActive(target == Page.Main);
+        settings.Root.SetActive(target == Page.Settings);
+        creditsPage.SetActive(target == Page.Credits);
+
+        if (target == Page.Settings) settings.RefreshAll();
+    }
+
+    private void GoBack()
+    {
+        if (page == Page.Settings) GameSettings.Save();
+        ShowPage(Page.Main);
+    }
+
+    private static void PlayClick()
+    {
+        AudioManager.Play(SfxId.Ui_Click);
+    }
 
     private void ReloadGame()
     {
         Time.timeScale = 1f;
         timeFrozen = false;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
-    private void GoToMainMenu()
-    {
-        Time.timeScale = 1f;
-        timeFrozen = false;
-        SceneManager.LoadScene(0); // Build Settings: MainMenu = indeks 0, SampleScene = indeks 1
-    }
-
-    private static void QuitGame()
-    {
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
     }
 
     // ---------- Pembantu UI ----------
@@ -703,56 +862,10 @@ public class VictoryEndingUI : MonoBehaviour
         return text;
     }
 
-    private void AddTopText(Transform parent, string name, string content, int size, FontStyle style, Color color, float topY, float height)
+    private static void SetAlpha(Text text, float alpha)
     {
-        Text text = CreateText(name, parent, size, style, color, TextAnchor.UpperCenter);
-        text.text = content;
-
-        RectTransform rect = text.rectTransform;
-        rect.anchorMin = new Vector2(0f, 1f);
-        rect.anchorMax = new Vector2(1f, 1f);
-        rect.pivot = new Vector2(0.5f, 1f);
-        rect.anchoredPosition = new Vector2(0f, topY);
-        rect.sizeDelta = new Vector2(-100f, height);
-    }
-
-    private void CreateButton(Transform parent, string name, string label, Sprite icon, float centerX, float w, UnityEngine.Events.UnityAction onClick)
-    {
-        GameObject go = new GameObject(name + "Button", typeof(RectTransform), typeof(Image), typeof(Button));
-        go.transform.SetParent(parent, false);
-
-        RectTransform rect = (RectTransform)go.transform;
-        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
-        rect.pivot = new Vector2(0.5f, 0f);
-        rect.anchoredPosition = new Vector2(centerX, 50f);
-        rect.sizeDelta = new Vector2(w, 90f);
-
-        Image image = go.GetComponent<Image>();
-        Button button = go.GetComponent<Button>();
-        button.targetGraphic = image;
-        bool skinned = MarsUISkin.StyleButton(button, image);
-        if (!skinned) MarsUITheme.AddBorder(go, 3f);
-        button.onClick.AddListener(onClick);
-
-        GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
-        labelObject.transform.SetParent(go.transform, false);
-        RectTransform labelRect = (RectTransform)labelObject.transform;
-        Stretch(labelRect);
-
-        bool withIcon = skinned && icon != null;
-        if (withIcon)
-        {
-            labelRect.offsetMin = new Vector2(72f, 0f);
-            MarsUISkin.AddIcon(go.transform, "Icon", icon, new Vector2(-w / 2f + 52f, 0f), 44f, MarsUITheme.TextPrimary);
-        }
-
-        Text text = labelObject.GetComponent<Text>();
-        text.font = font;
-        text.fontSize = withIcon ? 32 : 36;
-        text.fontStyle = FontStyle.Bold;
-        text.color = MarsUITheme.TextPrimary;
-        text.text = label;
-        text.alignment = TextAnchor.MiddleCenter;
-        text.raycastTarget = false;
+        Color color = text.color;
+        color.a = alpha;
+        text.color = color;
     }
 }

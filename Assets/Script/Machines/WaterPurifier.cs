@@ -53,12 +53,12 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
 
     public string InteractionPrompt =>
         IsProcessing ? "Water Purifier bekerja..."
-            : (panelUI != null ? "Buka panel Water Purifier" : "Water Purifier (pilih es, tombol 2)");
+            : (panelUI != null ? "Buka panel Water Purifier" : "Water Purifier (pilih Ice, tombol 2)");
 
     public bool CanUseItem(ItemType item) => item == ItemType.Ice;
 
     public string GetItemPrompt(ItemType item) =>
-        IsProcessing ? "Water Purifier bekerja..." : "Masukkan es ke Water Purifier";
+        IsProcessing ? "Water Purifier bekerja..." : "Masukkan Ice ke Water Purifier";
 
     public void UseItem(GameObject user, ItemType item)
     {
@@ -118,7 +118,7 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
             return;
         }
 
-        ShowMessage("Pilih es di tas (tombol 2), lalu tekan E untuk memasukkannya ke Water Purifier.");
+        ShowMessage("Pilih Ice di tas (tombol 2), lalu tekan E untuk memasukkannya ke Water Purifier.");
     }
 
     /// <summary>
@@ -134,14 +134,14 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
         if (IsProcessing) return "Water Purifier masih bekerja.";
 
         if (inventory.GetBag(ItemType.Ice) < iceCost)
-            return "Es di tas belum cukup.";
+            return "Ice di tas belum cukup.";
 
         if (!resources.Has(ResourceType.Energy, EnergyCost))
-            return "Daya listrik tidak cukup. Periksa Solar Panel.";
+            return "Energy tidak cukup. Periksa Solar Panel.";
 
         float freeWater = resources.GetMax(ResourceType.Water) - resources.Get(ResourceType.Water);
         if (freeWater < waterOutput - 0.001f)
-            return "Tangki air hampir penuh.";
+            return "Tangki Water hampir penuh.";
 
         return null;
     }
@@ -169,7 +169,7 @@ public class WaterPurifier : MonoBehaviour, IInteractable, IItemReceiver
         timer = 0f;
         SetProcessing(true);
 
-        message = "Es sedang diolah menjadi air bersih.";
+        message = "Ice sedang diolah menjadi Water.";
         return true;
     }
 

@@ -107,7 +107,7 @@ public class MachinePanelUI : MonoBehaviour
         if (target == null || !BeginOpen(Mode.Purifier, "Water Purifier", onClosedCallback)) return false;
 
         purifier = target;
-        FinishOpen("Cairkan es dari tas menjadi air bersih.");
+        FinishOpen("Cairkan Ice dari tas menjadi Water.");
         return true;
     }
 
@@ -290,7 +290,7 @@ public class MachinePanelUI : MonoBehaviour
         }
 
         int ice = inventory != null ? inventory.GetBag(ItemType.Ice) : 0;
-        infoText.text = "Es di tas: " + ice;
+        infoText.text = "Ice di tas: " + ice;
 
         SetPrimary("PROSES", MarsUISkin.Play);
         primaryButton.interactable = blocker == null;
@@ -329,7 +329,7 @@ public class MachinePanelUI : MonoBehaviour
                 energy >= generator.EnergyCostPerCycle ? GoodColor : BadColor, MarsUISkin.Energy);
         }
 
-        infoText.text = "Menjaga cadangan udara di dalam habitat.";
+        infoText.text = "Menjaga cadangan Oxygen di dalam habitat.";
 
         if (!generator.AllowManualToggle) SetPrimary("OTOMATIS", MarsUISkin.Lock);
         else if (generator.IsOn) SetPrimary("MATIKAN", MarsUISkin.Pause);
@@ -375,7 +375,7 @@ public class MachinePanelUI : MonoBehaviour
                 MarsUISkin.Energy);
         }
 
-        infoText.text = damaged ? "Pasokan listrik habitat terhenti." : "Pasokan listrik habitat stabil.";
+        infoText.text = damaged ? "Pasokan Energy habitat terhenti." : "Pasokan Energy habitat stabil.";
 
         SetPrimary("PERBAIKI", MarsUISkin.Gear);
         primaryButton.interactable = damaged;

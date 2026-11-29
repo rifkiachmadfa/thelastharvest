@@ -25,10 +25,18 @@ public class DialogueUI : MonoBehaviour
     [Tooltip("Klik mouse kiri di mana saja = lanjut / tutup (di luar tombol Tutup).")]
     [SerializeField] private bool clickAnywhereToAdvance = true;
 
+    [Header("Pesan peringatan otomatis hilang (USULAN)")]
+    [Tooltip("Lama tiap baris pesan peringatan TARS tampil sebelum hilang otomatis (detik, waktu nyata). " +
+             "Hanya berlaku untuk ShowAlert; dialog biasa (ajak bicara TARS, tutorial, interaksi objek) tetap menunggu pemain. " +
+             "0 = tidak hilang otomatis. Pemain tetap bisa menutup lebih cepat dengan E, Spasi, atau klik.")]
+    [SerializeField, Min(0f)] private float alertAutoCloseSeconds = 6f;
+
     private string[] lines;
     private int lineIndex;
     private Action onFinished;
     private int openedFrame = -1;
+    private float autoCloseSeconds;   // 0 = dialog ini tidak hilang otomatis
+    private float autoCloseTimer;
     private TutorialDialogueSkin tutorialSkin;
     private bool usingTutorialSkin;
 
@@ -92,7 +100,18 @@ public class DialogueUI : MonoBehaviour
             (clickAnywhereToAdvance && Input.GetMouseButtonDown(0) && !IsPointerOverCloseButton() &&
              !PauseMenuUI.IsPointerOverIcon(Input.mousePosition));
 
-        if (advance) ShowNextLine();
+        if (advance)
+        {
+            ShowNextLine();
+            return;
+        }
+
+        // Pesan peringatan: lanjut / tutup sendiri setelah beberapa detik. Waktu nyata, dan berhenti saat menu jeda terbuka.
+        if (autoCloseSeconds > 0f)
+        {
+            autoCloseTimer += Time.unscaledDeltaTime;
+            if (autoCloseTimer >= autoCloseSeconds) ShowNextLine();
+        }
     }
 
     /// <summary>Menutup dialog sekarang juga (melewati sisa baris). Dipakai tombol Tutup.</summary>
@@ -124,12 +143,28 @@ public class DialogueUI : MonoBehaviour
     /// </summary>
     public void Show(string speaker, string[] dialogueLines, Action finishedCallback, TutorialDialogueInfo? tutorialInfo)
     {
+        ShowInternal(speaker, dialogueLines, finishedCallback, tutorialInfo, 0f);
+    }
+
+    /// <summary>
+    /// Menampilkan pesan peringatan (misalnya dari TARS) di kotak dialog biasa yang hilang sendiri setelah
+    /// alertAutoCloseSeconds per baris. Pemain tetap bisa menutup lebih cepat (E, Spasi, klik, atau tombol Tutup).
+    /// </summary>
+    public void ShowAlert(string speaker, string[] dialogueLines, Action finishedCallback)
+    {
+        ShowInternal(speaker, dialogueLines, finishedCallback, null, alertAutoCloseSeconds);
+    }
+
+    private void ShowInternal(string speaker, string[] dialogueLines, Action finishedCallback,
+        TutorialDialogueInfo? tutorialInfo, float autoClose)
+    {
         if (!enabled || dialogueLines == null || dialogueLines.Length == 0)
         {
             finishedCallback?.Invoke();
             return;
         }
 
+        autoCloseSeconds = autoClose;
         lines = dialogueLines;
         lineIndex = 0;
         onFinished = finishedCallback;
@@ -168,6 +203,8 @@ public class DialogueUI : MonoBehaviour
 
     private void RenderLine()
     {
+        autoCloseTimer = 0f;   // tiap baris mendapat waktu tampil penuh
+
         if (usingTutorialSkin && tutorialSkin != null) tutorialSkin.Render(lineIndex, lines.Length, lines[lineIndex]);
         else lineText.text = lines[lineIndex];
     }
@@ -190,6 +227,7 @@ public class DialogueUI : MonoBehaviour
     {
         AudioManager.DialogueClosed();
         IsOpen = false;
+        autoCloseSeconds = 0f;
         dialogueRoot.SetActive(false);
         if (tutorialSkin != null) tutorialSkin.Hide();
         usingTutorialSkin = false;

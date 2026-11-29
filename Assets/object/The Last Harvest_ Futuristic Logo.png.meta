@@ -1,0 +1,847 @@
+fileFormatVersion: 2
+guid: e797d988ad52fd34db61754edf8ea276
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1680084807406539552
+    second: The Last Harvest_ Futuristic Logo_0
+  - first:
+      213: -8203842263399616457
+    second: The Last Harvest_ Futuristic Logo_1
+  - first:
+      213: -2296914021223866923
+    second: The Last Harvest_ Futuristic Logo_2
+  - first:
+      213: -6086804767217856148
+    second: The Last Harvest_ Futuristic Logo_3
+  - first:
+      213: -2382112306199295505
+    second: The Last Harvest_ Futuristic Logo_4
+  - first:
+      213: -4849860013959625293
+    second: The Last Harvest_ Futuristic Logo_5
+  - first:
+      213: 8257062339718248344
+    second: The Last Harvest_ Futuristic Logo_6
+  - first:
+      213: 9051655949569074564
+    second: The Last Harvest_ Futuristic Logo_7
+  - first:
+      213: -1976802370443082644
+    second: The Last Harvest_ Futuristic Logo_8
+  - first:
+      213: 2180766405704398626
+    second: The Last Harvest_ Futuristic Logo_9
+  - first:
+      213: -6735102439257041717
+    second: The Last Harvest_ Futuristic Logo_10
+  - first:
+      213: -8098738958610415797
+    second: The Last Harvest_ Futuristic Logo_11
+  - first:
+      213: -344005160799671418
+    second: The Last Harvest_ Futuristic Logo_12
+  - first:
+      213: 8772787080207434425
+    second: The Last Harvest_ Futuristic Logo_13
+  - first:
+      213: -3996682157757338584
+    second: The Last Harvest_ Futuristic Logo_14
+  - first:
+      213: -8169787182028813319
+    second: The Last Harvest_ Futuristic Logo_15
+  - first:
+      213: 2076038335717015454
+    second: The Last Harvest_ Futuristic Logo_16
+  - first:
+      213: 7915563484341739238
+    second: The Last Harvest_ Futuristic Logo_17
+  - first:
+      213: 6377740121139075436
+    second: The Last Harvest_ Futuristic Logo_18
+  - first:
+      213: 5426376778196617514
+    second: The Last Harvest_ Futuristic Logo_19
+  - first:
+      213: 1717085812091863411
+    second: The Last Harvest_ Futuristic Logo_20
+  - first:
+      213: -9191621378759087553
+    second: The Last Harvest_ Futuristic Logo_21
+  - first:
+      213: 1324217934017545147
+    second: The Last Harvest_ Futuristic Logo_22
+  - first:
+      213: -7836064527315275884
+    second: The Last Harvest_ Futuristic Logo_23
+  - first:
+      213: -9202906328289975945
+    second: The Last Harvest_ Futuristic Logo_24
+  - first:
+      213: -5158699777749152218
+    second: The Last Harvest_ Futuristic Logo_25
+  - first:
+      213: -7703417445560144670
+    second: The Last Harvest_ Futuristic Logo_26
+  - first:
+      213: 3871635859462912062
+    second: The Last Harvest_ Futuristic Logo_27
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_0
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 764
+        width: 108
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0eca006e4c32fa8e0800000000000000
+      internalID: -1680084807406539552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_1
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 768
+        width: 42
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 730bab06de8162e80800000000000000
+      internalID: -8203842263399616457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_2
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 764
+        width: 36
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dd56550ed8bf10e0800000000000000
+      internalID: -2296914021223866923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_3
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 766
+        width: 43
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6153d04053578ba0800000000000000
+      internalID: -6086804767217856148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_4
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 760
+        width: 48
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe987ed7a7901fed0800000000000000
+      internalID: -2382112306199295505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_5
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 780
+        width: 32
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b5c0915306d1bcb0800000000000000
+      internalID: -4849860013959625293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_6
+      rect:
+        serializedVersion: 2
+        x: 1284
+        y: 764
+        width: 73
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 897792f337af69270800000000000000
+      internalID: 8257062339718248344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_7
+      rect:
+        serializedVersion: 2
+        x: 1413
+        y: 764
+        width: 25
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 485ad1fd021fd9d70800000000000000
+      internalID: 9051655949569074564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_8
+      rect:
+        serializedVersion: 2
+        x: 1455
+        y: 764
+        width: 33
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c640796b7bcf094e0800000000000000
+      internalID: -1976802370443082644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_9
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 23
+        width: 1890
+        height: 748
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 227bd16ed73a34e10800000000000000
+      internalID: 2180766405704398626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_10
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 760
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc4973ef30c1882a0800000000000000
+      internalID: -6735102439257041717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_11
+      rect:
+        serializedVersion: 2
+        x: 883
+        y: 758
+        width: 59
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4fb86b73df7b9f80800000000000000
+      internalID: -8098738958610415797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_12
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 760
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68b62adf029d93bf0800000000000000
+      internalID: -344005160799671418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_13
+      rect:
+        serializedVersion: 2
+        x: 983
+        y: 755
+        width: 22
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b286e58e533fb970800000000000000
+      internalID: 8772787080207434425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_14
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 760
+        width: 47
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82c6bbab0cee888c0800000000000000
+      internalID: -3996682157757338584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_15
+      rect:
+        serializedVersion: 2
+        x: 1112
+        y: 764
+        width: 52
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fb02a4e7d51f9e80800000000000000
+      internalID: -8169787182028813319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_16
+      rect:
+        serializedVersion: 2
+        x: 1521
+        y: 760
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9f7184fdd19fcc10800000000000000
+      internalID: 2076038335717015454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_17
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 749
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ee1e31fc0bb9dd60800000000000000
+      internalID: 7915563484341739238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_18
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 687
+        width: 23
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c69504679d8428850800000000000000
+      internalID: 6377740121139075436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_19
+      rect:
+        serializedVersion: 2
+        x: 1617
+        y: 707
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2986d9fdec5e4b40800000000000000
+      internalID: 5426376778196617514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_20
+      rect:
+        serializedVersion: 2
+        x: 1392
+        y: 677
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3714996d27054d710800000000000000
+      internalID: 1717085812091863411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_21
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 652
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3aad292e0dc07080800000000000000
+      internalID: -9191621378759087553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_22
+      rect:
+        serializedVersion: 2
+        x: 1916
+        y: 296
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb3415ae131906210800000000000000
+      internalID: 1324217934017545147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_23
+      rect:
+        serializedVersion: 2
+        x: 1908
+        y: 159
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49f655464d4b04390800000000000000
+      internalID: -7836064527315275884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_24
+      rect:
+        serializedVersion: 2
+        x: 1370
+        y: 123
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 771e4191475b84080800000000000000
+      internalID: -9202906328289975945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_25
+      rect:
+        serializedVersion: 2
+        x: 1421
+        y: 128
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62e006452ed9868b0800000000000000
+      internalID: -5158699777749152218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_26
+      rect:
+        serializedVersion: 2
+        x: 1112
+        y: 88
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ec27d0d5a6f71590800000000000000
+      internalID: -7703417445560144670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: The Last Harvest_ Futuristic Logo_27
+      rect:
+        serializedVersion: 2
+        x: 1648
+        y: 96
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3873f62d40dab530800000000000000
+      internalID: 3871635859462912062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      The Last Harvest_ Futuristic Logo_0: -1680084807406539552
+      The Last Harvest_ Futuristic Logo_1: -8203842263399616457
+      The Last Harvest_ Futuristic Logo_10: -6735102439257041717
+      The Last Harvest_ Futuristic Logo_11: -8098738958610415797
+      The Last Harvest_ Futuristic Logo_12: -344005160799671418
+      The Last Harvest_ Futuristic Logo_13: 8772787080207434425
+      The Last Harvest_ Futuristic Logo_14: -3996682157757338584
+      The Last Harvest_ Futuristic Logo_15: -8169787182028813319
+      The Last Harvest_ Futuristic Logo_16: 2076038335717015454
+      The Last Harvest_ Futuristic Logo_17: 7915563484341739238
+      The Last Harvest_ Futuristic Logo_18: 6377740121139075436
+      The Last Harvest_ Futuristic Logo_19: 5426376778196617514
+      The Last Harvest_ Futuristic Logo_2: -2296914021223866923
+      The Last Harvest_ Futuristic Logo_20: 1717085812091863411
+      The Last Harvest_ Futuristic Logo_21: -9191621378759087553
+      The Last Harvest_ Futuristic Logo_22: 1324217934017545147
+      The Last Harvest_ Futuristic Logo_23: -7836064527315275884
+      The Last Harvest_ Futuristic Logo_24: -9202906328289975945
+      The Last Harvest_ Futuristic Logo_25: -5158699777749152218
+      The Last Harvest_ Futuristic Logo_26: -7703417445560144670
+      The Last Harvest_ Futuristic Logo_27: 3871635859462912062
+      The Last Harvest_ Futuristic Logo_3: -6086804767217856148
+      The Last Harvest_ Futuristic Logo_4: -2382112306199295505
+      The Last Harvest_ Futuristic Logo_5: -4849860013959625293
+      The Last Harvest_ Futuristic Logo_6: 8257062339718248344
+      The Last Harvest_ Futuristic Logo_7: 9051655949569074564
+      The Last Harvest_ Futuristic Logo_8: -1976802370443082644
+      The Last Harvest_ Futuristic Logo_9: 2180766405704398626
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

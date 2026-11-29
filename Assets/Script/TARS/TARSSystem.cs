@@ -337,10 +337,10 @@ public class TARSSystem : MonoBehaviour
     {
         switch (type)
         {
-            case ResourceType.Water: return "Persediaan air";
-            case ResourceType.HabitatOxygen: return "Oksigen habitat";
-            case ResourceType.Energy: return "Daya listrik";
-            case ResourceType.Food: return "Persediaan makanan";
+            case ResourceType.Water: return "Water";
+            case ResourceType.HabitatOxygen: return "Oxygen habitat";
+            case ResourceType.Energy: return "Energy";
+            case ResourceType.Food: return "Food";
             default: return type.ToString();
         }
     }
@@ -349,7 +349,7 @@ public class TARSSystem : MonoBehaviour
     {
         switch (type)
         {
-            case ResourceType.Water: return "Anda mungkin perlu mengumpulkan es.";
+            case ResourceType.Water: return "Anda mungkin perlu mengumpulkan Ice.";
             case ResourceType.HabitatOxygen: return "Sebaiknya periksa Oxygen Generator.";
             case ResourceType.Energy: return "Coba periksa Solar Panel di luar.";
             case ResourceType.Food: return "Jangan lupakan kebun kentang kita.";
@@ -406,9 +406,9 @@ public class TARSSystem : MonoBehaviour
         bool outdoors = suit != null && suit.IsOutdoors;
 
         if (level >= 3)
-            return "Oksigen suit habis." + (outdoors ? " Anda masih di luar habitat. Kembali ke dalam secepatnya." : "");
+            return "Oxygen suit habis." + (outdoors ? " Anda masih di luar habitat. Kembali ke dalam secepatnya." : "");
 
-        string head = level == 2 ? "Peringatan. Oksigen suit kritis: " : "Oksigen suit menipis: ";
+        string head = level == 2 ? "Peringatan. Oxygen suit kritis: " : "Oxygen suit menipis: ";
         string tail = outdoors
             ? " Segera kembali ke habitat."
             : " Lepas suit bila Anda tidak akan keluar.";
@@ -439,7 +439,7 @@ public class TARSSystem : MonoBehaviour
         Announce("suit:indoor", Priority.Info,
             () => new[]
             {
-                "Anda masih mengenakan suit di dalam habitat. Lepas dulu bila tidak akan keluar. Oksigen suit: " +
+                "Anda masih mengenakan suit di dalam habitat. Lepas dulu bila tidak akan keluar. Oxygen suit: " +
                 StockText.Format(resources.Get(ResourceType.SuitOxygen), resources.GetMax(ResourceType.SuitOxygen)) + "."
             },
             () => suit != null && suit.IsEquipped && !suit.IsOutdoors);
@@ -455,7 +455,7 @@ public class TARSSystem : MonoBehaviour
         Announce("panel:solar", Priority.Warning,
             () => new[]
             {
-                "Solar Panel mengalami gangguan. Pasokan listrik terhenti sampai panel diperbaiki."
+                "Solar Panel mengalami gangguan. Pasokan Energy terhenti sampai panel diperbaiki."
             },
             () => SolarPanel.ArrayDamaged);
     }
@@ -573,11 +573,17 @@ public class TARSSystem : MonoBehaviour
         }
 
         nextShowTime = Time.time + globalCooldownSeconds;
-        dialogueUI.Show(speakerName, lines, () =>
+        Action onClosed = () =>
         {
             nextShowTime = Time.time + globalCooldownSeconds;
             message.onClosed?.Invoke();
-        }, message.tutorialInfo);
+        };
+
+        // Kartu panduan tutorial tetap menunggu pemain; peringatan/pengingat TARS lainnya hilang otomatis.
+        if (message.tutorialInfo.HasValue)
+            dialogueUI.Show(speakerName, lines, onClosed, message.tutorialInfo);
+        else
+            dialogueUI.ShowAlert(speakerName, lines, onClosed);
     }
 
     // ---------- Laporan (dialog E pada TARS) ----------
@@ -594,7 +600,7 @@ public class TARSSystem : MonoBehaviour
         else
         {
             if (SolarPanel.ArrayDamaged)
-                sb.Append("Solar Panel: rusak, pasokan listrik terhenti. ");
+                sb.Append("Solar Panel: rusak, pasokan Energy terhenti. ");
             else
                 sb.Append("Solar Panel: normal. ");
         }
@@ -614,13 +620,13 @@ public class TARSSystem : MonoBehaviour
         if (suit != null && resources != null)
         {
             sb.Append(suit.IsEquipped ? "Suit dikenakan" : "Suit belum dikenakan");
-            sb.Append(", oksigen suit " + Fmt(ResourceType.SuitOxygen) + ". ");
+            sb.Append(", Oxygen suit " + Fmt(ResourceType.SuitOxygen) + ". ");
         }
 
         HungerSystem hunger = HungerSystem.Instance;
         if (hunger != null)
         {
-            sb.Append("Rasa kenyang " + StockText.Format(hunger.Satiety, hunger.MaxSatiety));
+            sb.Append("Hunger " + StockText.Format(hunger.Satiety, hunger.MaxSatiety));
             if (hunger.IsStarving)
                 sb.Append(" (kelaparan, segera makan)");
             else if (hunger.Fraction <= hunger.WarnFraction)
