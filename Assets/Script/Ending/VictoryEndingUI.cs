@@ -11,8 +11,10 @@ using UnityEngine.UI;
 /// 1. Menunggu dialog / panel yang sedang terbuka selesai, lalu membekukan game (Time.timeScale = 0, gerak Player dikunci,
 ///    TimeManager.ExternalPause aktif).
 /// 2. Seluruh HUD, hotbar inventory, dan overlay UI lain memudar sampai hilang.
-/// 3. Panel dialog ending muncul: sprite TARS besar di kiri (lebih tinggi dan menimpa tepi kotak teks), kotak teks bingkai
-///    MarsUISkin / MarsUITheme, nama pembicara, efek mengetik. Pemain hanya membaca (E / Spasi / Enter / klik).
+/// 3. Panel dialog ending muncul: sprite TARS besar di kiri dan potret astronot di kanan (keduanya lebih tinggi dan menimpa
+///    tepi kotak teks; hanya yang sedang bicara yang tampil), kotak teks bingkai MarsUISkin / MarsUITheme, nama pembicara,
+///    efek mengetik. Mulut astronot membuka dan menutup (1.png / 2.png) selama teks diketik. Pemain hanya membaca
+///    (E / Spasi / Enter / klik).
 /// 4. Layar Victory dengan tombol MAIN LAGI dan MAIN MENU (KELUAR tidak ditampilkan di WebGL).
 /// Hanya cerita penutup, bukan quest (GDD 6.1). Komponen dibuat otomatis setiap scene game dimuat bila belum ada,
 /// mirip GameOverManager; UI dibuat lewat kode (tanpa edit scene). Semua angka dan teks dialog adalah USULAN, ditulis AI,
@@ -35,15 +37,15 @@ public class VictoryEndingUI : MonoBehaviour
     // Dialog sudah tertulis: pemain hanya membaca. USULAN, silakan edit.
     private static readonly Line[] Script =
     {
-        new Line(true,  "Waktu hari ketujuh telah habis. Seluruh sistem habitat masih berfungsi."),
-        new Line(false, "Tujuh hari... Kita benar-benar berhasil, TARS?"),
+        new Line(true,  "Waktu hari terakhir telah habis. Seluruh sistem habitat masih berfungsi."),
+        new Line(false, "{Days} hari... Kita benar-benar berhasil, TARS?"),
         new Line(true,  "Konfirmasi dari Bumi baru saja diterima. Roket penjemput telah mendarat di dekat habitat."),
         new Line(false, "Roket? Di sini? Aku hampir tidak percaya."),
         new Line(true,  "Sensor luar mendeteksi pendaratan stabil. Tim penjemputan sedang menuju airlock."),
         new Line(false, "Kentang-kentang itu... aku tidak ingin meninggalkannya begitu saja."),
         new Line(true,  "Tanaman Anda sudah memberi cukup. Habitat ini akan menjadi bukti bahwa kehidupan bisa bertahan di Mars."),
         new Line(false, "Kalau begitu, ayo pulang."),
-        new Line(true,  "Dimengerti. Selamat telah bertahan hidup selama tujuh hari. Mari kita pulang."),
+        new Line(true,  "Dimengerti. Selamat telah bertahan hidup selama {days} hari. Mari kita pulang."),
     };
 
     [Header("Tampilan (USULAN, ubah lewat Inspector bila perlu)")]
@@ -53,6 +55,9 @@ public class VictoryEndingUI : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float dimAlpha = 0.72f;
     [SerializeField, Min(5f)] private float charsPerSecond = 45f;
     [SerializeField, Min(100f)] private float portraitHeight = 780f;
+    [SerializeField, Min(100f)] private float playerPortraitHeight = 640f;
+    [Tooltip("Detik per ganti sprite mulut astronot (terbuka / tertutup) saat teks diketik.")]
+    [SerializeField, Min(0.04f)] private float mouthFlapSeconds = 0.12f;
     [SerializeField, Min(0f)] private float inputDelaySeconds = 0.35f;
 
     private TimeManager time;
@@ -64,11 +69,29 @@ public class VictoryEndingUI : MonoBehaviour
     private Image portrait;
     private RectTransform portraitRect;
     private Vector2 portraitBasePosition;
+    private Image playerPortrait;
+    private RectTransform playerPortraitRect;
+    private Vector2 playerPortraitBasePosition;
+    private RectTransform plateRect;
+    private RectTransform bodyRect;
+    private RectTransform hintRect;
+    private Sprite playerOpen;
+    private Sprite playerClosed;
+    private float tarsVisible = 1f;
+    private float playerVisible;
     private Text speakerText;
     private Text bodyText;
     private Text hintText;
     private Image speakerPlate;
     private Font font;
+
+    // Tata letak kotak dialog (referensi 1920x1080).
+    private const float BoxWidth = 1320f;
+    private const float BoxHeight = 280f;
+    private const float BoxBottom = 70f;
+    private const float TextPadPlain = 50f;
+    private const float TextPadWithPortrait = 350f;        // ruang untuk sprite TARS yang menimpa tepi kiri kotak
+    private const float PlayerTextPadWithPortrait = 410f;  // ruang untuk potret astronot yang menimpa tepi kanan kotak
 
     private bool running;
     private bool timeFrozen;
@@ -178,6 +201,12 @@ public class VictoryEndingUI : MonoBehaviour
         portrait.sprite = tarsSprite;
         portrait.enabled = tarsSprite != null;
 
+        ResolvePlayerSprites();
+        playerPortrait.sprite = playerClosed != null ? playerClosed : playerOpen;
+        playerPortrait.enabled = playerPortrait.sprite != null;
+        tarsVisible = 1f;
+        playerVisible = 0f;
+
         rootGroup.alpha = 0f;
         dialogueGroup.alpha = 1f;
         victoryGroup.alpha = 0f;
@@ -207,12 +236,13 @@ public class VictoryEndingUI : MonoBehaviour
     {
         for (int i = 0; i < Script.Length; i++)
         {
-            Line line = Script[i];
+            Line line = new Line(Script[i].isTars, ExpandTokens(Script[i].text));
             ApplySpeaker(line.isTars);
             AudioManager.DialogueLine(line.isTars ? "TARS" : "Astronot", line.text, i == 0);
 
             lastLineShownAt = Time.unscaledTime;
             float shown = 0f;
+            int revealed = 0;
             bool complete = false;
             hintText.text = string.Empty;
 
@@ -221,12 +251,12 @@ public class VictoryEndingUI : MonoBehaviour
                 if (!complete)
                 {
                     shown += charsPerSecond * Time.unscaledDeltaTime;
-                    int count = Mathf.Min(line.text.Length, Mathf.FloorToInt(shown));
-                    SetBody(line.text, count);
-                    complete = count >= line.text.Length;
+                    revealed = Mathf.Min(line.text.Length, Mathf.FloorToInt(shown));
+                    SetBody(line.text, revealed);
+                    complete = revealed >= line.text.Length;
                 }
 
-                AnimatePortrait(line.isTars);
+                AnimatePortraits(line.isTars, IsMouthOpen(line, revealed, complete));
 
                 if (complete)
                 {
@@ -241,6 +271,7 @@ public class VictoryEndingUI : MonoBehaviour
                     if (!complete)
                     {
                         SetBody(line.text, line.text.Length); // selesaikan ketikan dulu
+                        revealed = line.text.Length;
                         complete = true;
                         shown = line.text.Length;
                         yield return null; // jangan hitung input yang sama dua kali
@@ -255,6 +286,22 @@ public class VictoryEndingUI : MonoBehaviour
 
             yield return null;
         }
+    }
+
+    // {days} = jumlah hari dari TimeManager (GameConfig) dalam kata, {Days} = sama dengan huruf awal kapital.
+    // Jadi teks ending ikut berubah bila jumlah hari di GameConfig diubah.
+    private static string ExpandTokens(string text)
+    {
+        int total = TimeManager.Instance != null ? TimeManager.Instance.TotalDays : 7;
+        string word = NumberWord(total);
+        string capital = char.ToUpperInvariant(word[0]) + word.Substring(1);
+        return text.Replace("{days}", word).Replace("{Days}", capital);
+    }
+
+    private static string NumberWord(int n)
+    {
+        string[] words = { "nol", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh" };
+        return n >= 0 && n < words.Length ? words[n] : n.ToString();
     }
 
     private bool AdvancePressed()
@@ -283,17 +330,89 @@ public class VictoryEndingUI : MonoBehaviour
         speakerText.text = isTars ? "TARS" : "ASTRONOT";
         speakerText.color = isTars ? MarsUITheme.Accent : MarsUITheme.Good;
         speakerPlate.color = MarsUITheme.PanelDeep;
+
+        bool playerHasPortrait = playerPortrait != null && playerPortrait.enabled;
+
+        // Ruang teks disesuaikan dengan sisi potret yang sedang menimpa kotak.
+        float left = isTars ? TextPadWithPortrait : TextPadPlain;
+        float right = (!isTars && playerHasPortrait) ? PlayerTextPadWithPortrait : TextPadPlain;
+        bodyRect.offsetMin = new Vector2(left, 60f);
+        bodyRect.offsetMax = new Vector2(-right, -50f);
+        hintRect.offsetMin = new Vector2(left, 18f);
+        hintRect.offsetMax = new Vector2(-right + 10f, 0f);
+
+        // Plakat nama berada di sisi pembicara.
+        bool onRight = !isTars && playerHasPortrait;
+        plateRect.pivot = new Vector2(onRight ? 1f : 0f, 0f);
+        float plateX = onRight ? BoxWidth / 2f - PlayerTextPadWithPortrait + 20f : -BoxWidth / 2f + TextPadWithPortrait - 20f;
+        plateRect.anchoredPosition = new Vector2(plateX, BoxBottom + BoxHeight - 18f);
     }
 
-    // Sprite TARS terang dan sedikit bergoyang saat bicara; meredup bila astronot yang bicara.
-    private void AnimatePortrait(bool tarsSpeaking)
+    // Mulut astronot membuka dan menutup bergantian selama teks diketik; menutup pada spasi, tanda baca, dan saat teks selesai.
+    private bool IsMouthOpen(Line line, int revealed, bool complete)
     {
-        Color target = tarsSpeaking ? Color.white : new Color(0.5f, 0.5f, 0.55f, 1f);
-        portrait.color = Color.Lerp(portrait.color, target, Mathf.Clamp01(Time.unscaledDeltaTime * 10f));
+        if (line.isTars || complete || revealed <= 0) return false;
 
-        float bob = tarsSpeaking ? Mathf.Sin(Time.unscaledTime * 5f) * 5f : 0f;
-        portraitRect.anchoredPosition = portraitBasePosition + new Vector2(0f, bob);
+        char last = line.text[Mathf.Clamp(revealed - 1, 0, line.text.Length - 1)];
+        if (!char.IsLetterOrDigit(last)) return false;
+
+        return (int)(Time.unscaledTime / mouthFlapSeconds) % 2 == 0;
     }
+
+    // Potret yang sedang bicara muncul (geser masuk + naik turun tipis); yang lain memudar dan geser keluar.
+    private void AnimatePortraits(bool tarsSpeaking, bool mouthOpen)
+    {
+        bool playerHasPortrait = playerPortrait != null && playerPortrait.enabled;
+        float step = Mathf.Clamp01(Time.unscaledDeltaTime * 8f);
+        tarsVisible = Mathf.Lerp(tarsVisible, tarsSpeaking ? 1f : 0f, step);
+        playerVisible = Mathf.Lerp(playerVisible, (!tarsSpeaking && playerHasPortrait) ? 1f : 0f, step);
+
+        portrait.color = new Color(1f, 1f, 1f, tarsVisible);
+        float tarsBob = tarsSpeaking ? Mathf.Sin(Time.unscaledTime * 5f) * 5f : 0f;
+        portraitRect.anchoredPosition = portraitBasePosition + new Vector2(-(1f - tarsVisible) * 160f, tarsBob);
+
+        if (!playerHasPortrait) return;
+
+        Sprite wanted = mouthOpen && playerOpen != null ? playerOpen : (playerClosed != null ? playerClosed : playerOpen);
+        if (playerPortrait.sprite != wanted) playerPortrait.sprite = wanted;
+
+        playerPortrait.color = new Color(1f, 1f, 1f, playerVisible);
+        float playerBob = !tarsSpeaking ? Mathf.Sin(Time.unscaledTime * 3f) * 3f : 0f;
+        playerPortraitRect.anchoredPosition = playerPortraitBasePosition + new Vector2((1f - playerVisible) * 160f, playerBob);
+    }
+
+    // Sumber utama: slot di MarsUISkin (ikut ke build). Di Editor, bila slot masih kosong (menu Setup belum dijalankan),
+    // sprite dimuat langsung dari Assets/object supaya tetap tampil saat Play; di build slot itu wajib terisi.
+    private void ResolvePlayerSprites()
+    {
+        playerOpen = MarsUISkin.PlayerPortraitOpen;
+        playerClosed = MarsUISkin.PlayerPortraitClosed;
+
+#if UNITY_EDITOR
+        if (playerOpen == null) playerOpen = LoadEditorSprite("Assets/object/1.png");
+        if (playerClosed == null) playerClosed = LoadEditorSprite("Assets/object/2.png");
+#endif
+
+        if (MarsUISkin.PlayerPortraitOpen == null || MarsUISkin.PlayerPortraitClosed == null)
+        {
+            Debug.LogError("VictoryEndingUI: slot potret astronot di MarsUISkin masih kosong. " +
+                "Jalankan menu Mars > Setup UI Skin (Assets Sprites), lalu simpan project. " +
+                "Tanpa ini potret tidak akan muncul di build.", this);
+        }
+    }
+
+#if UNITY_EDITOR
+    private static Sprite LoadEditorSprite(string path)
+    {
+        foreach (Object asset in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(path))
+        {
+            Sprite sprite = asset as Sprite;
+            if (sprite != null) return sprite;
+        }
+
+        return null;
+    }
+#endif
 
     private static Sprite FindTarsPortrait()
     {
@@ -409,26 +528,22 @@ public class VictoryEndingUI : MonoBehaviour
         dialogueGroup = root.GetComponent<CanvasGroup>();
         dialogueGroup.blocksRaycasts = false;
 
-        // Kotak teks (digambar lebih dulu, jadi sprite TARS menimpanya).
-        const float boxWidth = 1320f;
-        const float boxHeight = 280f;
-        const float boxCenterOffsetX = 150f; // geser ke kanan agar ada ruang untuk sprite TARS
-        const float boxBottom = 70f;
-
+        // Kotak teks (digambar lebih dulu, jadi potret menimpanya). Berada di tengah; TARS menimpa tepi kiri,
+        // astronot menimpa tepi kanan.
         GameObject box = CreateBlock("Box", root.transform, MarsUITheme.Panel);
         RectTransform boxRect = box.GetComponent<RectTransform>();
         boxRect.anchorMin = boxRect.anchorMax = new Vector2(0.5f, 0f);
         boxRect.pivot = new Vector2(0.5f, 0f);
-        boxRect.anchoredPosition = new Vector2(boxCenterOffsetX, boxBottom);
-        boxRect.sizeDelta = new Vector2(boxWidth, boxHeight);
+        boxRect.anchoredPosition = new Vector2(0f, BoxBottom);
+        boxRect.sizeDelta = new Vector2(BoxWidth, BoxHeight);
         if (!MarsUISkin.TryStyleFrame(box.GetComponent<Image>())) MarsUITheme.AddBorder(box, 4f);
 
-        // Plakat nama pembicara di tepi atas kotak, bergeser ke kanan dari sprite TARS.
+        // Plakat nama pembicara di tepi atas kotak; posisinya diatur ApplySpeaker sesuai sisi pembicara.
         GameObject plate = CreateBlock("NamePlate", root.transform, MarsUITheme.PanelDeep);
-        RectTransform plateRect = plate.GetComponent<RectTransform>();
+        plateRect = plate.GetComponent<RectTransform>();
         plateRect.anchorMin = plateRect.anchorMax = new Vector2(0.5f, 0f);
         plateRect.pivot = new Vector2(0f, 0f);
-        plateRect.anchoredPosition = new Vector2(boxCenterOffsetX - boxWidth / 2f + 250f, boxBottom + boxHeight - 18f);
+        plateRect.anchoredPosition = new Vector2(-BoxWidth / 2f + TextPadWithPortrait - 20f, BoxBottom + BoxHeight - 18f);
         plateRect.sizeDelta = new Vector2(320f, 62f);
         MarsUITheme.AddBorder(plate, 3f);
         speakerPlate = plate.GetComponent<Image>();
@@ -436,18 +551,18 @@ public class VictoryEndingUI : MonoBehaviour
         speakerText = CreateText("Speaker", plate.transform, 34, FontStyle.Bold, MarsUITheme.Accent, TextAnchor.MiddleCenter);
         Stretch(speakerText.rectTransform);
 
-        // Teks dialog: ruang kiri disisakan untuk bagian sprite TARS yang menimpa kotak.
+        // Teks dialog; ruang kiri/kanan diatur ApplySpeaker.
         bodyText = CreateText("Body", box.transform, 36, FontStyle.Normal, MarsUITheme.TextPrimary, TextAnchor.UpperLeft);
         bodyText.supportRichText = true;
-        RectTransform bodyRect = bodyText.rectTransform;
+        bodyRect = bodyText.rectTransform;
         Stretch(bodyRect);
-        bodyRect.offsetMin = new Vector2(290f, 60f);
-        bodyRect.offsetMax = new Vector2(-50f, -50f);
+        bodyRect.offsetMin = new Vector2(TextPadWithPortrait, 60f);
+        bodyRect.offsetMax = new Vector2(-TextPadPlain, -50f);
 
         hintText = CreateText("Hint", box.transform, 24, FontStyle.Bold, MarsUITheme.TextMuted, TextAnchor.LowerRight);
-        RectTransform hintRect = hintText.rectTransform;
+        hintRect = hintText.rectTransform;
         Stretch(hintRect);
-        hintRect.offsetMin = new Vector2(290f, 18f);
+        hintRect.offsetMin = new Vector2(TextPadWithPortrait, 18f);
         hintRect.offsetMax = new Vector2(-40f, 0f);
 
         // Sprite TARS: besar, di kiri, jauh lebih tinggi daripada kotak teks, digambar di atas kotak.
@@ -459,9 +574,23 @@ public class VictoryEndingUI : MonoBehaviour
         portraitRect = (RectTransform)portraitObject.transform;
         portraitRect.anchorMin = portraitRect.anchorMax = new Vector2(0f, 0f);
         portraitRect.pivot = new Vector2(0f, 0f);
-        portraitBasePosition = new Vector2(70f, 40f);
+        portraitBasePosition = new Vector2(40f, 40f);
         portraitRect.anchoredPosition = portraitBasePosition;
         portraitRect.sizeDelta = new Vector2(portraitHeight * 0.75f, portraitHeight);
+
+        // Potret astronot: di kanan, animasi mulut terbuka/tertutup. Sprite diisi saat ending mulai (dari MarsUISkin).
+        GameObject playerObject = new GameObject("PlayerPortrait", typeof(RectTransform), typeof(Image));
+        playerObject.transform.SetParent(root.transform, false);
+        playerPortrait = playerObject.GetComponent<Image>();
+        playerPortrait.preserveAspect = true;
+        playerPortrait.raycastTarget = false;
+        playerPortrait.color = new Color(1f, 1f, 1f, 0f);
+        playerPortraitRect = (RectTransform)playerObject.transform;
+        playerPortraitRect.anchorMin = playerPortraitRect.anchorMax = new Vector2(1f, 0f);
+        playerPortraitRect.pivot = new Vector2(1f, 0f);
+        playerPortraitBasePosition = new Vector2(-40f, 40f);
+        playerPortraitRect.anchoredPosition = playerPortraitBasePosition;
+        playerPortraitRect.sizeDelta = new Vector2(playerPortraitHeight, playerPortraitHeight);
     }
 
     private void BuildVictory()

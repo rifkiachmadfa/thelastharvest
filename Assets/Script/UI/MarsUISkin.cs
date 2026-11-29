@@ -44,6 +44,10 @@ public class MarsUISkin : ScriptableObject
     [SerializeField] private Sprite closeIcon;
     [SerializeField] private Sprite arrowIcon;
 
+    [Header("Potret astronot untuk dialog ending (Assets/object/1.png = mulut terbuka, 2.png = mulut tertutup)")]
+    [SerializeField] private Sprite playerPortraitOpen;
+    [SerializeField] private Sprite playerPortraitClosed;
+
     [Header("Ikon HUD (opsional)")]
     [Tooltip("Ikon di samping timer. Kosong = ikon jam pixel 16x16 yang digambar lewat kode.")]
     [SerializeField] private Sprite timerIcon;
@@ -107,6 +111,9 @@ public class MarsUISkin : ScriptableObject
     public static Sprite Lock => Current != null ? Current.lockIcon : null;
     public static Sprite Close => Current != null ? Current.closeIcon : null;
     public static Sprite Arrow => Current != null ? Current.arrowIcon : null;
+
+    public static Sprite PlayerPortraitOpen => Current != null ? Current.playerPortraitOpen : null;
+    public static Sprite PlayerPortraitClosed => Current != null ? Current.playerPortraitClosed : null;
 
     public static Sprite MenuBackground1 => Current != null ? Current.menuBackground1 : null;
 

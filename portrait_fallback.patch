@@ -1,0 +1,56 @@
+diff --git a/Assets/Script/Ending/VictoryEndingUI.cs b/Assets/Script/Ending/VictoryEndingUI.cs
+index 97f38748..b26b29ff 100644
+--- a/Assets/Script/Ending/VictoryEndingUI.cs
++++ b/Assets/Script/Ending/VictoryEndingUI.cs
+@@ -201,10 +201,7 @@ public class VictoryEndingUI : MonoBehaviour
+         portrait.sprite = tarsSprite;
+         portrait.enabled = tarsSprite != null;
+ 
+-        playerOpen = MarsUISkin.PlayerPortraitOpen;
+-        playerClosed = MarsUISkin.PlayerPortraitClosed;
+-        if (playerOpen == null || playerClosed == null)
+-            Debug.LogWarning("VictoryEndingUI: potret astronot belum terisi. Jalankan menu Mars > Setup UI Skin (Assets Sprites).", this);
++        ResolvePlayerSprites();
+         playerPortrait.sprite = playerClosed != null ? playerClosed : playerOpen;
+         playerPortrait.enabled = playerPortrait.sprite != null;
+         tarsVisible = 1f;
+@@ -384,6 +381,39 @@ public class VictoryEndingUI : MonoBehaviour
+         playerPortraitRect.anchoredPosition = playerPortraitBasePosition + new Vector2((1f - playerVisible) * 160f, playerBob);
+     }
+ 
++    // Sumber utama: slot di MarsUISkin (ikut ke build). Di Editor, bila slot masih kosong (menu Setup belum dijalankan),
++    // sprite dimuat langsung dari Assets/object supaya tetap tampil saat Play; di build slot itu wajib terisi.
++    private void ResolvePlayerSprites()
++    {
++        playerOpen = MarsUISkin.PlayerPortraitOpen;
++        playerClosed = MarsUISkin.PlayerPortraitClosed;
++
++#if UNITY_EDITOR
++        if (playerOpen == null) playerOpen = LoadEditorSprite("Assets/object/1.png");
++        if (playerClosed == null) playerClosed = LoadEditorSprite("Assets/object/2.png");
++#endif
++
++        if (MarsUISkin.PlayerPortraitOpen == null || MarsUISkin.PlayerPortraitClosed == null)
++        {
++            Debug.LogError("VictoryEndingUI: slot potret astronot di MarsUISkin masih kosong. " +
++                "Jalankan menu Mars > Setup UI Skin (Assets Sprites), lalu simpan project. " +
++                "Tanpa ini potret tidak akan muncul di build.", this);
++        }
++    }
++
++#if UNITY_EDITOR
++    private static Sprite LoadEditorSprite(string path)
++    {
++        foreach (Object asset in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(path))
++        {
++            Sprite sprite = asset as Sprite;
++            if (sprite != null) return sprite;
++        }
++
++        return null;
++    }
++#endif
++
+     private static Sprite FindTarsPortrait()
+     {
+         TarsWanderer tars = FindFirstObjectByType<TarsWanderer>();

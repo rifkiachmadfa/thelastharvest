@@ -62,6 +62,10 @@ public static class MarsUISkinSetup
         missing += Fill(so, "closeIcon", Icons + "cross.png", false, report);
         missing += Fill(so, "arrowIcon", Icons + "arrow_right.png", false, report);
 
+        // Potret astronot untuk dialog ending (mulut terbuka dan tertutup).
+        missing += Fill(so, "playerPortraitOpen", "Assets/object/1.png", false, report);
+        missing += Fill(so, "playerPortraitClosed", "Assets/object/2.png", false, report);
+
         // Latar Main Menu (percikan api digambar lewat kode, jadi hanya satu gambar).
         missing += Fill(so, "menuBackground1", "Assets/object/mainmenu1.png", false, report);
 

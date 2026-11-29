@@ -29,6 +29,7 @@ MonoBehaviour:
   lockIcon: {fileID: 21300000, guid: a661ea14e1d36d6e0e54daea842c99a0, type: 3}
   closeIcon: {fileID: 21300000, guid: 7423f7f6d4a707c8b9e877df62e41305, type: 3}
   arrowIcon: {fileID: 21300000, guid: e7983a97bbf473b0df0c3c5e9f360905, type: 3}
+  playerPortraitOpen: {fileID: -855298285791758126, guid: ef962716023956748886415f952aec8c, type: 3}
+  playerPortraitClosed: {fileID: 6937817954938267909, guid: 00a20c1f83333d64a8c5437015d8ebda, type: 3}
   timerIcon: {fileID: 0}
   menuBackground1: {fileID: 7991883714686672137, guid: 951f359c8e01475419c86eacae4f5ec3, type: 3}
-  menuBackground2: {fileID: 2047656001331560249, guid: 12e589698bf5e8845973fc138425ce47, type: 3}

@@ -1,0 +1,55 @@
+diff --git a/Assets/Script/Ending/VictoryEndingUI.cs b/Assets/Script/Ending/VictoryEndingUI.cs
+index b309f4eb..868d6843 100644
+--- a/Assets/Script/Ending/VictoryEndingUI.cs
++++ b/Assets/Script/Ending/VictoryEndingUI.cs
+@@ -35,15 +35,15 @@ public class VictoryEndingUI : MonoBehaviour
+     // Dialog sudah tertulis: pemain hanya membaca. USULAN, silakan edit.
+     private static readonly Line[] Script =
+     {
+-        new Line(true,  "Waktu hari ketujuh telah habis. Seluruh sistem habitat masih berfungsi."),
+-        new Line(false, "Tujuh hari... Kita benar-benar berhasil, TARS?"),
++        new Line(true,  "Waktu hari terakhir telah habis. Seluruh sistem habitat masih berfungsi."),
++        new Line(false, "{Days} hari... Kita benar-benar berhasil, TARS?"),
+         new Line(true,  "Konfirmasi dari Bumi baru saja diterima. Roket penjemput telah mendarat di dekat habitat."),
+         new Line(false, "Roket? Di sini? Aku hampir tidak percaya."),
+         new Line(true,  "Sensor luar mendeteksi pendaratan stabil. Tim penjemputan sedang menuju airlock."),
+         new Line(false, "Kentang-kentang itu... aku tidak ingin meninggalkannya begitu saja."),
+         new Line(true,  "Tanaman Anda sudah memberi cukup. Habitat ini akan menjadi bukti bahwa kehidupan bisa bertahan di Mars."),
+         new Line(false, "Kalau begitu, ayo pulang."),
+-        new Line(true,  "Dimengerti. Selamat telah bertahan hidup selama tujuh hari. Mari kita pulang."),
++        new Line(true,  "Dimengerti. Selamat telah bertahan hidup selama {days} hari. Mari kita pulang."),
+     };
+ 
+     [Header("Tampilan (USULAN, ubah lewat Inspector bila perlu)")]
+@@ -207,7 +207,7 @@ public class VictoryEndingUI : MonoBehaviour
+     {
+         for (int i = 0; i < Script.Length; i++)
+         {
+-            Line line = Script[i];
++            Line line = new Line(Script[i].isTars, ExpandTokens(Script[i].text));
+             ApplySpeaker(line.isTars);
+             AudioManager.DialogueLine(line.isTars ? "TARS" : "Astronot", line.text, i == 0);
+ 
+@@ -257,6 +257,22 @@ public class VictoryEndingUI : MonoBehaviour
+         }
+     }
+ 
++    // {days} = jumlah hari dari TimeManager (GameConfig) dalam kata, {Days} = sama dengan huruf awal kapital.
++    // Jadi teks ending ikut berubah bila jumlah hari di GameConfig diubah.
++    private static string ExpandTokens(string text)
++    {
++        int total = TimeManager.Instance != null ? TimeManager.Instance.TotalDays : 7;
++        string word = NumberWord(total);
++        string capital = char.ToUpperInvariant(word[0]) + word.Substring(1);
++        return text.Replace("{days}", word).Replace("{Days}", capital);
++    }
++
++    private static string NumberWord(int n)
++    {
++        string[] words = { "nol", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh" };
++        return n >= 0 && n < words.Length ? words[n] : n.ToString();
++    }
++
+     private bool AdvancePressed()
+     {
+         if (Time.unscaledTime - lastLineShownAt < inputDelaySeconds) return false;
